@@ -16,13 +16,14 @@ import {
     Menu,
     Phone,
     ReceiptText,
+    Scale,
     ShieldCheck,
     Shirt,
     Thermometer,
     Truck,
+    Users,
     X,
 } from 'lucide-vue-next';
-import { animate, inView } from 'motion';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import WhatsAppIcon from '@/Components/WhatsAppIcon.vue';
 
@@ -309,6 +310,7 @@ const animatedCustomers = ref(0);
 const animatedOrders = ref(0);
 const animatedLaundryKg = ref(0);
 const statsSection = ref<HTMLElement | null>(null);
+const statsPopped = ref(false);
 
 const customersLabel = computed(() =>
     Math.round(animatedCustomers.value).toLocaleString('id-ID'),
@@ -319,11 +321,45 @@ const laundryKgLabel = computed(() =>
 );
 
 let countersStarted = false;
+let statsObserver: IntersectionObserver | null = null;
+let statsRafId: number | null = null;
 
 function setFinalCounters() {
     animatedCustomers.value = stats.value.customers;
     animatedOrders.value = stats.value.orders;
     animatedLaundryKg.value = stats.value.laundry_kg;
+    statsPopped.value = true;
+}
+
+function startCounterAnimation() {
+    if (countersStarted) {
+        return;
+    }
+    countersStarted = true;
+    statsPopped.value = true;
+
+    const targets = stats.value;
+    const duration = 1200;
+    const startTime = performance.now();
+
+    function step(now: number) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+
+        animatedCustomers.value = Math.round(targets.customers * eased);
+        animatedOrders.value = Math.round(targets.orders * eased);
+        animatedLaundryKg.value = Math.round(targets.laundry_kg * eased);
+
+        if (progress < 1) {
+            statsRafId = window.requestAnimationFrame(step);
+        } else {
+            setFinalCounters();
+            statsRafId = null;
+        }
+    }
+
+    statsRafId = window.requestAnimationFrame(step);
 }
 
 function setupStatsObserver() {
@@ -337,42 +373,17 @@ function setupStatsObserver() {
         return;
     }
 
-    inView(
-        statsSection.value,
-        () => {
-            if (countersStarted) {
-                return;
+    statsObserver?.disconnect();
+    statsObserver = new IntersectionObserver(
+        (entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+                startCounterAnimation();
+                statsObserver?.disconnect();
             }
-            countersStarted = true;
-
-            const targets = stats.value;
-
-            animate(0, targets.customers, {
-                duration: 1.6,
-                ease: [0.16, 1, 0.3, 1],
-                onUpdate: (latest) => {
-                    animatedCustomers.value = Math.round(latest);
-                },
-            });
-
-            animate(0, targets.orders, {
-                duration: 1.6,
-                ease: [0.16, 1, 0.3, 1],
-                onUpdate: (latest) => {
-                    animatedOrders.value = Math.round(latest);
-                },
-            });
-
-            animate(0, targets.laundry_kg, {
-                duration: 1.8,
-                ease: [0.16, 1, 0.3, 1],
-                onUpdate: (latest) => {
-                    animatedLaundryKg.value = Math.round(latest);
-                },
-            });
         },
-        { amount: 0.3 },
+        { threshold: 0.2 },
     );
+    statsObserver.observe(statsSection.value);
 }
 
 // Lenis (Smooth Scroll) & GSAP (ScrollTrigger & Motion)
@@ -557,6 +568,14 @@ onBeforeUnmount(() => {
     if (revealObserver) {
         revealObserver.disconnect();
         revealObserver = null;
+    }
+    if (statsObserver) {
+        statsObserver.disconnect();
+        statsObserver = null;
+    }
+    if (statsRafId !== null) {
+        cancelAnimationFrame(statsRafId);
+        statsRafId = null;
     }
     if (lenisInstance) {
         lenisInstance.destroy();
@@ -854,7 +873,7 @@ onBeforeUnmount(() => {
                             </p>
 
                             <h1
-                                class="mt-4 font-heading text-[1.95rem] font-extrabold uppercase leading-[1.08] tracking-tight text-navy-950 sm:text-[2.95rem] sm:leading-[1.06] md:text-[2.45rem] lg:mt-5 lg:text-[3.1rem] xl:text-[3.55rem]"
+                                class="mt-4 font-heading text-[2.1rem] font-extrabold uppercase leading-[1.08] tracking-tight text-navy-950 [-webkit-text-stroke:0.03em_currentColor] [paint-order:stroke_fill] sm:text-[3.1rem] sm:leading-[1.06] md:text-[2.65rem] lg:mt-5 lg:text-[3.35rem] xl:text-[3.85rem]"
                             >
                                 Datang Kotor<br />
                                 <span class="whitespace-nowrap text-accent-600">Pulang Kinclong</span>
@@ -1337,49 +1356,88 @@ onBeforeUnmount(() => {
             <!-- Database Statistics / Operational Banner -->
             <section v-if="hasStats" class="py-12 md:py-16">
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                    <div class="landing-reveal mx-auto max-w-5xl text-center">
+                        <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-accent-600">
+                            Rekam Jejak Outlet
+                        </p>
+                        <h2
+                            class="mt-1.5 text-balance font-heading text-2xl font-extrabold uppercase leading-tight tracking-tight text-navy-950 sm:text-3xl md:text-[2rem]"
+                        >
+                            Dipercaya Masyarakat Sejak 2009
+                        </h2>
+                        <p class="mx-auto mt-2.5 max-w-4xl text-sm leading-relaxed text-slate-700">
+                            Data transaksi dan berat cucian tercatat langsung di sistem kasir kami.
+                        </p>
+                    </div>
+
                     <div
                         ref="statsSection"
-                        class="landing-reveal rounded-[24px] border border-navy-800 bg-navy-900 p-5 text-white md:p-6"
+                        class="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-5"
                     >
-                        <div class="border-b border-white/10 pb-4 text-center md:flex md:items-center md:justify-between md:gap-8 md:text-left">
-                            <div>
-                                <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-accent-400">
-                                    Catatan Kinerja Nyata
-                                </p>
-                                <h3 class="mt-1 font-heading text-xl font-bold md:text-2xl">
-                                    Dipercaya Masyarakat Sejak 2009
-                                </h3>
-                            </div>
-                            <p class="mt-1.5 max-w-xs text-xs text-slate-300 md:mt-0">
-                                Data terakumulasi otomatis dari sistem manajemen operasional kami.
-                            </p>
+                        <div class="landing-reveal h-full">
+                            <article
+                                class="group flex h-full flex-col justify-between rounded-[22px] border border-border bg-gradient-to-br from-white via-white to-accent-100/20 p-6 text-navy-950 shadow-[0_6px_20px_rgba(8,16,80,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-500 hover:ring-1 hover:ring-accent-500 hover:shadow-[0_14px_34px_rgba(8,16,80,0.12)]"
+                            >
+                                <div class="flex items-center justify-between gap-3">
+                                    <span class="text-xs font-bold uppercase tracking-[0.12em] text-slate-600">
+                                        Pelanggan Terdaftar
+                                    </span>
+                                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-100/80 text-accent-600 transition-colors group-hover:bg-accent-500 group-hover:text-navy-950">
+                                        <Users class="h-5 w-5" aria-hidden="true" />
+                                    </div>
+                                </div>
+                                <div
+                                    class="mt-5 flex items-baseline gap-1 font-heading text-4xl font-extrabold tabular-nums text-navy-950 transition-all duration-500 md:text-[2.75rem]"
+                                    :class="statsPopped ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'"
+                                >
+                                    <span>{{ customersLabel }}</span>
+                                    <span class="text-2xl text-accent-600">+</span>
+                                </div>
+                            </article>
                         </div>
 
-                        <div class="mt-5 grid grid-cols-1 gap-4 text-center md:grid-cols-3 md:gap-6">
-                            <div>
-                                <div class="font-heading text-3xl font-extrabold tabular-nums text-accent-400">
-                                    {{ customersLabel }}
+                        <div class="landing-reveal h-full" style="transition-delay: 70ms">
+                            <article
+                                class="group flex h-full flex-col justify-between rounded-[22px] border border-border bg-gradient-to-br from-white via-white to-accent-100/20 p-6 text-navy-950 shadow-[0_6px_20px_rgba(8,16,80,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-500 hover:ring-1 hover:ring-accent-500 hover:shadow-[0_14px_34px_rgba(8,16,80,0.12)]"
+                            >
+                                <div class="flex items-center justify-between gap-3">
+                                    <span class="text-xs font-bold uppercase tracking-[0.12em] text-slate-600">
+                                        Nota Diselesaikan
+                                    </span>
+                                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-100/80 text-accent-600 transition-colors group-hover:bg-accent-500 group-hover:text-navy-950">
+                                        <ReceiptText class="h-5 w-5" aria-hidden="true" />
+                                    </div>
                                 </div>
-                                <div class="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-slate-300">
-                                    Pelanggan Terdaftar
+                                <div
+                                    class="mt-5 flex items-baseline gap-1 font-heading text-4xl font-extrabold tabular-nums text-navy-950 transition-all duration-500 md:text-[2.75rem]"
+                                    :class="statsPopped ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'"
+                                >
+                                    <span>{{ ordersLabel }}</span>
+                                    <span class="text-2xl text-accent-600">+</span>
                                 </div>
-                            </div>
-                            <div>
-                                <div class="font-heading text-3xl font-extrabold tabular-nums text-accent-400">
-                                    {{ ordersLabel }}
+                            </article>
+                        </div>
+
+                        <div class="landing-reveal h-full" style="transition-delay: 140ms">
+                            <article
+                                class="group flex h-full flex-col justify-between rounded-[22px] border border-border bg-gradient-to-br from-white via-white to-accent-100/20 p-6 text-navy-950 shadow-[0_6px_20px_rgba(8,16,80,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-500 hover:ring-1 hover:ring-accent-500 hover:shadow-[0_14px_34px_rgba(8,16,80,0.12)]"
+                            >
+                                <div class="flex items-center justify-between gap-3">
+                                    <span class="text-xs font-bold uppercase tracking-[0.12em] text-slate-600">
+                                        Cucian Diproses
+                                    </span>
+                                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-100/80 text-accent-600 transition-colors group-hover:bg-accent-500 group-hover:text-navy-950">
+                                        <Scale class="h-5 w-5" aria-hidden="true" />
+                                    </div>
                                 </div>
-                                <div class="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-slate-300">
-                                    Nota Diselesaikan
+                                <div
+                                    class="mt-5 flex items-baseline gap-1.5 font-heading text-4xl font-extrabold tabular-nums text-navy-950 transition-all duration-500 md:text-[2.75rem]"
+                                    :class="statsPopped ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'"
+                                >
+                                    <span>{{ laundryKgLabel }}</span>
+                                    <span class="text-xl font-bold text-accent-600">kg</span>
                                 </div>
-                            </div>
-                            <div>
-                                <div class="font-heading text-3xl font-extrabold tabular-nums text-accent-400">
-                                    {{ laundryKgLabel }}
-                                </div>
-                                <div class="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-slate-300">
-                                    Kg Cucian Diproses
-                                </div>
-                            </div>
+                            </article>
                         </div>
                     </div>
                 </div>
@@ -1655,7 +1713,7 @@ onBeforeUnmount(() => {
                                 class="mt-3 font-heading text-2xl font-extrabold uppercase leading-[1.08] tracking-tight text-navy-950 sm:text-3xl lg:text-[2.6rem]"
                             >
                                 Cucian Menumpuk?<br />
-                                <span class="text-accent-600">Biar Kami yang Bereskan.</span>
+                                <span class="text-accent-600">Biar Kami yang Bereskan</span>
                             </h2>
 
                             <p class="mt-4 max-w-xl text-justify text-sm leading-[1.75] text-slate-600 sm:text-base lg:text-[17px]">

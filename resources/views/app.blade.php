@@ -19,10 +19,10 @@
         <meta name="twitter:card" content="summary">
         <meta name="twitter:image" content="{{ asset('images/logo-a.png') }}?v=1.2">
 
-        <!-- Fonts: Lexend (Heading), Poppins (Body), JetBrains Mono — DESIGN.md Section 10.3 -->
+        <!-- Fonts: Surgena (Local Heading), Poppins (Body & Numbers) -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@600;700;800&family=Poppins:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
         <!-- Scripts and Styles -->
         @vite(['resources/css/app.css', 'resources/js/app.ts'])
