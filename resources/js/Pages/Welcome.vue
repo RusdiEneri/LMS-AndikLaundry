@@ -11,12 +11,11 @@ import {
     Clock,
     CreditCard,
     ExternalLink,
+    Flame,
     MapPin,
     Menu,
     Phone,
     ReceiptText,
-    RotateCcw,
-    Scale,
     ShieldCheck,
     Shirt,
     Thermometer,
@@ -54,15 +53,6 @@ const whatsappUrl = computed(() => {
     return `https://wa.me/${phone}?text=${text}`;
 });
 
-function getServiceWhatsappUrl(serviceName: string) {
-    const phone = storePhone.value.replace(/[^0-9]/g, '');
-    const text = encodeURIComponent(
-        `Halo ${storeName.value}, saya ingin pesan layanan ${serviceName}. Mohon info penjemputan.`,
-    );
-
-    return `https://wa.me/${phone}?text=${text}`;
-}
-
 const phoneUrl = computed(() => `tel:${storePhone.value.replace(/[^0-9+]/g, '')}`);
 
 const storePhoneLabel = computed(() => {
@@ -76,45 +66,40 @@ const navLinks = [
     { href: '#lacak', label: 'Cek Nota' },
     { href: '#kenapa', label: 'Keunggulan' },
     { href: '#layanan', label: 'Layanan & Tarif' },
-    { href: '#standar', label: 'Standar Mutu' },
     { href: '#proses', label: 'Alur Kerja' },
     { href: '#lokasi', label: 'Lokasi' },
     { href: '#faq', label: 'FAQ' },
 ];
 
-/* ------------------------------------------------------------------
-   Keunggulan Layanan
-   ------------------------------------------------------------------ */
+// Keunggulan Layanan
 const advantages = [
     {
         prompt: 'Takut pakaian tertukar dengan pelanggan lain?',
         title: '1 Mesin 1 Pelanggan',
-        desc: 'Pakaian dicuci terpisah di dalam satu drum tersendiri. Tidak pernah dicampur dengan cucian milik pelanggan lain demi higienitas dan ketenangan Anda.',
+        desc: 'Pakaian dicuci terpisah dalam satu drum tersendiri tanpa dicampur cucian pelanggan lain.',
         icon: Shirt,
     },
     {
         prompt: 'Khawatir bahan halus dan sablon rusak?',
         title: 'Setrika Uap Boiler Stabil',
-        desc: 'Uap bertekanan lembut dengan suhu terkontrol melicinkan pakaian hingga serat terdalam. Warna terjaga, sablon kaos dan kain sensitif tetap rapi tanpa bekas mengkilap.',
+        desc: 'Uap bertekanan lembut bersuhu stabil menjaga warna, sablon kaos, dan kain sensitif tetap rapi.',
         icon: Thermometer,
     },
     {
         prompt: 'Sibuk dan tidak sempat antar ke outlet?',
         title: 'Gratis Jemput-Antar 3 KM',
-        desc: 'Kirim titik lokasi via WhatsApp. Kurir kami menjemput cucian ke depan rumah Anda dan mengantarkannya kembali setelah selesai.',
+        desc: 'Kirim lokasi via WhatsApp, kurir kami jemput dan antar cucian langsung ke depan rumah Anda.',
         icon: Truck,
     },
     {
         prompt: 'Butuh pakaian kerja atau dinas lebih cepat?',
         title: 'Tersedia Layanan Kilat',
-        desc: 'Opsi selesai di hari yang sama untuk seragam kerja maupun cucian mendesak (tambahan Rp 2.000/kg) dengan standar kerapian yang sama.',
+        desc: 'Opsi selesai di hari yang sama (+Rp 2.000/kg) dengan standar kerapian yang tetap terjaga.',
         icon: Clock,
     },
 ];
 
-/* ------------------------------------------------------------------
-   Kalkulator Estimasi Biaya Laundry
-   ------------------------------------------------------------------ */
+// Kalkulator Estimasi Biaya Laundry
 const estimatorWeight = ref(3);
 const estimatorServiceId = ref('cuci-setrika');
 
@@ -150,9 +135,7 @@ function getEstimatorWhatsappUrl() {
     return `https://wa.me/${phone}?text=${text}`;
 }
 
-/* ------------------------------------------------------------------
-   Metode Pembayaran
-   ------------------------------------------------------------------ */
+// Metode Pembayaran
 const paymentMethods = [
     {
         title: 'QRIS Semua Bank & E-Wallet',
@@ -166,9 +149,7 @@ const paymentMethods = [
     },
 ];
 
-/* ------------------------------------------------------------------
-   Cek nota
-   ------------------------------------------------------------------ */
+// Cek nota
 const orderQuery = ref('');
 const orderQueryError = ref('');
 const isCheckingOrder = ref(false);
@@ -205,9 +186,7 @@ function submitOrderCheck() {
     );
 }
 
-/* ------------------------------------------------------------------
-   Layanan
-   ------------------------------------------------------------------ */
+// Layanan
 const services = [
     {
         id: 'cuci-setrika',
@@ -231,7 +210,7 @@ const services = [
         unit: 'kg',
         price: 'Rp 6.000',
         minWeight: 'Min. 2 kg',
-        desc: 'Dicuci higienis dan dikeringkan mesin dengan suhu terkontrol, lalu disortir dan dilipat rapi siap masuk lemari.',
+        desc: 'Dicuci higienis, dikeringkan mesin, dan dilipat rapi siap masuk lemari.',
         features: [],
     },
     {
@@ -240,7 +219,7 @@ const services = [
         unit: 'kg',
         price: 'Rp 5.000',
         minWeight: 'Min. 2 kg',
-        desc: 'Dicuci dan dibilas bersih menggunakan deterjen ramah serat, diperas mesin, siap dijemur sendiri di rumah.',
+        desc: 'Dicuci bersih dan diperas mesin, siap dijemur sendiri di rumah.',
         features: [],
     },
     {
@@ -249,7 +228,7 @@ const services = [
         unit: 'm²',
         price: 'Rp 15.000',
         minWeight: 'Hitung P × L',
-        desc: 'Pembersihan mendalam untuk karpet rumah, kantor, atau masjid guna mengangkat debu, tungau, dan bau apek.',
+        desc: 'Pembersihan mendalam karpet rumah atau masjid dari debu dan bau apek.',
         features: [],
     },
 ];
@@ -257,30 +236,7 @@ const services = [
 const featuredService = computed(() => services.find((service) => service.featured)!);
 const otherServices = computed(() => services.filter((service) => !service.featured));
 
-/* ------------------------------------------------------------------
-   Jaminan Mutu
-   ------------------------------------------------------------------ */
-const qualityGuarantees = [
-    {
-        icon: Scale,
-        title: 'Timbangan Digital Terbuka',
-        desc: 'Ditimbang langsung di depan Anda atau dicatat akurat pada nota digital WhatsApp. Nol manipulasi timbangan, jujur hingga gram terakhir.',
-    },
-    {
-        icon: ShieldCheck,
-        title: '1 Mesin 1 Pelanggan',
-        desc: 'Cucian Anda diproses pada drum tersendiri. Kami tidak pernah mencampur pakaian Anda dengan milik orang lain demi higienitas maksimal.',
-    },
-    {
-        icon: RotateCcw,
-        title: 'Garansi Cuci Ulang',
-        desc: 'Kurang wangi atau masih ada noda tertinggal? Beritahu kami dalam 1x24 jam setelah selesai, kami cuci ulang gratis tanpa biaya tambahan.',
-    },
-];
-
-/* ------------------------------------------------------------------
-   Proses
-   ------------------------------------------------------------------ */
+// Proses
 const processSteps = [
     {
         step: '1',
@@ -309,9 +265,7 @@ const processSteps = [
     },
 ];
 
-/* ------------------------------------------------------------------
-   FAQ
-   ------------------------------------------------------------------ */
+// FAQ
 const faqs = [
     {
         q: 'Berapa minimal berat cucian kiloan?',
@@ -345,9 +299,7 @@ function toggleFaq(index: number) {
     activeFaqIndex.value = activeFaqIndex.value === index ? null : index;
 }
 
-/* ------------------------------------------------------------------
-   Statistik nyata dari database
-   ------------------------------------------------------------------ */
+// Statistik nyata dari database
 const stats = computed(() => props.stats ?? { customers: 0, orders: 0, laundry_kg: 0 });
 const hasStats = computed(
     () => stats.value.customers > 0 || stats.value.orders > 0 || stats.value.laundry_kg > 0,
@@ -423,9 +375,7 @@ function setupStatsObserver() {
     );
 }
 
-/* ------------------------------------------------------------------
-   Lenis (Smooth Scroll) & GSAP (ScrollTrigger & Motion)
-   ------------------------------------------------------------------ */
+// Lenis (Smooth Scroll) & GSAP (ScrollTrigger & Motion)
 let lenisInstance: Lenis | null = null;
 let tickerHandler: ((time: number) => void) | null = null;
 let revealObserver: IntersectionObserver | null = null;
@@ -549,9 +499,7 @@ function initSmoothScrollAndAnimations() {
 
 const heroVideoRef = ref<HTMLVideoElement | null>(null);
 
-/* ------------------------------------------------------------------
-   Navigasi, scroll, dan reveal
-   ------------------------------------------------------------------ */
+// Navigasi, scroll, dan reveal
 const menuOpen = ref(false);
 const menuButtonRef = ref<HTMLButtonElement | null>(null);
 const menuPanelRef = ref<HTMLElement | null>(null);
@@ -656,10 +604,10 @@ onBeforeUnmount(() => {
 
         <!-- Floating Navbar -->
         <header
-            class="fixed inset-x-3 sm:inset-x-6 top-3 sm:top-4 z-40 mx-auto max-w-6xl transition-all duration-300"
+            class="fixed inset-x-3 sm:inset-x-6 top-3 sm:top-4 z-40 mx-auto lg:w-fit lg:max-w-5xl transition-all duration-300"
         >
             <div
-                class="flex h-14 sm:h-16 items-center justify-between gap-2 lg:gap-3 rounded-full border px-3.5 sm:px-5 lg:px-6 shadow-[0_8px_30px_rgba(8,16,80,0.08)] backdrop-blur-md transition-all duration-300"
+                class="flex h-14 items-center justify-between gap-4 lg:gap-6 xl:gap-8 rounded-full border py-2 pl-3.5 pr-2 sm:pl-5 sm:pr-2.5 shadow-[0_8px_30px_rgba(8,16,80,0.08)] backdrop-blur-md transition-all duration-300"
                 :class="
                     isScrolled
                         ? 'border-border/90 bg-white/95 shadow-[0_12px_36px_rgba(8,16,80,0.12)]'
@@ -669,7 +617,7 @@ onBeforeUnmount(() => {
                 <!-- Logo didalam navbar -->
                 <Link
                     href="/"
-                    class="flex shrink-0 items-center gap-2 rounded-full py-1 focus-visible:outline-none transition-transform hover:scale-105 active:scale-95"
+                    class="flex shrink-0 items-center gap-2.5 rounded-full py-1 focus-visible:outline-none transition-transform hover:scale-105 active:scale-95"
                     aria-label="Andik Laundry, kembali ke beranda"
                 >
                     <img
@@ -679,15 +627,18 @@ onBeforeUnmount(() => {
                         width="36"
                         height="34"
                     />
+                    <span class="hidden sm:inline font-heading text-sm font-extrabold tracking-tight text-navy-950">
+                        {{ storeName }}
+                    </span>
                 </Link>
 
                 <!-- Nav Links Desktop (single line, no wrapping) -->
-                <nav class="hidden items-center gap-0.5 xl:gap-1 lg:flex" aria-label="Navigasi utama">
+                <nav class="hidden items-center gap-1 lg:flex lg:gap-1.5 xl:gap-2.5" aria-label="Navigasi utama">
                     <a
                         v-for="link in navLinks"
                         :key="link.href"
                         :href="link.href"
-                        class="nav-link whitespace-nowrap rounded-full px-2 xl:px-3 py-1.5 text-xs xl:text-[13px] font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-navy-950 focus-visible:outline-none"
+                        class="nav-link whitespace-nowrap rounded-full px-3 xl:px-3.5 py-1.5 text-[13px] font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-navy-950 focus-visible:outline-none"
                         @click.prevent="smoothScrollTo(link.href)"
                     >
                         <span class="roll">
@@ -696,19 +647,19 @@ onBeforeUnmount(() => {
                     </a>
                 </nav>
 
-                <!-- Action Button didalam navbar (WhatsApp CTA) -->
+                <!-- Action Button didalam navbar (CTA Pesan Sekarang) -->
                 <div class="flex shrink-0 items-center gap-2">
                     <a
                         :href="whatsappUrl"
                         target="_blank"
                         rel="noopener noreferrer"
                         class="nav-btn inline-flex h-9 sm:h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-accent-500 px-3.5 sm:px-4 text-xs sm:text-sm font-bold text-navy-950 shadow-xs transition-all hover:bg-accent-600 hover:scale-105 active:scale-95 focus-visible:outline-none"
-                        aria-label="Hubungi WhatsApp Andik Laundry"
-                        title="Chat WhatsApp"
+                        aria-label="Pesan antar jemput laundry via WhatsApp"
+                        title="Pesan Sekarang via WhatsApp"
                     >
                         <WhatsAppIcon class="h-4 w-4" />
                         <span class="roll hidden sm:inline-block">
-                            <span data-t="WhatsApp">WhatsApp</span>
+                            <span data-t="Pesan Sekarang">Pesan Sekarang</span>
                         </span>
                     </a>
 
@@ -817,7 +768,7 @@ onBeforeUnmount(() => {
                     <div class="pt-4 border-t border-border/70 space-y-3">
                         <div class="rounded-xl bg-slate-50 p-3 border border-border/60 text-xs">
                             <div class="flex items-center gap-2 font-bold text-navy-950">
-                                <Clock class="h-3.5 w-3.5 text-accent-700" aria-hidden="true" />
+                                <Clock class="h-3.5 w-3.5 text-accent-600" aria-hidden="true" />
                                 Buka Setiap Hari (07.00 - 20.00)
                             </div>
                             <p class="mt-0.5 text-[11px] text-slate-600">Hendrosari, Menganti, Gresik</p>
@@ -837,7 +788,7 @@ onBeforeUnmount(() => {
                         <div v-if="canLogin" class="text-center pt-1">
                             <Link
                                 href="/login"
-                                class="text-xs font-semibold text-slate-600 hover:text-accent-700 transition-colors py-1 inline-block"
+                                class="text-xs font-semibold text-slate-600 hover:text-accent-600 transition-colors py-1 inline-block"
                                 @click="menuOpen = false"
                             >
                                 Masuk Dashboard Staf
@@ -852,7 +803,7 @@ onBeforeUnmount(() => {
             <!-- Hero -->
             <section
                 id="beranda"
-                class="relative overflow-hidden bg-bg pb-10 pt-[220px] sm:pb-12 sm:pt-[250px] md:pt-24 md:pb-8 lg:pt-24 lg:pb-10"
+                class="relative overflow-hidden bg-bg pb-10 pt-[220px] sm:pb-12 sm:pt-[250px] md:flex md:min-h-[100svh] md:items-center md:pt-24 md:pb-16 lg:pt-28 lg:pb-20"
             >
                 <!-- Background Video & Contrast Scrims -->
                 <div
@@ -888,7 +839,7 @@ onBeforeUnmount(() => {
                 ></div>
 
                 <div
-                    class="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-6 px-4 sm:px-6 md:grid-cols-12 md:gap-8 lg:gap-10 lg:px-8"
+                    class="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-6 px-4 sm:px-6 md:grid-cols-12 md:gap-8 lg:gap-10 lg:px-8"
                 >
                     <div class="min-w-0 md:col-span-7 lg:col-span-6">
                         <div
@@ -898,27 +849,25 @@ onBeforeUnmount(() => {
                             <p
                                 class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-navy-950"
                             >
-                                <MapPin class="h-3.5 w-3.5 shrink-0 text-accent-700" aria-hidden="true" />
+                                <MapPin class="h-3.5 w-3.5 shrink-0 text-accent-600" aria-hidden="true" />
                                 <span>Hendrosari, Menganti, Gresik</span>
                             </p>
 
                             <h1
-                                class="mt-2.5 font-heading text-[2rem] font-extrabold uppercase leading-[1.02] tracking-tight text-navy-950 sm:text-5xl sm:leading-[0.98] md:text-[2.4rem] lg:text-[3.25rem] xl:text-[3.65rem]"
+                                class="mt-4 font-heading text-[1.95rem] font-extrabold uppercase leading-[1.08] tracking-tight text-navy-950 sm:text-[2.95rem] sm:leading-[1.06] md:text-[2.45rem] lg:mt-5 lg:text-[3.1rem] xl:text-[3.55rem]"
                             >
-                                Cucian Kotor,<br />
-                                <span class="text-accent-700">Pulang Kinclong.</span>
+                                Datang Kotor<br />
+                                <span class="whitespace-nowrap text-accent-600">Pulang Kinclong</span>
                             </h1>
 
                             <p
-                                class="mt-3 text-sm leading-relaxed text-navy-950/90 sm:text-base md:max-w-lg lg:mt-4 lg:max-w-xl lg:text-[17px]"
+                                class="mt-4 text-justify text-sm leading-[1.7] text-navy-950/90 sm:text-base md:max-w-lg lg:mt-6 lg:max-w-xl lg:text-[16px]"
                             >
-                                Tinggal chat WhatsApp atau mampir ke outlet, tumpukan baju kotor langsung
-                                beres. Di Andik Laundry, pakaian dicuci higienis terpisah 1 mesin 1 pelanggan,
-                                timbangan transparan, nota digital langsung ke WhatsApp, dan gratis jemput-antar
-                                hingga 3 km.
+                                Cucian kotor langsung beres tanpa repot. Dicuci terpisah antar pelanggan,
+                                timbangan transparan, nota digital WhatsApp, dan gratis antar-jemput hingga 3 km.
                             </p>
 
-                            <div class="mt-5 flex flex-col gap-2.5 sm:flex-row lg:mt-6">
+                            <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:gap-3.5 lg:mt-8">
                                 <a
                                     :href="whatsappUrl"
                                     target="_blank"
@@ -938,22 +887,22 @@ onBeforeUnmount(() => {
                             </div>
 
                             <dl
-                                class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-navy-950/10 pt-4 text-xs font-semibold text-navy-950 lg:mt-6"
+                                class="mt-7 grid max-w-md grid-cols-1 gap-x-6 gap-y-3 border-t border-navy-950/10 pt-5 text-xs font-semibold text-navy-950 sm:grid-cols-2 lg:mt-9 lg:pt-6"
                             >
                                 <div class="flex items-center gap-1.5">
-                                    <Clock class="h-3.5 w-3.5 text-accent-700" aria-hidden="true" />
+                                    <Clock class="h-3.5 w-3.5 text-accent-600" aria-hidden="true" />
                                     <dd>07.00–20.00 WIB</dd>
                                 </div>
                                 <div class="flex items-center gap-1.5">
-                                    <Truck class="h-3.5 w-3.5 text-accent-700" aria-hidden="true" />
+                                    <Truck class="h-3.5 w-3.5 text-accent-600" aria-hidden="true" />
                                     <dd>Antar Jemput Gratis ≤3 km</dd>
                                 </div>
                                 <div class="flex items-center gap-1.5">
-                                    <ShieldCheck class="h-3.5 w-3.5 text-accent-700" aria-hidden="true" />
+                                    <ShieldCheck class="h-3.5 w-3.5 text-accent-600" aria-hidden="true" />
                                     <dd>1 Mesin 1 Pelanggan</dd>
                                 </div>
                                 <div class="flex items-center gap-1.5">
-                                    <ReceiptText class="h-3.5 w-3.5 text-accent-700" aria-hidden="true" />
+                                    <ReceiptText class="h-3.5 w-3.5 text-accent-600" aria-hidden="true" />
                                     <dd>Nota Digital WhatsApp</dd>
                                 </div>
                             </dl>
@@ -965,7 +914,7 @@ onBeforeUnmount(() => {
             </section>
 
             <!-- Cek nota -->
-            <section id="lacak" class="relative scroll-mt-11 py-10 md:py-12">
+            <section id="lacak" class="relative scroll-mt-20 py-12 md:py-16">
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div
                         class="rounded-[24px] border border-navy-800 bg-navy-900 p-5 text-white shadow-[0_16px_40px_rgba(8,16,80,0.14)] md:p-7"
@@ -978,7 +927,7 @@ onBeforeUnmount(() => {
                                 <h2 class="mt-1 font-heading text-xl font-bold text-white md:text-2xl">
                                     Sudah punya nota cucian?
                                 </h2>
-                                <p class="mt-1.5 text-sm leading-relaxed text-slate-300">
+                                <p class="mt-1.5 text-justify text-sm leading-relaxed text-slate-300">
                                     Masukkan nomor nota atau nomor HP Anda. Status pencucian terbuka
                                     secara transparan tanpa perlu login.
                                 </p>
@@ -990,7 +939,7 @@ onBeforeUnmount(() => {
                                     @submit.prevent="submitOrderCheck"
                                 >
                                     <div class="flex min-w-0 flex-1 items-center gap-3 px-3 py-1.5">
-                                        <ReceiptText class="h-5 w-5 shrink-0 text-accent-700" aria-hidden="true" />
+                                        <ReceiptText class="h-5 w-5 shrink-0 text-accent-600" aria-hidden="true" />
                                         <label for="order-query" class="sr-only">
                                             Nomor nota atau nomor HP
                                         </label>
@@ -1031,10 +980,10 @@ onBeforeUnmount(() => {
             </section>
 
             <!-- Keunggulan Layanan -->
-            <section id="kenapa" class="scroll-mt-11 py-10 md:py-12">
+            <section id="kenapa" class="scroll-mt-20 py-12 md:py-16">
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <div class="landing-reveal mx-auto max-w-3xl text-center">
-                        <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-accent-700">
+                    <div class="landing-reveal mx-auto max-w-5xl text-center">
+                        <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-accent-600">
                             Keunggulan Layanan
                         </p>
                         <h2
@@ -1042,54 +991,58 @@ onBeforeUnmount(() => {
                         >
                             Mengapa Memilih Andik Laundry?
                         </h2>
-                        <p class="mx-auto mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-700">
+                        <p class="mx-auto mt-2.5 max-w-4xl text-sm leading-relaxed text-slate-700">
                             Sejak 2009 melayani keluarga di Hendrosari & Menganti dengan standar higienis yang konsisten untuk setiap cucian.
                         </p>
                     </div>
 
                     <div class="mt-7 grid grid-cols-1 gap-4 md:grid-cols-2">
-                        <article
+                        <div
                             v-for="(adv, index) in advantages"
                             :key="adv.title"
-                            class="landing-reveal rounded-[20px] border border-border/80 bg-white p-5 text-navy-950"
+                            class="landing-reveal h-full"
                             :style="{ transitionDelay: `${index * 60}ms` }"
                         >
-                            <div class="flex items-start gap-4">
-                                <div
-                                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-100/70 text-accent-700"
-                                >
-                                    <component :is="adv.icon" class="h-5 w-5" aria-hidden="true" />
+                            <article
+                                class="h-full rounded-[20px] border border-border bg-gradient-to-br from-white via-white to-primary-100/20 p-5 text-navy-950 shadow-[0_6px_20px_rgba(8,16,80,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-500 hover:ring-1 hover:ring-accent-500 hover:shadow-[0_14px_34px_rgba(8,16,80,0.12)]"
+                            >
+                                <div class="flex items-start gap-4">
+                                    <div
+                                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-100/70 text-accent-600"
+                                    >
+                                        <component :is="adv.icon" class="h-5 w-5" aria-hidden="true" />
+                                    </div>
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-semibold text-accent-600">
+                                            {{ adv.prompt }}
+                                        </p>
+                                        <h3 class="mt-0.5 font-heading text-lg font-bold text-navy-950">
+                                            {{ adv.title }}
+                                        </h3>
+                                        <p class="mt-1.5 text-justify text-sm leading-relaxed text-slate-600">
+                                            {{ adv.desc }}
+                                        </p>
+                                    </div>
                                 </div>
-                                <div class="min-w-0">
-                                    <p class="text-xs font-semibold text-accent-700">
-                                        {{ adv.prompt }}
-                                    </p>
-                                    <h3 class="mt-0.5 font-heading text-lg font-bold text-navy-950">
-                                        {{ adv.title }}
-                                    </h3>
-                                    <p class="mt-1.5 text-sm leading-relaxed text-slate-600">
-                                        {{ adv.desc }}
-                                    </p>
-                                </div>
-                            </div>
-                        </article>
+                            </article>
+                        </div>
                     </div>
                 </div>
             </section>
 
             <!-- Tarif & Layanan -->
-            <section id="layanan" class="scroll-mt-11 py-10 md:py-12">
+            <section id="layanan" class="scroll-mt-20 py-12 md:py-16">
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <div class="landing-reveal mx-auto max-w-3xl text-center">
-                        <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-accent-700">
+                    <div class="landing-reveal mx-auto max-w-5xl text-center">
+                        <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-accent-600">
                             Pilihan Layanan & Tarif
                         </p>
                         <h2
                             class="mt-1.5 text-balance font-heading text-2xl font-extrabold uppercase leading-tight tracking-tight text-navy-950 sm:text-3xl md:text-[2rem]"
                         >
-                            Harganya jelas, <span class="text-accent-700">pelanggan puas.</span>
+                            Harganya jelas, <span class="text-accent-600">pelanggan puas</span>
                         </h2>
-                        <p class="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-slate-700">
+                        <p class="mx-auto mt-2 max-w-4xl text-sm leading-relaxed text-slate-700">
                             Minimal 2 kg untuk cucian kiloan. Reguler 2–3 hari kerja, atau kilat hari yang sama (+Rp 2.000/kg).
                         </p>
                     </div>
@@ -1098,16 +1051,20 @@ onBeforeUnmount(() => {
                         <!-- Featured Card: Cuci Setrika -->
                         <div class="landing-reveal min-w-0 md:col-span-5">
                             <article
-                                class="flex h-full flex-col rounded-[22px] border-2 border-accent-500/80 bg-white p-5 text-navy-950 shadow-sm"
+                                class="flex h-full flex-col rounded-[22px] border border-border bg-gradient-to-br from-white via-white to-accent-100/20 p-5 text-navy-950 shadow-[0_6px_20px_rgba(8,16,80,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-500 hover:ring-1 hover:ring-accent-500 hover:shadow-[0_14px_34px_rgba(8,16,80,0.12)]"
                             >
                                 <div class="flex items-center justify-between gap-3">
                                     <p
-                                        class="text-[11px] font-bold uppercase tracking-[0.16em] text-accent-700"
+                                        class="text-[11px] font-bold uppercase tracking-[0.16em] text-accent-600"
                                     >
                                         {{ featuredService.label }}
                                     </p>
-                                    <span class="text-xs font-bold text-navy-950">
-                                        Paling Diminati
+                                    <span
+                                        class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-warning/15 text-warning"
+                                        title="Paling Diminati"
+                                        aria-label="Paling Diminati"
+                                    >
+                                        <Flame class="h-4 w-4 fill-current" aria-hidden="true" />
                                     </span>
                                 </div>
 
@@ -1118,7 +1075,7 @@ onBeforeUnmount(() => {
                                 </h3>
 
                                 <div class="mt-1 flex items-baseline gap-1">
-                                    <span class="font-heading text-3xl font-extrabold">
+                                    <span class="font-heading text-2xl font-extrabold">
                                         {{ featuredService.price }}
                                     </span>
                                     <span class="text-sm font-semibold text-slate-600">
@@ -1131,7 +1088,7 @@ onBeforeUnmount(() => {
                                 </p>
 
                                 <p
-                                    class="mt-2.5 text-sm leading-snug text-slate-700"
+                                    class="mt-2.5 text-justify text-sm leading-snug text-slate-700"
                                 >
                                     {{ featuredService.desc }}
                                 </p>
@@ -1151,97 +1108,69 @@ onBeforeUnmount(() => {
                                         <span>{{ feature }}</span>
                                     </li>
                                 </ul>
-
-                                <div class="mt-auto pt-4">
-                                    <a
-                                        :href="getServiceWhatsappUrl(featuredService.name)"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-pill bg-accent-500 px-5 text-sm font-bold text-navy-950 transition-colors hover:bg-accent-600 focus-visible:outline-none"
-                                    >
-                                        <WhatsAppIcon class="h-4 w-4" />
-                                        Pesan {{ featuredService.name }}
-                                    </a>
-                                </div>
                             </article>
                         </div>
 
                         <!-- Other Services -->
                         <div class="min-w-0 md:col-span-7">
-                            <div class="grid gap-2.5">
-                                <article
+                            <div class="grid h-full gap-2.5 md:grid-rows-3">
+                                <div
                                     v-for="(service, index) in otherServices"
                                     :key="service.id"
-                                    class="landing-reveal flex flex-col rounded-[18px] border border-border/80 bg-white px-4 py-3.5 text-navy-950"
+                                    class="landing-reveal h-full"
                                     :style="{ transitionDelay: `${index * 70}ms` }"
                                 >
-                                    <div class="flex items-start justify-between gap-4">
-                                        <div class="min-w-0">
-                                            <h3
-                                                class="font-heading text-base font-bold leading-tight md:text-lg"
-                                            >
-                                                {{ service.name }}
-                                            </h3>
-                                            <p
-                                                class="mt-0.5 text-xs font-semibold text-slate-600"
-                                            >
-                                                {{ service.minWeight }}
-                                            </p>
-                                        </div>
-                                        <div class="shrink-0 text-right leading-tight">
-                                            <div class="font-heading text-xl font-extrabold md:text-2xl">
-                                                {{ service.price }}
+                                    <article
+                                        class="flex h-full flex-col justify-between rounded-[18px] border border-border bg-gradient-to-br from-white via-white to-primary-100/20 px-4 py-3.5 text-navy-950 shadow-[0_6px_20px_rgba(8,16,80,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-500 hover:ring-1 hover:ring-accent-500 hover:shadow-[0_14px_34px_rgba(8,16,80,0.12)]"
+                                    >
+                                        <div class="flex items-start justify-between gap-4">
+                                            <div class="min-w-0">
+                                                <h3
+                                                    class="font-heading text-base font-bold leading-tight md:text-lg"
+                                                >
+                                                    {{ service.name }}
+                                                </h3>
+                                                <p
+                                                    class="mt-0.5 text-xs font-semibold text-slate-600"
+                                                >
+                                                    {{ service.minWeight }}
+                                                </p>
                                             </div>
-                                            <div
-                                                class="text-xs font-semibold text-slate-600"
-                                            >
-                                                / {{ service.unit }}
+                                            <div class="flex shrink-0 items-baseline gap-1 leading-tight">
+                                                <span class="font-heading text-base font-extrabold md:text-lg">
+                                                    {{ service.price }}
+                                                </span>
+                                                <span
+                                                    class="text-xs font-semibold text-slate-600"
+                                                >
+                                                    / {{ service.unit }}
+                                                </span>
                                             </div>
                                         </div>
-                                    </div>
 
-                                    <div class="mt-2 flex flex-col gap-2.5 sm:flex-row sm:items-end sm:justify-between">
                                         <p
-                                            class="text-[13px] leading-snug text-slate-600"
+                                            class="mt-2 text-[13px] leading-snug text-slate-600"
                                         >
                                             {{ service.desc }}
                                         </p>
-
-                                        <a
-                                            :href="getServiceWhatsappUrl(service.name)"
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            class="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-pill bg-accent-500 px-4 text-xs font-bold text-navy-950 transition-colors hover:bg-accent-600 focus-visible:outline-none sm:w-auto"
-                                        >
-                                            <WhatsAppIcon class="h-3.5 w-3.5" />
-                                            Pesan {{ service.name }}
-                                        </a>
-                                    </div>
-                                </article>
+                                    </article>
+                                </div>
                             </div>
-
-                            <p class="mt-2.5 text-xs leading-snug text-slate-600">
-                                * Layanan kilat selesai hari yang sama dengan tambahan Rp 2.000 per kg.
-                                Layanan cuci karpet dihitung berdasarkan luas (panjang × lebar).
-                            </p>
                         </div>
                     </div>
-                </div>
-            </section>
 
-            <!-- Kalkulator Estimasi Biaya Laundry -->
-            <section id="estimasi" class="scroll-mt-11 py-10 md:py-12">
-                <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <div class="landing-reveal rounded-[24px] border border-border/80 bg-white p-6 text-navy-950 md:p-7">
+                    <!-- Kalkulator Estimasi Biaya Laundry -->
+                    <div id="estimasi" class="mt-12 scroll-mt-24 md:mt-16">
+                        <div class="landing-reveal rounded-[24px] border border-border/80 bg-white p-6 text-navy-950 md:p-7">
                         <div class="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-center">
                             <div class="md:col-span-5">
-                                <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-accent-700">
+                                <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-accent-600">
                                     Kalkulator Biaya
                                 </p>
                                 <h2 class="mt-1.5 font-heading text-2xl font-extrabold text-navy-950 md:text-[1.75rem]">
                                     Hitung Perkiraan Cucian Anda
                                 </h2>
-                                <p class="mt-2 text-sm leading-relaxed text-slate-600">
+                                <p class="mt-2 text-justify text-sm leading-relaxed text-slate-600">
                                     Pilih jenis layanan dan masukkan perkiraan berat pakaian. Berat pasti ditimbang terbuka saat kurir menjemput atau di kasir outlet.
                                 </p>
                             </div>
@@ -1265,7 +1194,7 @@ onBeforeUnmount(() => {
                                     </div>
                                     <div>
                                         <label for="estimator-weight-range" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
-                                            Perkiraan Berat: <span class="font-extrabold text-accent-700">{{ estimatorWeight }} kg</span>
+                                            Perkiraan Berat: <span class="font-extrabold text-accent-600">{{ estimatorWeight }} kg</span>
                                         </label>
                                         <div class="flex items-center gap-2">
                                             <input
@@ -1316,55 +1245,101 @@ onBeforeUnmount(() => {
                                 </div>
                             </div>
                         </div>
+                        </div>
+                    </div>
+
+                    <!-- Metode Pembayaran -->
+                    <div id="pembayaran" class="mt-12 scroll-mt-24 md:mt-16">
+                        <div class="landing-reveal mx-auto max-w-5xl text-center">
+                            <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-accent-600">
+                                Metode Pembayaran
+                            </p>
+                            <h3
+                                class="mt-1.5 text-balance font-heading text-2xl font-extrabold uppercase leading-tight tracking-tight text-navy-950 sm:text-3xl md:text-[2rem]"
+                            >
+                                Bayar Praktis, Cashless & Tunai
+                            </h3>
+                            <p class="mx-auto mt-2.5 max-w-4xl text-sm leading-relaxed text-slate-700">
+                                Pilih pembayaran nontunai via QRIS tanpa biaya tambahan atau bayar tunai saat cucian diantar.
+                            </p>
+                        </div>
+
+                        <div class="mx-auto mt-9 grid max-w-5xl grid-cols-1 gap-8 md:grid-cols-2 md:gap-12">
+                            <div
+                                v-for="(pay, idx) in paymentMethods"
+                                :key="pay.title"
+                                class="landing-reveal"
+                                :style="{ transitionDelay: `${idx * 70}ms` }"
+                            >
+                                <div
+                                    class="group flex flex-col items-start gap-6 sm:flex-row sm:items-center"
+                                >
+                                    <!-- Animated Illustration (Left, open without white card box) -->
+                                    <div
+                                        v-if="idx === 0"
+                                        class="relative flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden p-2 transition-transform duration-200 group-hover:scale-105 sm:h-36 sm:w-36"
+                                        aria-hidden="true"
+                                    >
+                                        <svg viewBox="0 0 36 36" class="h-full w-full text-navy-950" fill="none">
+                                            <rect x="3" y="3" width="11" height="11" rx="2" stroke="currentColor" stroke-width="2" />
+                                            <rect x="6.5" y="6.5" width="4" height="4" rx="0.8" fill="currentColor" />
+                                            <rect x="22" y="3" width="11" height="11" rx="2" stroke="currentColor" stroke-width="2" />
+                                            <rect x="25.5" y="6.5" width="4" height="4" rx="0.8" fill="currentColor" />
+                                            <rect x="3" y="22" width="11" height="11" rx="2" stroke="currentColor" stroke-width="2" />
+                                            <rect x="6.5" y="25.5" width="4" height="4" rx="0.8" fill="currentColor" />
+                                            <rect x="17" y="17" width="4" height="4" rx="0.8" fill="#2BA68C" />
+                                            <rect x="23" y="17" width="4" height="4" rx="0.8" fill="currentColor" />
+                                            <rect x="29" y="17" width="4" height="4" rx="0.8" fill="currentColor" />
+                                            <rect x="17" y="23" width="4" height="4" rx="0.8" fill="currentColor" />
+                                            <rect x="24" y="24" width="9" height="4" rx="1" fill="#2BA68C" />
+                                            <rect x="17" y="29" width="6" height="4" rx="1" fill="currentColor" />
+                                            <rect x="27" y="29" width="6" height="4" rx="1" fill="currentColor" />
+                                        </svg>
+                                        <div class="qris-scan-line pointer-events-none absolute inset-x-2 h-0.5 rounded-full bg-accent-500 shadow-[0_0_10px_#39C5A8]"></div>
+                                    </div>
+
+                                    <div
+                                        v-else
+                                        class="relative flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden p-1 transition-transform duration-200 group-hover:scale-105 sm:h-36 sm:w-36"
+                                        aria-hidden="true"
+                                    >
+                                        <svg viewBox="0 0 40 40" class="h-full w-full" fill="none">
+                                            <rect x="3" y="12" width="30" height="20" rx="4" fill="#FFFFFF" stroke="#081050" stroke-width="2" />
+                                            <rect x="7.5" y="16.5" width="21" height="11" rx="2" fill="#C9F0E6" />
+                                            <circle cx="18" cy="22" r="3.2" fill="#2BA68C" />
+                                            <g class="cash-float-coin">
+                                                <circle cx="31" cy="11" r="6.5" fill="#39C5A8" stroke="#081050" stroke-width="1.8" />
+                                                <path d="M28.6 11.2l1.7 1.7 3.3-3.4" stroke="#081050" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                                            </g>
+                                        </svg>
+                                    </div>
+
+                                    <!-- Text Content (Right) -->
+                                    <div class="min-w-0 flex-1">
+                                        <span class="inline-block rounded-full bg-accent-100/80 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-accent-600">
+                                            {{ idx === 0 ? 'Non-Tunai • 0% Admin' : 'Tunai • Outlet / Kurir' }}
+                                        </span>
+
+                                        <h4 class="mt-2.5 font-heading text-xl font-extrabold text-navy-950">
+                                            {{ pay.title }}
+                                        </h4>
+                                        <p class="mt-2 text-justify text-sm leading-relaxed text-slate-600">
+                                            {{ pay.desc }}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
 
-            <!-- Standar Kualitas & Komitmen -->
-            <section id="standar" class="scroll-mt-11 py-10 md:py-12">
+            <!-- Database Statistics / Operational Banner -->
+            <section v-if="hasStats" class="py-12 md:py-16">
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <div class="landing-reveal mx-auto max-w-3xl text-center">
-                        <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-accent-700">
-                            Standar Kualitas
-                        </p>
-                        <h2
-                            class="mt-1.5 text-balance font-heading text-2xl font-extrabold uppercase leading-tight tracking-tight text-navy-950 sm:text-3xl md:text-[2rem]"
-                        >
-                            3 Jaminan Mutu Andik Laundry
-                        </h2>
-                        <p class="mx-auto mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-700">
-                            Kepercayaan pelanggan di Hendrosari dan sekitarnya dibangun dari konsistensi mutu.
-                            Berikut prinsip kerja yang kami pegang teguh pada setiap pesanan.
-                        </p>
-                    </div>
-
-                    <div class="landing-reveal mt-6 grid grid-cols-1 divide-y divide-border/80 rounded-[22px] border border-border/80 bg-white md:grid-cols-3 md:divide-x md:divide-y-0">
-                        <div
-                            v-for="(guarantee, idx) in qualityGuarantees"
-                            :key="guarantee.title"
-                            class="flex flex-col p-5 text-navy-950 md:p-6"
-                        >
-                            <div class="flex items-center justify-between gap-3">
-                                <span class="font-mono text-xs font-bold tracking-wider text-accent-700">
-                                    0{{ idx + 1 }}
-                                </span>
-                                <component :is="guarantee.icon" class="h-5 w-5 text-accent-700" aria-hidden="true" />
-                            </div>
-                            <h3 class="mt-3 font-heading text-lg font-bold">
-                                {{ guarantee.title }}
-                            </h3>
-                            <p class="mt-1.5 text-sm leading-relaxed text-slate-600">
-                                {{ guarantee.desc }}
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- Database Statistics / Operational Banner -->
                     <div
-                        v-if="hasStats"
                         ref="statsSection"
-                        class="landing-reveal mt-5 rounded-[24px] border border-navy-800 bg-navy-900 p-5 text-white md:p-6"
-                        style="--reveal-delay: 150ms"
+                        class="landing-reveal rounded-[24px] border border-navy-800 bg-navy-900 p-5 text-white md:p-6"
                     >
                         <div class="border-b border-white/10 pb-4 text-center md:flex md:items-center md:justify-between md:gap-8 md:text-left">
                             <div>
@@ -1411,10 +1386,10 @@ onBeforeUnmount(() => {
             </section>
 
             <!-- Alur Pengerjaan -->
-            <section id="proses" class="scroll-mt-11 py-10 md:py-12">
+            <section id="proses" class="scroll-mt-20 py-12 md:py-16">
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <div class="landing-reveal mx-auto max-w-3xl text-center">
-                        <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-accent-700">
+                    <div class="landing-reveal mx-auto max-w-5xl text-center">
+                        <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-accent-600">
                             Alur Pengerjaan
                         </p>
                         <h2
@@ -1422,70 +1397,48 @@ onBeforeUnmount(() => {
                         >
                             5 Langkah Mudah Cucian Beres
                         </h2>
-                        <p class="mx-auto mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-700">
+                        <p class="mx-auto mt-2.5 max-w-4xl text-sm leading-relaxed text-slate-700">
                             Setiap tahap memiliki status yang dapat Anda pantau langsung melalui nota digital WhatsApp.
                         </p>
                     </div>
 
-                    <div
-                        class="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-5 md:gap-4"
-                    >
+                    <div class="relative mt-8">
+                        <!-- Connector Line (Desktop) -->
                         <div
-                            v-for="(step, index) in processSteps"
-                            :key="step.label"
-                            class="landing-reveal flex flex-col border-t-2 border-accent-600/30 pt-3.5"
-                            :style="{ transitionDelay: `${index * 60}ms` }"
+                            class="pointer-events-none absolute top-5 right-[10%] left-[10%] hidden h-0.5 bg-gradient-to-r from-accent-500/30 via-primary-500/40 to-accent-500/70 md:block"
+                            aria-hidden="true"
+                        ></div>
+
+                        <div
+                            class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-5 md:gap-3.5"
                         >
-                            <span
-                                class="font-mono text-xs font-bold tracking-wider text-accent-700"
+                            <div
+                                v-for="(step, index) in processSteps"
+                                :key="step.label"
+                                class="landing-reveal h-full"
+                                :style="{ transitionDelay: `${index * 60}ms` }"
                             >
-                                LANGKAH 0{{ step.step }}
-                            </span>
-                            <h3 class="mt-1.5 font-heading text-base font-bold text-navy-950">
-                                {{ step.label }}
-                            </h3>
-                            <p class="mt-1 text-sm leading-relaxed text-slate-600">
-                                {{ step.desc }}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </section>
+                                <div class="group relative flex h-full flex-col items-start md:items-center md:text-center">
+                                    <div
+                                        class="relative z-10 flex h-10 w-10 items-center justify-center rounded-full border-4 border-bg bg-navy-950 font-mono text-xs font-extrabold text-white shadow-sm transition-colors duration-200 group-hover:bg-accent-500 group-hover:text-navy-950"
+                                    >
+                                        0{{ step.step }}
+                                    </div>
 
-            <!-- Metode Pembayaran -->
-            <section id="pembayaran" class="scroll-mt-11 py-10 md:py-12">
-                <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <div class="landing-reveal mx-auto max-w-3xl text-center">
-                        <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-accent-700">
-                            Metode Pembayaran
-                        </p>
-                        <h2
-                            class="mt-1.5 text-balance font-heading text-2xl font-extrabold uppercase leading-tight tracking-tight text-navy-950 sm:text-3xl md:text-[2rem]"
-                        >
-                            Bayar Praktis, Cashless & Tunai
-                        </h2>
-                        <p class="mx-auto mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-700">
-                            Pilih pembayaran nontunai via QRIS tanpa biaya tambahan atau bayar tunai saat cucian diantar.
-                        </p>
-                    </div>
-
-                    <div class="mx-auto mt-7 grid max-w-4xl grid-cols-1 gap-4 md:grid-cols-2">
-                        <div
-                            v-for="(pay, idx) in paymentMethods"
-                            :key="pay.title"
-                            class="landing-reveal flex items-start gap-4 rounded-[20px] border border-border/80 bg-white p-5 text-navy-950 md:p-6"
-                            :style="{ transitionDelay: `${idx * 70}ms` }"
-                        >
-                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-100/70 text-accent-700">
-                                <component :is="pay.icon" class="h-5 w-5" aria-hidden="true" />
-                            </div>
-                            <div class="min-w-0">
-                                <h3 class="font-heading text-lg font-bold text-navy-950">
-                                    {{ pay.title }}
-                                </h3>
-                                <p class="mt-1.5 text-sm leading-relaxed text-slate-600">
-                                    {{ pay.desc }}
-                                </p>
+                                    <div
+                                        class="mt-3 flex h-full w-full flex-col rounded-[18px] border border-border/80 bg-white/90 p-4 shadow-[0_4px_14px_rgba(8,16,80,0.04)] transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-accent-500 group-hover:shadow-[0_12px_28px_rgba(8,16,80,0.10)]"
+                                    >
+                                        <span class="text-[10px] font-bold uppercase tracking-[0.14em] text-accent-600">
+                                            Tahap 0{{ step.step }}
+                                        </span>
+                                        <h3 class="mt-1 font-heading text-base font-bold text-navy-950">
+                                            {{ step.label }}
+                                        </h3>
+                                        <p class="mt-1.5 text-[13px] leading-relaxed text-slate-600">
+                                            {{ step.desc }}
+                                        </p>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1493,10 +1446,10 @@ onBeforeUnmount(() => {
             </section>
 
             <!-- Lokasi Outlet -->
-            <section id="lokasi" class="scroll-mt-11 py-10 md:py-12">
+            <section id="lokasi" class="scroll-mt-20 py-12 md:py-16">
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <div class="landing-reveal mx-auto max-w-3xl text-center">
-                        <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-accent-700">
+                    <div class="landing-reveal mx-auto max-w-5xl text-center">
+                        <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-accent-600">
                             Lokasi Outlet
                         </p>
                         <h2
@@ -1504,7 +1457,7 @@ onBeforeUnmount(() => {
                         >
                             Kunjungi Outlet Kami
                         </h2>
-                        <p class="mx-auto mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-700">
+                        <p class="mx-auto mt-2.5 max-w-4xl text-sm leading-relaxed text-slate-700">
                             Bisa mampir langsung untuk drop cucian, atau chat kami untuk penjemputan gratis hingga 3 km.
                         </p>
                     </div>
@@ -1514,7 +1467,7 @@ onBeforeUnmount(() => {
                     >
                         <div class="min-w-0 md:col-span-5">
                             <p
-                                class="text-[11px] font-bold uppercase tracking-[0.16em] text-accent-700"
+                                class="text-[11px] font-bold uppercase tracking-[0.16em] text-accent-600"
                             >
                                 Outlet Resmi
                             </p>
@@ -1525,7 +1478,7 @@ onBeforeUnmount(() => {
                             <div class="mt-4 space-y-3 text-sm">
                                 <div class="flex items-start gap-3">
                                     <MapPin
-                                        class="mt-0.5 h-5 w-5 shrink-0 text-accent-700"
+                                        class="mt-0.5 h-5 w-5 shrink-0 text-accent-600"
                                         aria-hidden="true"
                                     />
                                     <div>
@@ -1538,7 +1491,7 @@ onBeforeUnmount(() => {
 
                                 <div class="flex items-start gap-3">
                                     <Clock
-                                        class="mt-0.5 h-5 w-5 shrink-0 text-accent-700"
+                                        class="mt-0.5 h-5 w-5 shrink-0 text-accent-600"
                                         aria-hidden="true"
                                     />
                                     <div>
@@ -1551,7 +1504,7 @@ onBeforeUnmount(() => {
 
                                 <div class="flex items-start gap-3">
                                     <Truck
-                                        class="mt-0.5 h-5 w-5 shrink-0 text-accent-700"
+                                        class="mt-0.5 h-5 w-5 shrink-0 text-accent-600"
                                         aria-hidden="true"
                                     />
                                     <div>
@@ -1604,10 +1557,10 @@ onBeforeUnmount(() => {
             </section>
 
             <!-- FAQ -->
-            <section id="faq" class="scroll-mt-11 py-10 md:py-12">
+            <section id="faq" class="scroll-mt-20 py-12 md:py-16">
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <div class="landing-reveal mx-auto max-w-3xl text-center">
-                        <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-accent-700">
+                    <div class="landing-reveal mx-auto max-w-5xl text-center">
+                        <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-accent-600">
                             Tanya Jawab
                         </p>
                         <h2
@@ -1615,12 +1568,12 @@ onBeforeUnmount(() => {
                         >
                             Pertanyaan Umum
                         </h2>
-                        <p class="mx-auto mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-700">
+                        <p class="mx-auto mt-2.5 max-w-4xl text-sm leading-relaxed text-slate-700">
                             Jawaban ringkas seputar pengerjaan, timbangan transparan, dan jadwal antar jemput.
                         </p>
                     </div>
 
-                    <div class="mx-auto mt-6 max-w-3xl">
+                    <div class="mx-auto mt-7 max-w-5xl">
                         <div class="border-y border-slate-200/80">
                             <div
                                 v-for="(faq, index) in faqs"
@@ -1632,14 +1585,14 @@ onBeforeUnmount(() => {
                                     <button
                                         :id="`faq-question-${index}`"
                                         type="button"
-                                        class="flex min-h-[44px] w-full items-center justify-between gap-4 py-3 text-left font-heading text-sm font-bold text-navy-950 transition-colors hover:text-accent-700 focus-visible:outline-none sm:text-base"
+                                        class="flex min-h-[44px] w-full items-center justify-between gap-4 py-3 text-left font-heading text-sm font-bold text-navy-950 transition-colors hover:text-accent-600 focus-visible:outline-none sm:text-base"
                                         :aria-expanded="activeFaqIndex === index"
                                         :aria-controls="`faq-answer-${index}`"
                                         @click="toggleFaq(index)"
                                     >
                                         <span>{{ faq.q }}</span>
                                         <ChevronDown
-                                            class="h-4 w-4 shrink-0 text-accent-700 transition-transform duration-300"
+                                            class="h-4 w-4 shrink-0 text-accent-600 transition-transform duration-300"
                                             :class="{ 'rotate-180': activeFaqIndex === index }"
                                             aria-hidden="true"
                                         />
@@ -1650,7 +1603,7 @@ onBeforeUnmount(() => {
                                     :id="`faq-answer-${index}`"
                                     role="region"
                                     :aria-labelledby="`faq-question-${index}`"
-                                    class="pb-3.5 pr-6 text-sm leading-relaxed text-slate-700 sm:pr-10"
+                                    class="pb-3.5 pr-6 text-justify text-sm leading-relaxed text-slate-700 sm:pr-10"
                                 >
                                     {{ faq.a }}
                                 </div>
@@ -1661,39 +1614,74 @@ onBeforeUnmount(() => {
             </section>
 
             <!-- Final CTA -->
-            <section class="py-10 md:py-12">
-                <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+            <section class="bg-bg pt-6 pb-16 md:pt-8 md:pb-24">
+                <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div
-                        class="landing-reveal rounded-[24px] bg-navy-950 px-6 py-10 text-center text-white shadow-lg md:px-10 md:py-12"
+                        class="landing-reveal grid grid-cols-1 items-center gap-8 bg-bg md:grid-cols-12 md:gap-12"
                     >
-                        <h2
-                            class="text-balance font-heading text-2xl font-extrabold uppercase leading-tight tracking-tight text-white sm:text-3xl md:text-[2rem]"
-                        >
-                            Punya Tumpukan Baju Kotor Hari Ini?
-                        </h2>
-                        <p class="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-300">
-                            Biar kami yang bantu selesaikan. Pesan antar jemput praktis via WhatsApp tanpa repot,
-                            atau antar langsung ke outlet kami kapan saja Anda sempat.
-                        </p>
-                        <div class="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-                            <a
-                                :href="whatsappUrl"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-pill bg-accent-500 px-6 text-sm font-bold text-navy-950 transition-colors hover:bg-accent-600 focus-visible:outline-none"
-                            >
-                                <WhatsAppIcon class="h-4 w-4" />
-                                Pesan via WhatsApp
-                            </a>
-                            <a
-                                :href="phoneUrl"
-                                class="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-pill border border-white/25 px-6 text-sm font-bold text-white transition-colors hover:bg-white/10 focus-visible:outline-none"
-                            >
-                                <Phone class="h-4 w-4 text-accent-400" aria-hidden="true" />
-                                {{ storePhoneLabel }}
-                            </a>
+                        <!-- Left: Floating Laundry Basket Animation with Spaced Ground Shadow -->
+                        <div class="flex justify-center bg-bg md:col-span-4 lg:col-span-5">
+                            <div class="relative w-full max-w-[245px] pb-6 sm:max-w-[280px] sm:pb-7 lg:max-w-[305px]">
+                                <!-- Ground shadow spaced below the floating basket -->
+                                <div
+                                    class="pointer-events-none absolute bottom-0 left-1/2 h-7 w-[68%] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(8,16,80,0.24)_0%,rgba(8,16,80,0.09)_52%,transparent_78%)]"
+                                    aria-hidden="true"
+                                ></div>
+                                <video
+                                    class="relative z-10 aspect-square h-auto w-full mix-blend-multiply [filter:brightness(1.04)_contrast(1.08)] [mask-image:radial-gradient(closest-side,#000_82%,transparent_100%)]"
+                                    autoplay
+                                    muted
+                                    loop
+                                    playsinline
+                                    preload="auto"
+                                    disablepictureinpicture
+                                    aria-hidden="true"
+                                >
+                                    <source src="/videos/laundry-cta.mp4" type="video/mp4" />
+                                </video>
+                            </div>
                         </div>
-                        <p class="mt-4 text-xs text-slate-400">Buka setiap hari, 07.00–20.00 WIB</p>
+
+                        <!-- Right: Balanced Headline, Copy & CTA -->
+                        <div class="min-w-0 md:col-span-8 lg:col-span-7">
+                            <span
+                                class="inline-flex items-center gap-1.5 rounded-full bg-accent-100 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-accent-700"
+                            >
+                                <Truck class="h-3.5 w-3.5" aria-hidden="true" />
+                                Layanan Antar-Jemput Gratis
+                            </span>
+
+                            <h2
+                                class="mt-3 font-heading text-2xl font-extrabold uppercase leading-[1.08] tracking-tight text-navy-950 sm:text-3xl lg:text-[2.6rem]"
+                            >
+                                Cucian Menumpuk?<br />
+                                <span class="text-accent-600">Biar Kami yang Bereskan.</span>
+                            </h2>
+
+                            <p class="mt-4 max-w-xl text-justify text-sm leading-[1.75] text-slate-600 sm:text-base lg:text-[17px]">
+                                Kirim pesan lewat WhatsApp, kurir kami menjemput cucian ke rumah dan mengantarkannya
+                                kembali dalam kondisi bersih, wangi, dan terlipat rapi.
+                            </p>
+
+                            <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:gap-4">
+                                <a
+                                    :href="whatsappUrl"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-pill bg-accent-500 px-7 text-sm font-bold text-navy-950 shadow-xs transition-all duration-200 hover:scale-[1.02] hover:bg-accent-600 focus-visible:outline-none"
+                                >
+                                    <WhatsAppIcon class="h-4 w-4" />
+                                    Pesan via WhatsApp
+                                </a>
+                                <a
+                                    :href="phoneUrl"
+                                    class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-pill border border-navy-900/15 bg-white px-7 text-sm font-bold text-navy-950 shadow-xs transition-all duration-200 hover:bg-slate-50 focus-visible:outline-none"
+                                >
+                                    <Phone class="h-4 w-4 text-accent-600" aria-hidden="true" />
+                                    {{ storePhoneLabel }}
+                                </a>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -1861,6 +1849,34 @@ onBeforeUnmount(() => {
     transform: translateY(-100%);
 }
 
+@keyframes qrisScan {
+    0%, 100% {
+        top: 6px;
+        opacity: 0.85;
+    }
+    50% {
+        top: calc(100% - 8px);
+        opacity: 1;
+    }
+}
+
+@keyframes cashFloat {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-2.5px);
+    }
+}
+
+.qris-scan-line {
+    animation: qrisScan 2.2s ease-in-out infinite;
+}
+
+.cash-float-coin {
+    animation: cashFloat 2.4s ease-in-out infinite;
+}
+
 .hero-video-shell {
     -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 92%);
     mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 92%);
@@ -1917,6 +1933,10 @@ onBeforeUnmount(() => {
     .nav-link:hover .roll > span,
     .nav-btn:hover .roll > span {
         transform: none !important;
+    }
+    .qris-scan-line,
+    .cash-float-coin {
+        animation: none !important;
     }
 }
 </style>

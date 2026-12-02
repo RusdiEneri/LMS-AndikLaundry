@@ -444,8 +444,8 @@ const isUnpaid = computed(() => props.order && props.order.outstanding_balance >
                             <div class="flex items-center space-x-2">
                                 <Sparkles class="h-4 w-4 text-primary-600 shrink-0" />
                                 <span class="font-medium">
-                                    Status: <strong class="font-bold text-text">{{ workflowSteps[mappedStepIndex]?.label ?? order.production_status_label }}</strong>
-                                    — {{ workflowSteps[mappedStepIndex]?.desc ?? 'Sedang diproses' }}
+                                    Status: <strong class="font-bold text-text">{{ workflowSteps[mappedStepIndex]?.label ?? order.production_status_label }}</strong>:
+                                    {{ workflowSteps[mappedStepIndex]?.desc ?? 'Sedang diproses' }}
                                 </span>
                             </div>
                             <span class="font-mono text-xs text-text-muted hidden sm:inline font-bold uppercase">

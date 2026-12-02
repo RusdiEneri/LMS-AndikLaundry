@@ -4,10 +4,8 @@
 @source "../views";
 @source "../js";
 
-/* ============================================================
-   DESIGN.md Section 2 & 10 — DataHarbor Design Tokens
-   Single source of truth. No hardcoded colors outside this file.
-   ============================================================ */
+/* DESIGN.md Section 2 & 10 — DataHarbor Design Tokens
+   Single source of truth. No hardcoded colors outside this file. */
 
 @theme {
   /* Brand — navy family */
@@ -24,9 +22,9 @@
 
   /* Brand — accent teal family */
   --color-accent-700: #0F7A66;
-  --color-accent-600: #2BA68C;
-  --color-accent-500: #39C5A8;
-  --color-accent-100: #C9F0E6;
+  --color-accent-600: #32BA9D;
+  --color-accent-500: #48D9BB;
+  --color-accent-100: #D4F5EC;
 
   /* Neutral */
   --color-bg: #F4F8FB;
@@ -47,7 +45,7 @@
   --gradient-hero: linear-gradient(180deg, #F4F8FB 0%, #1F3C88 55%, #081050 100%);
   --gradient-dark-section: linear-gradient(180deg, #13276F 0%, #081050 100%);
   --gradient-primary-card: linear-gradient(135deg, #1F7FC4 0%, #1F3C88 100%);
-  --gradient-accent-card: linear-gradient(135deg, #39C5A8 0%, #1F7FC4 100%);
+  --gradient-accent-card: linear-gradient(135deg, #48D9BB 0%, #1F7FC4 100%);
   --gradient-footer: linear-gradient(180deg, #13276F 0%, #081050 100%);
 
   /* Typography families (DESIGN.md Section 3) */
@@ -77,9 +75,7 @@
   --duration-slow: 320ms;
 }
 
-/* ============================================================
-   Base layer — page background, default text, heading fonts
-   ============================================================ */
+/* Base layer — page background, default text, heading fonts */
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -100,26 +96,37 @@
     background-color: var(--color-primary-100);
     color: var(--color-navy-950);
   }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled {
+    cursor: not-allowed;
+  }
 }
 
-/* ============================================================
-   Global focus-visible — ring 3px primary-500 offset 2px (§6.1)
-   ============================================================ */
+/* Global focus-visible — ring 3px primary-500 offset 2px (§6.1) */
 *:focus-visible {
   outline: none;
   box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 5px var(--color-primary-500);
 }
 
-/* ============================================================
-   Border on dark surfaces (DESIGN.md Section 4)
-   ============================================================ */
+/* Border on dark surfaces (DESIGN.md Section 4) */
 .border-on-dark {
   border: 2px solid rgba(255, 255, 255, 0.85);
 }
 
-/* ============================================================
-   Overline label (DESIGN.md Section 3 type scale)
-   ============================================================ */
+/* Overline label (DESIGN.md Section 3 type scale) */
 .overline-label {
   font-size: 11px;
   font-weight: 600;
@@ -128,16 +135,12 @@
   text-transform: uppercase;
 }
 
-/* ============================================================
-   Tabular numbers for table/price columns (DESIGN.md Section 3)
-   ============================================================ */
+/* Tabular numbers for table/price columns (DESIGN.md Section 3) */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* ============================================================
-   Utilities kept from previous foundation (vertical text)
-   ============================================================ */
+/* Utilities kept from previous foundation (vertical text) */
 .writing-vertical {
   writing-mode: vertical-rl;
   text-orientation: mixed;
@@ -150,9 +153,7 @@
   }
 }
 
-/* ============================================================
-   Motion (DESIGN.md Section 8) — landing only, honour reduced motion
-   ============================================================ */
+/* Motion (DESIGN.md Section 8) — landing only, honour reduced motion */
 @keyframes heroEnter {
   from { opacity: 0; transform: translateY(22px); }
   to { opacity: 1; transform: translateY(0); }
@@ -216,9 +217,7 @@
   animation: shimmer 1.4s ease-in-out infinite;
 }
 
-/* ============================================================
-   Hero drum: clothes tumble continuously
-   ============================================================ */
+/* Hero drum: clothes tumble continuously */
 .drum-scroll {
   animation: drum-spin 10s linear infinite;
   transform-box: view-box;
@@ -232,9 +231,7 @@
   }
 }
 
-/* ============================================================
-   Reduced motion — global (DESIGN.md Section 8 requirement)
-   ============================================================ */
+/* Reduced motion — global (DESIGN.md Section 8 requirement) */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

@@ -205,7 +205,7 @@ async function processOrderSubmit() {
                         <span
                             :class="[
                                 'overline-label px-2.5 py-0.5 rounded-pill',
-                                paymentTiming === 'paid' ? 'bg-accent-100 text-accent-700' : 'bg-primary-100 text-primary-700'
+                                paymentTiming === 'paid' ? 'bg-accent-100 text-accent-600' : 'bg-primary-100 text-primary-700'
                             ]"
                         >
                             {{ paymentTiming === 'paid' ? 'LUNAS DI AWAL' : 'BAYAR PAS AMBIL' }}
@@ -235,7 +235,7 @@ async function processOrderSubmit() {
                     <div
                         :class="[
                             'shrink-0 flex items-center space-x-1 px-3 py-1 rounded-pill text-xs font-semibold',
-                            paymentTiming === 'paid' ? 'bg-accent-100 text-accent-700' : 'bg-warning/15 text-warning'
+                            paymentTiming === 'paid' ? 'bg-accent-100 text-accent-600' : 'bg-warning/15 text-warning'
                         ]"
                     >
                         <ShieldCheck v-if="paymentTiming === 'paid'" class="h-3.5 w-3.5" />
@@ -260,7 +260,7 @@ async function processOrderSubmit() {
                             :class="[
                                 'min-h-[52px] p-3 rounded-lg border text-xs font-bold flex items-center space-x-3 transition-all duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500',
                                 paymentTiming === 'paid'
-                                    ? 'bg-accent-100 border-accent-500 text-accent-700'
+                                    ? 'bg-accent-100 border-accent-500 text-accent-600'
                                     : 'bg-surface border-border text-text hover:bg-bg',
                             ]"
                         >
@@ -333,7 +333,7 @@ async function processOrderSubmit() {
                                 :class="[
                                     'font-mono font-semibold text-sm px-2.5 py-0.5 rounded-md tabular-nums',
                                     changeAmount > 0
-                                        ? 'bg-accent-100 text-accent-700'
+                                        ? 'bg-accent-100 text-accent-600'
                                         : 'bg-surface text-text-muted border border-border',
                                 ]"
                             >
@@ -451,7 +451,7 @@ async function processOrderSubmit() {
 
                     <label
                         class="flex items-start space-x-3 p-3.5 rounded-lg border cursor-pointer transition-all duration-[120ms] ease-standard select-none focus-within:ring-3 focus-within:ring-primary-500"
-                        :class="isQrisVerified ? 'bg-accent-100/70 border-accent-500 text-accent-700' : 'bg-surface border-border hover:bg-bg'"
+                        :class="isQrisVerified ? 'bg-accent-100/70 border-accent-500 text-accent-600' : 'bg-surface border-border hover:bg-bg'"
                     >
                         <input
                             v-model="isQrisVerified"

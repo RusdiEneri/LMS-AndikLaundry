@@ -1228,8 +1228,8 @@ const submitSettings = () => {
                                         v-model="form['financial.currency_code']"
                                         class="w-full px-3.5 py-2.5 rounded-xl border border-border bg-surface text-text font-semibold text-sm min-h-[44px] shadow-xs focus:outline-hidden focus:border-primary-600 focus:ring-2 focus:ring-primary-100 transition"
                                     >
-                                        <option value="IDR">IDR — Rupiah Indonesia</option>
-                                        <option value="USD">USD — US Dollar</option>
+                                        <option value="IDR">IDR - Rupiah Indonesia</option>
+                                        <option value="USD">USD - US Dollar</option>
                                     </select>
                                 </div>
                             </div>
