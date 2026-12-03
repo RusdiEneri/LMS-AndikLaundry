@@ -4,6 +4,14 @@
 @source "../views";
 @source "../js";
 
+@font-face {
+  font-family: "Surgena";
+  src: url("/fonts/surgena-semibold.ttf?v=2") format("truetype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* DESIGN.md Section 2 & 10 — DataHarbor Design Tokens
    Single source of truth. No hardcoded colors outside this file. */
 
@@ -48,12 +56,12 @@
   --gradient-accent-card: linear-gradient(135deg, #48D9BB 0%, #1F7FC4 100%);
   --gradient-footer: linear-gradient(180deg, #13276F 0%, #081050 100%);
 
-  /* Typography families (DESIGN.md Section 3) */
-  --font-heading: "Lexend", system-ui, sans-serif;
+  /* Typography families */
+  --font-heading: "Surgena", system-ui, sans-serif;
   --font-body: "Poppins", system-ui, sans-serif;
   --font-sans: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Lexend", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: "Surgena", system-ui, sans-serif;
+  --font-mono: "Poppins", system-ui, sans-serif;
 
   /* Radius (DESIGN.md Section 4) */
   --radius-sm: 8px;
