@@ -82,6 +82,32 @@ Route::get('/', function () {
     ]);
 });
 
+Route::get('/sitemap.xml', function () {
+    $baseUrl = rtrim(url('/'), '/');
+    $ogImage = asset('images/og-hero-preview.jpg').'?v=1';
+    $lastmod = now()->toAtomString();
+
+    $xml = <<<XML
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+    <url>
+        <loc>{$baseUrl}/</loc>
+        <lastmod>{$lastmod}</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>1.0</priority>
+        <image:image>
+            <image:loc>{$ogImage}</image:loc>
+            <image:title>Andik Laundry — Datang Kotor Pulang Kinclong</image:title>
+            <image:caption>Layanan laundry kiloan, setrika uap, dan cuci karpet di Hendrosari, Menganti, Gresik.</image:caption>
+        </image:image>
+    </url>
+</urlset>
+XML;
+
+    return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+})->name('sitemap');
+
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login']);
 Route::post('/logout', [LogoutController::class, 'logout'])->name('logout');

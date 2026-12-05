@@ -1,0 +1,23 @@
+{
+  "name": "Andik Laundry — Smart Laundry POS",
+  "short_name": "Andik Laundry",
+  "description": "Layanan cuci kiloan dan cuci karpet modern di Hendrosari, Menganti, Gresik.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F4F8FB",
+  "theme_color": "#081050",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
+

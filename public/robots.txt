@@ -1,2 +1,13 @@
 User-agent: *
-Disallow:
+Allow: /
+Allow: /images/
+Allow: /videos/
+Disallow: /login
+Disallow: /dashboard
+Disallow: /pos
+Disallow: /production
+Disallow: /owner
+Disallow: /api/
+Disallow: /nota
+
+Sitemap: https://andiklaundry.web.id/sitemap.xml
