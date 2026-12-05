@@ -7,6 +7,7 @@ import Lenis from 'lenis';
 import {
     Check,
     ChevronDown,
+    ChevronLeft,
     ChevronRight,
     Clock,
     CreditCard,
@@ -589,6 +590,87 @@ const aiQuickPrompts = [
     'Tarif cuci karpet',
 ];
 
+const aiQuickPromptsRef = ref<HTMLElement | null>(null);
+const canScrollPromptsLeft = ref(false);
+const canScrollPromptsRight = ref(false);
+let promptMouseDown = false;
+let promptDragStartX = 0;
+let promptStartScrollLeft = 0;
+let promptDragged = false;
+
+function updatePromptScrollState() {
+    const el = aiQuickPromptsRef.value;
+    if (!el) {
+        canScrollPromptsLeft.value = false;
+        canScrollPromptsRight.value = false;
+        return;
+    }
+
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+    canScrollPromptsLeft.value = el.scrollLeft > 2;
+    canScrollPromptsRight.value = maxScroll > 2 && el.scrollLeft < maxScroll - 2;
+}
+
+function scrollQuickPromptsBy(offset: number) {
+    aiQuickPromptsRef.value?.scrollBy({ left: offset, behavior: 'smooth' });
+}
+
+function handleQuickPromptWheel(event: WheelEvent) {
+    const el = aiQuickPromptsRef.value;
+    if (!el || el.scrollWidth <= el.clientWidth) {
+        return;
+    }
+
+    const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+    if (delta !== 0) {
+        event.preventDefault();
+        el.scrollLeft += delta;
+        updatePromptScrollState();
+    }
+}
+
+function onQuickPromptMouseDown(event: MouseEvent) {
+    const el = aiQuickPromptsRef.value;
+    if (!el || event.button !== 0) {
+        return;
+    }
+
+    promptMouseDown = true;
+    promptDragged = false;
+    promptDragStartX = event.clientX;
+    promptStartScrollLeft = el.scrollLeft;
+}
+
+function onQuickPromptMouseMove(event: MouseEvent) {
+    const el = aiQuickPromptsRef.value;
+    if (!promptMouseDown || !el) {
+        return;
+    }
+
+    const dx = event.clientX - promptDragStartX;
+    if (Math.abs(dx) > 4) {
+        promptDragged = true;
+    }
+
+    if (promptDragged) {
+        el.scrollLeft = promptStartScrollLeft - dx;
+        updatePromptScrollState();
+    }
+}
+
+function onQuickPromptMouseUp() {
+    promptMouseDown = false;
+}
+
+function handleQuickPromptClick(prompt: string) {
+    if (promptDragged) {
+        promptDragged = false;
+        return;
+    }
+
+    sendAiMessage(prompt);
+}
+
 function getCsrfToken(): string {
     if (typeof document === 'undefined') {
         return '';
@@ -620,6 +702,7 @@ async function scrollAiToBottom() {
 async function openAiChat(prefill?: string) {
     aiChatOpen.value = true;
     await nextTick();
+    updatePromptScrollState();
     aiInputRef.value?.focus();
     await scrollAiToBottom();
 
@@ -2091,6 +2174,7 @@ onBeforeUnmount(() => {
             >
                 <div
                     v-if="aiChatOpen"
+                    data-lenis-prevent
                     role="dialog"
                     aria-modal="false"
                     aria-label="Asisten AI Andik Laundry"
@@ -2185,16 +2269,45 @@ onBeforeUnmount(() => {
                     </div>
 
                     <!-- Quick Prompts (Bottom, above input) -->
-                    <div class="flex gap-1.5 overflow-x-auto border-t border-border/60 bg-slate-50/80 px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    <div class="relative flex items-center border-t border-border/60 bg-slate-50/80">
                         <button
-                            v-for="prompt in aiQuickPrompts"
-                            :key="prompt"
+                            v-if="canScrollPromptsLeft"
                             type="button"
-                            :disabled="aiSending"
-                            class="shrink-0 cursor-pointer rounded-full border border-border bg-white px-2.5 py-1 text-[11px] font-semibold text-navy-950 transition-colors hover:border-accent-500 hover:bg-accent-50 disabled:opacity-50"
-                            @click="sendAiMessage(prompt)"
+                            class="flex h-full shrink-0 cursor-pointer items-center justify-center bg-gradient-to-r from-slate-50 via-slate-50/95 to-transparent pl-1.5 pr-2 py-2 text-slate-600 transition-colors hover:text-navy-950 focus-visible:outline-none"
+                            aria-label="Geser menu chat cepat ke kiri"
+                            @click="scrollQuickPromptsBy(-150)"
                         >
-                            {{ prompt }}
+                            <ChevronLeft class="h-4 w-4" aria-hidden="true" />
+                        </button>
+                        <div
+                            ref="aiQuickPromptsRef"
+                            class="flex min-w-0 flex-1 touch-pan-x select-none gap-1.5 overflow-x-auto px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                            @scroll="updatePromptScrollState"
+                            @wheel="handleQuickPromptWheel"
+                            @mousedown="onQuickPromptMouseDown"
+                            @mousemove="onQuickPromptMouseMove"
+                            @mouseup="onQuickPromptMouseUp"
+                            @mouseleave="onQuickPromptMouseUp"
+                        >
+                            <button
+                                v-for="prompt in aiQuickPrompts"
+                                :key="prompt"
+                                type="button"
+                                :disabled="aiSending"
+                                class="shrink-0 cursor-pointer rounded-full border border-border bg-white px-2.5 py-1 text-[11px] font-semibold text-navy-950 transition-colors hover:border-accent-500 hover:bg-accent-50 disabled:opacity-50"
+                                @click="handleQuickPromptClick(prompt)"
+                            >
+                                {{ prompt }}
+                            </button>
+                        </div>
+                        <button
+                            v-if="canScrollPromptsRight"
+                            type="button"
+                            class="flex h-full shrink-0 cursor-pointer items-center justify-center bg-gradient-to-l from-slate-50 via-slate-50/95 to-transparent pl-2 pr-1.5 py-2 text-slate-600 transition-colors hover:text-navy-950 focus-visible:outline-none"
+                            aria-label="Geser menu chat cepat ke kanan"
+                            @click="scrollQuickPromptsBy(150)"
+                        >
+                            <ChevronRight class="h-4 w-4" aria-hidden="true" />
                         </button>
                     </div>
 
