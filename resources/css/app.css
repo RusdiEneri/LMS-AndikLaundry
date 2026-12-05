@@ -3,6 +3,7 @@
 
 @source "../views";
 @source "../js";
+@custom-variant hover (&:hover);
 
 @font-face {
   font-family: "Surgena";

@@ -70,5 +70,10 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('receipts', function (Request $request) {
             return Limit::perMinute(60)->by($request->ip());
         });
+
+        // 4. Configure Public AI Assistant Rate Limiting (20 requests/minute per IP)
+        RateLimiter::for('ai-assistant', function (Request $request) {
+            return Limit::perMinute(20)->by($request->ip());
+        });
     }
 }
