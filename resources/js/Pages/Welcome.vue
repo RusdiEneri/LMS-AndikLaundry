@@ -808,7 +808,7 @@ onBeforeUnmount(() => {
                 <!-- Logo didalam navbar -->
                 <Link
                     href="/"
-                    class="flex shrink-0 items-center gap-2.5 rounded-full py-1 focus-visible:outline-none transition-transform hover:scale-105 active:scale-95"
+                    class="flex shrink-0 items-center gap-2.5 rounded-full px-1.5 py-1 transition-all duration-200 ease-out hover:opacity-75 active:scale-[0.98] focus-visible:outline-none"
                     aria-label="Andik Laundry, kembali ke beranda"
                 >
                     <img
@@ -824,17 +824,15 @@ onBeforeUnmount(() => {
                 </Link>
 
                 <!-- Nav Links Desktop (single line, no wrapping) -->
-                <nav class="flex items-center gap-1.5 xl:gap-2.5" aria-label="Navigasi utama">
+                <nav class="group/nav flex items-center gap-0.5 lg:gap-1 xl:gap-1.5" aria-label="Navigasi utama">
                     <a
                         v-for="link in navLinks"
                         :key="link.href"
                         :href="link.href"
-                        class="nav-link whitespace-nowrap rounded-full px-3 xl:px-3.5 py-1.5 text-[13px] font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-navy-950 focus-visible:outline-none"
+                        class="relative whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-semibold text-slate-600 transition-all duration-200 ease-out group-hover/nav:text-slate-400 hover:bg-accent-100/60 hover:text-navy-950! active:scale-[0.97] focus-visible:outline-none after:pointer-events-none after:absolute after:bottom-1 after:left-1/2 after:h-[2px] after:w-0 after:-translate-x-1/2 after:rounded-full after:bg-accent-600 after:transition-all after:duration-200 after:ease-out hover:after:w-5"
                         @click.prevent="smoothScrollTo(link.href)"
                     >
-                        <span class="roll">
-                            <span :data-t="link.label">{{ link.label }}</span>
-                        </span>
+                        {{ link.label }}
                     </a>
                 </nav>
 
@@ -844,14 +842,12 @@ onBeforeUnmount(() => {
                         :href="whatsappUrl"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="nav-btn inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-accent-500 px-4 text-sm font-bold text-navy-950 shadow-xs transition-all hover:bg-accent-600 hover:scale-105 active:scale-95 focus-visible:outline-none"
+                        class="inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-accent-500 px-4 text-sm font-bold text-navy-950 ring-1 ring-inset ring-white/35 shadow-xs transition-all duration-200 ease-out hover:bg-accent-600 hover:shadow-[0_6px_18px_rgba(50,186,157,0.32)] active:scale-[0.97] focus-visible:outline-none"
                         aria-label="Pesan antar jemput laundry via WhatsApp"
                         title="Pesan Sekarang via WhatsApp"
                     >
                         <WhatsAppIcon class="h-4 w-4" />
-                        <span class="roll inline-block">
-                            <span data-t="Pesan Sekarang">Pesan Sekarang</span>
-                        </span>
+                        <span>Pesan Sekarang</span>
                     </a>
                 </div>
             </div>
@@ -2249,34 +2245,6 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.roll {
-    position: relative;
-    display: inline-flex;
-    overflow: hidden;
-    vertical-align: middle;
-    line-height: 1.25;
-}
-
-.roll > span {
-    display: block;
-    position: relative;
-    transition: transform 0.5s cubic-bezier(0.4, 0, 0.1, 1);
-}
-
-.roll > span:after {
-    content: attr(data-t);
-    position: absolute;
-    left: 0;
-    top: 100%;
-    display: block;
-    white-space: nowrap;
-}
-
-.nav-link:hover .roll > span,
-.nav-btn:hover .roll > span {
-    transform: translateY(-100%);
-}
-
 @keyframes qrisScan {
     0%, 100% {
         top: 6px;
@@ -2362,13 +2330,6 @@ onBeforeUnmount(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .roll > span {
-        transition: none !important;
-    }
-    .nav-link:hover .roll > span,
-    .nav-btn:hover .roll > span {
-        transform: none !important;
-    }
     .qris-scan-line,
     .cash-float-coin {
         animation: none !important;
