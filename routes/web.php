@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\ProductionStatus;
+use App\Http\Controllers\AiAssistantController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Owner\DailyRecapController;
@@ -96,6 +97,10 @@ Route::get('/receipts/{invoice_number?}', [ReceiptController::class, 'show'])
 Route::get('/receipt/{orderNumber?}', [ReceiptController::class, 'show'])
     ->middleware('throttle:receipts')
     ->name('receipt.show');
+
+Route::post('/api/assistant/chat', [AiAssistantController::class, 'chat'])
+    ->middleware('throttle:ai-assistant')
+    ->name('assistant.chat');
 
 Route::middleware(['auth', 'role:owner'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
