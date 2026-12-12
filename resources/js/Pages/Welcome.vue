@@ -11,8 +11,10 @@ import {
     ChevronRight,
     Clock,
     CreditCard,
+    Droplets,
     ExternalLink,
     Flame,
+    Layers,
     MapPin,
     Menu,
     Phone,
@@ -25,6 +27,7 @@ import {
     Thermometer,
     Truck,
     Users,
+    Wind,
     X,
 } from 'lucide-vue-next';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
@@ -80,24 +83,28 @@ const advantages = [
     {
         prompt: 'Takut pakaian tertukar dengan pelanggan lain?',
         title: '1 Mesin 1 Pelanggan',
+        shortDesc: 'Dicuci terpisah dalam satu drum khusus.',
         desc: 'Pakaian dicuci terpisah dalam satu drum tersendiri tanpa dicampur cucian pelanggan lain.',
         icon: Shirt,
     },
     {
         prompt: 'Khawatir bahan halus dan sablon rusak?',
         title: 'Setrika Uap',
+        shortDesc: 'Suhu stabil, aman untuk kain sensitif.',
         desc: 'Uap bertekanan lembut bersuhu stabil menjaga warna, sablon kaos, dan kain sensitif tetap rapi.',
         icon: Thermometer,
     },
     {
         prompt: 'Sibuk dan tidak sempat antar ke outlet?',
         title: 'Gratis Jemput-Antar 3 KM',
+        shortDesc: 'Kurir jemput & antar langsung ke rumah.',
         desc: 'Kirim lokasi via WhatsApp, kurir kami jemput dan antar cucian langsung ke depan rumah Anda.',
         icon: Truck,
     },
     {
         prompt: 'Butuh pakaian kerja atau dinas lebih cepat?',
         title: 'Tersedia Layanan Ekspres',
+        shortDesc: 'Selesai hari yang sama (+Rp 2.000/kg).',
         desc: 'Opsi selesai di hari yang sama (+Rp 2.000/kg) dengan standar kerapian yang tetap terjaga.',
         icon: Clock,
     },
@@ -198,7 +205,7 @@ const services = [
         unit: 'kg',
         price: 'Rp 8.000',
         minWeight: 'Min. 2 kg',
-        label: 'Paling Lengkap',
+        icon: Shirt,
         featured: true,
         desc: 'Paket all-in-one: dicuci higienis, dikeringkan mesin, disetrika uap, lalu dikemas wangi dan terlindung debu.',
         features: [
@@ -214,6 +221,7 @@ const services = [
         unit: 'kg',
         price: 'Rp 6.000',
         minWeight: 'Min. 2 kg',
+        icon: Wind,
         desc: 'Dicuci higienis, dikeringkan mesin, dan dilipat rapi siap masuk lemari.',
         features: [],
     },
@@ -223,6 +231,7 @@ const services = [
         unit: 'kg',
         price: 'Rp 5.000',
         minWeight: 'Min. 2 kg',
+        icon: Droplets,
         desc: 'Dicuci bersih dan diperas mesin, siap dijemur sendiri di rumah.',
         features: [],
     },
@@ -232,6 +241,7 @@ const services = [
         unit: 'm²',
         price: 'Rp 15.000',
         minWeight: 'Hitung P × L',
+        icon: Layers,
         desc: 'Pembersihan mendalam karpet rumah atau masjid dari debu dan bau apek.',
         features: [],
     },
@@ -515,6 +525,374 @@ function initSmoothScrollAndAnimations() {
 }
 
 const heroVideoRef = ref<HTMLVideoElement | null>(null);
+const bodyBgRef = ref<HTMLElement | null>(null);
+const bodyPatternCanvasRef = ref<HTMLCanvasElement | null>(null);
+
+interface TrailParticle {
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    size: number;
+    rot: number;
+    vrot: number;
+    life: number;
+    maxLife: number;
+    kind: 0 | 1 | 2;
+    color: [number, number, number];
+}
+
+const patternState = {
+    isHovered: false,
+    targetX: -999,
+    targetY: -999,
+    smoothX: -999,
+    smoothY: -999,
+    lastSpawnX: -999,
+    lastSpawnY: -999,
+    activeCells: new Map<string, number>(),
+    particles: [] as TrailParticle[],
+    rafId: null as number | null,
+};
+
+const TRAIL_COLORS: [number, number, number][] = [
+    [5, 150, 105], // emerald-600
+    [13, 148, 136], // teal-600
+    [16, 185, 129], // emerald-500
+];
+
+function spawnTrailParticles(viewportX: number, viewportY: number, moveDx: number, moveDy: number) {
+    const count = Math.min(2, Math.max(1, Math.floor(Math.hypot(moveDx, moveDy) / 14)));
+    for (let i = 0; i < count; i++) {
+        if (patternState.particles.length >= 65) {
+            patternState.particles.shift();
+        }
+        const jitterX = (Math.random() - 0.5) * 14;
+        const jitterY = (Math.random() - 0.5) * 14;
+        const speedScale = 0.04;
+        const color = TRAIL_COLORS[Math.floor(Math.random() * TRAIL_COLORS.length)];
+        const kind = (Math.floor(Math.random() * 3) as 0 | 1 | 2);
+        const maxLife = 36 + Math.random() * 20;
+        patternState.particles.push({
+            x: viewportX + jitterX,
+            y: viewportY + jitterY,
+            vx: moveDx * speedScale + (Math.random() - 0.5) * 0.55,
+            vy: moveDy * speedScale + (Math.random() - 0.5) * 0.55 - 0.12,
+            size: kind === 2 ? 1.5 + Math.random() * 1.4 : 2.3 + Math.random() * 2.1,
+            rot: Math.random() * Math.PI,
+            vrot: (Math.random() - 0.5) * 0.07,
+            life: maxLife,
+            maxLife,
+            kind,
+            color,
+        });
+    }
+}
+
+function drawTrailParticle(ctx: CanvasRenderingContext2D, p: TrailParticle) {
+    const progress = p.life / p.maxLife;
+    const alpha = Math.pow(progress, 1.35) * 0.85;
+    const scale = 0.45 + progress * 0.65;
+    const [r, g, b] = p.color;
+
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot);
+    ctx.scale(scale, scale);
+
+    if (p.kind === 0) {
+        // Tiny 4-point sparkle
+        const s = p.size;
+        const c = s * 0.28;
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.moveTo(0, -s);
+        ctx.quadraticCurveTo(c, -c, s, 0);
+        ctx.quadraticCurveTo(c, c, 0, s);
+        ctx.quadraticCurveTo(-c, c, -s, 0);
+        ctx.quadraticCurveTo(-c, -c, 0, -s);
+        ctx.fill();
+    } else if (p.kind === 1) {
+        // Tiny soap bubble ring
+        ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
+        ctx.lineWidth = 1.15;
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size * 0.8, 0, Math.PI * 2);
+        ctx.stroke();
+    } else {
+        // Tiny dot
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    ctx.restore();
+}
+
+function drawLaundrySymbol(
+    ctx: CanvasRenderingContext2D,
+    kind: number,
+    x: number,
+    y: number,
+    scale: number,
+    rotation: number,
+    strokeColor: string,
+    lineWidth: number,
+) {
+    ctx.save();
+    ctx.translate(x, y);
+    if (rotation !== 0) {
+        ctx.rotate(rotation);
+    }
+    if (scale !== 1) {
+        ctx.scale(scale, scale);
+    }
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = lineWidth;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    ctx.beginPath();
+    if (kind === 0) {
+        // 4-point laundry sparkle (bersih kinclong)
+        const r = 5.4;
+        const c = 1.25;
+        ctx.moveTo(0, -r);
+        ctx.quadraticCurveTo(c, -c, r, 0);
+        ctx.quadraticCurveTo(c, c, 0, r);
+        ctx.quadraticCurveTo(-c, c, -r, 0);
+        ctx.quadraticCurveTo(-c, -c, 0, -r);
+    } else if (kind === 1) {
+        // Minimalist T-shirt (pakaian bersih)
+        ctx.moveTo(-2.1, -4.6);
+        ctx.quadraticCurveTo(0, -3.1, 2.1, -4.6);
+        ctx.lineTo(4.6, -3.4);
+        ctx.lineTo(6.0, -0.6);
+        ctx.lineTo(4.1, 0.5);
+        ctx.lineTo(3.4, -0.8);
+        ctx.lineTo(3.4, 4.7);
+        ctx.lineTo(-3.4, 4.7);
+        ctx.lineTo(-3.4, -0.8);
+        ctx.lineTo(-4.1, 0.5);
+        ctx.lineTo(-6.0, -0.6);
+        ctx.lineTo(-4.6, -3.4);
+        ctx.closePath();
+    } else if (kind === 2) {
+        // Washing machine drum & water wave (tabung cuci)
+        ctx.arc(0, 0, 5.0, 0, Math.PI * 2);
+        ctx.moveTo(-3.3, 0.4);
+        ctx.quadraticCurveTo(-1.6, -1.5, 0, 0.4);
+        ctx.quadraticCurveTo(1.6, 2.3, 3.3, 0.4);
+    } else {
+        // Soap bubbles trio (busa sabun)
+        ctx.arc(-1.2, 1.1, 3.5, 0, Math.PI * 2);
+        ctx.moveTo(5.2, -2.5);
+        ctx.arc(3.3, -2.5, 1.9, 0, Math.PI * 2);
+        ctx.moveTo(-2.9, -3.4);
+        ctx.arc(-3.8, -3.4, 0.9, 0, Math.PI * 2);
+    }
+    ctx.stroke();
+    ctx.restore();
+}
+
+function renderBodyPatternFrame() {
+    patternState.rafId = null;
+    const canvas = bodyPatternCanvasRef.value;
+    const container = bodyBgRef.value;
+    if (!canvas || !container || typeof window === 'undefined') {
+        return;
+    }
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (width === 0 || height === 0) {
+        return;
+    }
+
+    const targetW = Math.round(width * dpr);
+    const targetH = Math.round(height * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+    }
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+        return;
+    }
+
+    if (patternState.isHovered) {
+        if (patternState.smoothX < -500) {
+            patternState.smoothX = patternState.targetX;
+            patternState.smoothY = patternState.targetY;
+        } else {
+            patternState.smoothX += (patternState.targetX - patternState.smoothX) * 0.25;
+            patternState.smoothY += (patternState.targetY - patternState.smoothY) * 0.25;
+        }
+    }
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+
+    const containerRect = container.getBoundingClientRect();
+    const canvasRect = canvas.getBoundingClientRect();
+    const offsetY = canvasRect.top - containerRect.top;
+
+    const spacing = 50;
+    const radius = 155;
+    const startCol = 0;
+    const endCol = Math.ceil(width / spacing) + 1;
+    const startRow = Math.max(0, Math.floor(offsetY / spacing) - 1);
+    const endRow = Math.ceil((offsetY + height) / spacing) + 1;
+
+    const cursorX = patternState.smoothX - canvasRect.left;
+    const cursorY = patternState.smoothY - canvasRect.top;
+
+    for (let row = startRow; row <= endRow; row++) {
+        const y = row * spacing - offsetY + spacing * 0.5;
+        for (let col = startCol; col <= endCol; col++) {
+            const x = col * spacing + spacing * 0.5;
+            const kind = (row + col * 2) % 4;
+            const key = `${row}:${col}`;
+
+            let targetEnergy = 0;
+            let dx = 0;
+            let dy = 0;
+            let dist = radius;
+
+            if (patternState.isHovered && patternState.smoothX > -500) {
+                dx = x - cursorX;
+                dy = y - cursorY;
+                dist = Math.hypot(dx, dy);
+                if (dist < radius) {
+                    const norm = 1 - dist / radius;
+                    targetEnergy = norm * norm;
+                }
+            }
+
+            const prevEnergy = patternState.activeCells.get(key) ?? 0;
+            let energy = 0;
+            if (targetEnergy > prevEnergy) {
+                energy = prevEnergy + (targetEnergy - prevEnergy) * 0.3;
+            } else if (prevEnergy > 0.005) {
+                energy = prevEnergy * 0.91;
+            }
+
+            if (energy > 0.005) {
+                patternState.activeCells.set(key, energy);
+                const push = dist > 0.001 && dist < radius ? (energy * 4) / dist : 0;
+                const drawX = x + dx * push;
+                const drawY = y + dy * push;
+                const scale = 1 + energy * 0.42;
+                const rotation = energy * (kind % 2 === 0 ? 0.785 : -0.65);
+
+                const isDeepGreen = kind === 0 || kind === 2;
+                const r = isDeepGreen ? 5 : 16;
+                const g = isDeepGreen ? 150 : 185;
+                const b = isDeepGreen ? 105 : 129;
+                const alpha = Math.min(1, energy * 0.95);
+
+                drawLaundrySymbol(
+                    ctx,
+                    kind,
+                    drawX,
+                    drawY,
+                    scale,
+                    rotation,
+                    `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`,
+                    1.45 + energy * 0.7,
+                );
+            } else if (prevEnergy > 0) {
+                patternState.activeCells.delete(key);
+            }
+        }
+    }
+
+    // Update & render fading cursor trail particles
+    for (let i = patternState.particles.length - 1; i >= 0; i--) {
+        const p = patternState.particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.96;
+        p.vy *= 0.96;
+        p.rot += p.vrot;
+        p.life -= 1;
+
+        if (p.life <= 0) {
+            patternState.particles.splice(i, 1);
+            continue;
+        }
+        drawTrailParticle(ctx, p);
+    }
+
+    // Decay any offscreen active cells so the map stays clean
+    if (!patternState.isHovered && patternState.activeCells.size > 0) {
+        for (const [key, val] of patternState.activeCells.entries()) {
+            const nextVal = val * 0.91;
+            if (nextVal <= 0.005) {
+                patternState.activeCells.delete(key);
+            } else {
+                patternState.activeCells.set(key, nextVal);
+            }
+        }
+    }
+
+    const dxMove = Math.abs(patternState.targetX - patternState.smoothX);
+    const dyMove = Math.abs(patternState.targetY - patternState.smoothY);
+    const hasActiveTrail = patternState.particles.length > 0 || patternState.activeCells.size > 0;
+    const cursorSettled = !patternState.isHovered || (dxMove < 0.4 && dyMove < 0.4);
+
+    if (hasActiveTrail || !cursorSettled) {
+        scheduleBodyPatternDraw();
+    } else if (!patternState.isHovered) {
+        patternState.smoothX = -999;
+        patternState.smoothY = -999;
+        patternState.lastSpawnX = -999;
+        patternState.lastSpawnY = -999;
+    }
+}
+
+function scheduleBodyPatternDraw() {
+    if (patternState.rafId !== null || typeof window === 'undefined') {
+        return;
+    }
+    patternState.rafId = window.requestAnimationFrame(renderBodyPatternFrame);
+}
+
+function handleBodyBgMove(event: MouseEvent) {
+    const canvas = bodyPatternCanvasRef.value;
+    if (canvas) {
+        const canvasRect = canvas.getBoundingClientRect();
+        const vx = event.clientX - canvasRect.left;
+        const vy = event.clientY - canvasRect.top;
+        if (patternState.lastSpawnX > -500) {
+            const moveDx = vx - patternState.lastSpawnX;
+            const moveDy = vy - patternState.lastSpawnY;
+            if (Math.hypot(moveDx, moveDy) >= 8) {
+                spawnTrailParticles(vx, vy, moveDx, moveDy);
+                patternState.lastSpawnX = vx;
+                patternState.lastSpawnY = vy;
+            }
+        } else {
+            patternState.lastSpawnX = vx;
+            patternState.lastSpawnY = vy;
+        }
+    }
+
+    patternState.targetX = event.clientX;
+    patternState.targetY = event.clientY;
+    patternState.isHovered = true;
+    scheduleBodyPatternDraw();
+}
+
+function resetBodyBgMove() {
+    patternState.isHovered = false;
+    patternState.lastSpawnX = -999;
+    patternState.lastSpawnY = -999;
+    scheduleBodyPatternDraw();
+}
 const ctaVideoRef = ref<HTMLVideoElement | null>(null);
 
 // Navigasi, scroll, dan reveal
@@ -796,11 +1174,14 @@ function handleScroll() {
 onMounted(() => {
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('scroll', scheduleBodyPatternDraw, { passive: true });
+    window.addEventListener('resize', scheduleBodyPatternDraw, { passive: true });
     window.addEventListener('keydown', handleKeydown);
 
     nextTick(() => {
         initSmoothScrollAndAnimations();
         setupStatsObserver();
+        scheduleBodyPatternDraw();
     });
 });
 
@@ -832,7 +1213,14 @@ onBeforeUnmount(() => {
         scrollFrame = null;
     }
 
+    if (patternState.rafId !== null) {
+        cancelAnimationFrame(patternState.rafId);
+        patternState.rafId = null;
+    }
+
     window.removeEventListener('scroll', handleScroll);
+    window.removeEventListener('scroll', scheduleBodyPatternDraw);
+    window.removeEventListener('resize', scheduleBodyPatternDraw);
     window.removeEventListener('keydown', handleKeydown);
 
     if (typeof document !== 'undefined') {
@@ -1032,16 +1420,6 @@ onBeforeUnmount(() => {
                             <WhatsAppIcon class="h-4 w-4" />
                             Chat WhatsApp
                         </a>
-
-                        <div v-if="canLogin" class="text-center pt-1">
-                            <Link
-                                href="/login"
-                                class="text-xs font-semibold text-slate-600 hover:text-accent-600 transition-colors py-1 inline-block"
-                                @click="menuOpen = false"
-                            >
-                                Masuk Dashboard Staf
-                            </Link>
-                        </div>
                     </div>
                 </div>
             </Transition>
@@ -1137,23 +1515,23 @@ onBeforeUnmount(() => {
                             </div>
 
                             <dl
-                                class="mt-6 grid max-w-md grid-cols-1 gap-x-4 gap-y-2.5 border-t border-navy-950/10 pt-5 text-[11px] font-semibold text-navy-950 min-[390px]:grid-cols-2 sm:gap-x-8 sm:gap-y-3 sm:text-xs lg:mt-7 lg:pt-6"
+                                class="mt-6 grid w-full max-w-md grid-cols-1 gap-x-3 gap-y-2.5 border-t border-navy-950/10 pt-5 text-[10.5px] font-semibold leading-snug text-navy-950 min-[350px]:grid-cols-2 min-[380px]:text-[11px] sm:gap-x-8 sm:gap-y-3 sm:text-xs lg:mt-7 lg:pt-6"
                             >
-                                <div class="flex items-center gap-1.5">
-                                    <Clock class="h-3.5 w-3.5 text-accent-600" aria-hidden="true" />
-                                    <dd>07.00–20.00 WIB</dd>
+                                <div class="flex min-w-0 items-center gap-1.5">
+                                    <Clock class="h-3.5 w-3.5 shrink-0 text-accent-600" aria-hidden="true" />
+                                    <dd class="min-w-0">07.00–20.00 WIB</dd>
                                 </div>
-                                <div class="flex items-center gap-1.5">
-                                    <Truck class="h-3.5 w-3.5 text-accent-600" aria-hidden="true" />
-                                    <dd>Antar Jemput Gratis ≤3 km</dd>
+                                <div class="flex min-w-0 items-center gap-1.5">
+                                    <Truck class="h-3.5 w-3.5 shrink-0 text-accent-600" aria-hidden="true" />
+                                    <dd class="min-w-0">Antar Jemput Gratis ≤3 km</dd>
                                 </div>
-                                <div class="flex items-center gap-1.5">
-                                    <ShieldCheck class="h-3.5 w-3.5 text-accent-600" aria-hidden="true" />
-                                    <dd>1 Mesin 1 Pelanggan</dd>
+                                <div class="flex min-w-0 items-center gap-1.5">
+                                    <ShieldCheck class="h-3.5 w-3.5 shrink-0 text-accent-600" aria-hidden="true" />
+                                    <dd class="min-w-0">1 Mesin 1 Pelanggan</dd>
                                 </div>
-                                <div class="flex items-center gap-1.5">
-                                    <ReceiptText class="h-3.5 w-3.5 text-accent-600" aria-hidden="true" />
-                                    <dd>Nota Digital WhatsApp</dd>
+                                <div class="flex min-w-0 items-center gap-1.5">
+                                    <ReceiptText class="h-3.5 w-3.5 shrink-0 text-accent-600" aria-hidden="true" />
+                                    <dd class="min-w-0">Nota Digital WhatsApp</dd>
                                 </div>
                             </dl>
                         </div>
@@ -1163,13 +1541,33 @@ onBeforeUnmount(() => {
                 </div>
             </section>
 
+            <div
+                ref="bodyBgRef"
+                class="relative bg-bg"
+                @mousemove="handleBodyBgMove"
+                @mouseleave="resetBodyBgMove"
+            >
+                <div class="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
+                    <canvas
+                        ref="bodyPatternCanvasRef"
+                        class="sticky top-0 block h-screen w-full"
+                    ></canvas>
+                </div>
             <!-- Cek nota -->
-            <section id="lacak" class="relative scroll-mt-20 py-12 md:py-16">
+            <section id="lacak" class="relative z-10 scroll-mt-20 py-12 md:py-16">
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div
-                        class="rounded-[24px] border border-navy-800 bg-navy-900 p-5 text-white shadow-[0_16px_40px_rgba(8,16,80,0.14)] md:p-7"
+                        class="relative overflow-hidden rounded-[24px] border border-navy-800 bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 p-5 text-white shadow-[0_16px_40px_rgba(8,16,80,0.16)] md:p-7"
                     >
-                        <div class="grid grid-cols-1 items-center gap-5 md:grid-cols-12 md:gap-8">
+                        <div
+                            class="pointer-events-none -top-14 -right-14 absolute h-44 w-44 rounded-full bg-accent-500/20 blur-3xl"
+                            aria-hidden="true"
+                        ></div>
+                        <div
+                            class="pointer-events-none -bottom-14 -left-14 absolute h-40 w-40 rounded-full bg-primary-500/20 blur-3xl"
+                            aria-hidden="true"
+                        ></div>
+                        <div class="relative z-10 grid grid-cols-1 items-center gap-5 md:grid-cols-12 md:gap-8">
                             <div class="md:col-span-5">
                                 <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-accent-400">
                                     Lacak Pesanan
@@ -1231,7 +1629,7 @@ onBeforeUnmount(() => {
             </section>
 
             <!-- Keunggulan Layanan -->
-            <section id="kenapa" class="scroll-mt-20 py-12 md:py-16">
+            <section id="kenapa" class="relative z-10 scroll-mt-20 py-12 md:py-16">
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div class="landing-reveal mx-auto max-w-5xl text-center">
                         <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-accent-600">
@@ -1247,7 +1645,7 @@ onBeforeUnmount(() => {
                         </p>
                     </div>
 
-                    <div class="mt-7 grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div class="mt-6 grid grid-cols-2 gap-3 sm:mt-7 md:gap-4">
                         <div
                             v-for="(adv, index) in advantages"
                             :key="adv.title"
@@ -1255,22 +1653,25 @@ onBeforeUnmount(() => {
                             :style="{ transitionDelay: `${index * 60}ms` }"
                         >
                             <article
-                                class="h-full rounded-[20px] border border-border bg-gradient-to-br from-white via-white to-primary-100/20 p-4 text-navy-950 shadow-[0_6px_20px_rgba(8,16,80,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-500 hover:ring-1 hover:ring-accent-500 hover:shadow-[0_14px_34px_rgba(8,16,80,0.12)] active:-translate-y-0.5 active:border-accent-500 active:ring-1 active:ring-accent-500 active:shadow-[0_14px_34px_rgba(8,16,80,0.12)] sm:p-5"
+                                class="group h-full rounded-[18px] border border-white bg-white/50 p-3.5 text-navy-950 ring-1 ring-navy-950/[0.06] shadow-[0_8px_28px_rgba(8,16,80,0.06),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-[3px] transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-500/80 hover:bg-white/80 hover:ring-accent-500/40 hover:shadow-[0_14px_34px_rgba(8,16,80,0.11)] active:-translate-y-0.5 active:border-accent-500/80 active:bg-white/80 active:ring-accent-500/40 sm:rounded-[20px] sm:p-5"
                             >
-                                <div class="flex items-start gap-3.5 sm:gap-4">
+                                <div class="flex flex-col items-start gap-2.5 md:flex-row md:gap-4">
                                     <div
-                                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-100/70 text-accent-600"
+                                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-100/70 text-accent-600 transition-colors group-hover:bg-accent-500 group-hover:text-navy-950 group-active:bg-accent-500 group-active:text-navy-950 md:h-10 md:w-10"
                                     >
-                                        <component :is="adv.icon" class="h-5 w-5" aria-hidden="true" />
+                                        <component :is="adv.icon" class="h-4.5 w-4.5 md:h-5 md:w-5" aria-hidden="true" />
                                     </div>
                                     <div class="min-w-0">
-                                        <p class="text-xs font-semibold text-accent-600">
+                                        <p class="hidden text-xs font-semibold text-accent-600 md:block">
                                             {{ adv.prompt }}
                                         </p>
-                                        <h3 class="mt-0.5 font-heading text-base font-bold text-navy-950 sm:text-lg">
+                                        <h3 class="font-heading text-[15px] font-bold leading-snug text-navy-950 md:mt-0.5 md:text-lg">
                                             {{ adv.title }}
                                         </h3>
-                                        <p class="mt-1.5 text-left text-sm leading-relaxed text-slate-600">
+                                        <p class="mt-1 text-left text-xs leading-snug text-slate-600 md:hidden">
+                                            {{ adv.shortDesc }}
+                                        </p>
+                                        <p class="mt-1.5 hidden text-left text-sm leading-relaxed text-slate-600 md:block">
                                             {{ adv.desc }}
                                         </p>
                                     </div>
@@ -1282,7 +1683,7 @@ onBeforeUnmount(() => {
             </section>
 
             <!-- Tarif & Layanan -->
-            <section id="layanan" class="scroll-mt-20 py-12 md:py-16">
+            <section id="layanan" class="relative z-10 scroll-mt-20 py-12 md:py-16">
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div class="landing-reveal mx-auto max-w-5xl text-center">
                         <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-accent-600">
@@ -1298,54 +1699,56 @@ onBeforeUnmount(() => {
                         </p>
                     </div>
 
-                    <div id="tarif" class="mt-5 grid scroll-mt-[92px] grid-cols-1 gap-4 md:grid-cols-12">
+                    <div id="tarif" class="mt-5 grid scroll-mt-[92px] grid-cols-2 gap-3 md:grid-cols-12 md:gap-4">
                         <!-- Featured Card: Cuci Setrika -->
                         <div class="landing-reveal min-w-0 md:col-span-5">
                             <article
-                                class="flex h-full flex-col rounded-[22px] border border-border bg-gradient-to-br from-white via-white to-accent-100/20 p-5 text-navy-950 shadow-[0_6px_20px_rgba(8,16,80,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-500 hover:ring-1 hover:ring-accent-500 hover:shadow-[0_14px_34px_rgba(8,16,80,0.12)] active:-translate-y-0.5 active:border-accent-500 active:ring-1 active:ring-accent-500 active:shadow-[0_14px_34px_rgba(8,16,80,0.12)]"
+                                class="group flex h-full flex-col justify-between rounded-[18px] border border-accent-500/40 bg-white/55 p-3.5 text-navy-950 ring-1 ring-accent-500/20 shadow-[0_8px_28px_rgba(8,16,80,0.07),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-[3px] transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-500/80 hover:bg-white/85 hover:ring-accent-500/40 hover:shadow-[0_14px_34px_rgba(8,16,80,0.12)] active:-translate-y-0.5 active:border-accent-500/80 active:bg-white/85 active:ring-accent-500/40 md:justify-start md:rounded-[22px] md:p-5"
                             >
-                                <div class="flex items-center justify-between gap-3">
-                                    <p
-                                        class="text-[11px] font-bold uppercase tracking-[0.16em] text-accent-600"
+                                <div>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-100/80 text-accent-600 transition-colors group-hover:bg-accent-500 group-hover:text-navy-950 group-active:bg-accent-500 group-active:text-navy-950 md:h-10 md:w-10">
+                                            <component :is="featuredService.icon" class="h-4.5 w-4.5 md:h-5 md:w-5" aria-hidden="true" />
+                                        </div>
+                                        <span
+                                            class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-warning/15 text-warning md:h-7 md:w-7"
+                                            title="Paling Diminati"
+                                            aria-label="Paling Diminati"
+                                        >
+                                            <Flame class="h-3.5 w-3.5 fill-current md:h-4 md:w-4" aria-hidden="true" />
+                                        </span>
+                                    </div>
+
+                                    <h3
+                                        class="mt-2.5 font-heading text-base font-extrabold leading-tight text-navy-950 md:mt-3 md:text-2xl"
                                     >
-                                        {{ featuredService.label }}
+                                        {{ featuredService.name }}
+                                    </h3>
+                                </div>
+
+                                <div class="mt-2.5 md:mt-1.5">
+                                    <div class="flex items-baseline gap-1">
+                                        <span class="font-heading text-lg font-extrabold text-navy-950 md:text-2xl">
+                                            {{ featuredService.price }}
+                                        </span>
+                                        <span class="text-xs font-semibold text-slate-600 md:text-sm">
+                                            / {{ featuredService.unit }}
+                                        </span>
+                                    </div>
+
+                                    <p class="mt-1 text-[11px] font-semibold text-slate-600 md:text-xs">
+                                        {{ featuredService.minWeight }}
                                     </p>
-                                    <span
-                                        class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-warning/15 text-warning"
-                                        title="Paling Diminati"
-                                        aria-label="Paling Diminati"
-                                    >
-                                        <Flame class="h-4 w-4 fill-current" aria-hidden="true" />
-                                    </span>
                                 </div>
-
-                                <h3
-                                    class="mt-1.5 font-heading text-2xl font-extrabold"
-                                >
-                                    {{ featuredService.name }}
-                                </h3>
-
-                                <div class="mt-1 flex items-baseline gap-1">
-                                    <span class="font-heading text-2xl font-extrabold">
-                                        {{ featuredService.price }}
-                                    </span>
-                                    <span class="text-sm font-semibold text-slate-600">
-                                        / {{ featuredService.unit }}
-                                    </span>
-                                </div>
-
-                                <p class="mt-0.5 text-xs font-semibold text-slate-600">
-                                    {{ featuredService.minWeight }}
-                                </p>
 
                                 <p
-                                    class="mt-2.5 text-left text-sm leading-snug text-slate-700"
+                                    class="mt-2.5 hidden text-left text-sm leading-snug text-slate-700 md:block"
                                 >
                                     {{ featuredService.desc }}
                                 </p>
 
                                 <ul
-                                    class="mt-3 space-y-1.5 text-sm text-slate-700"
+                                    class="mt-3 hidden space-y-1.5 text-sm text-slate-700 md:block"
                                 >
                                     <li
                                         v-for="feature in featuredService.features"
@@ -1363,44 +1766,56 @@ onBeforeUnmount(() => {
                         </div>
 
                         <!-- Other Services -->
-                        <div class="min-w-0 md:col-span-7">
-                            <div class="grid h-full gap-2.5 md:grid-rows-3">
+                        <div class="contents min-w-0 md:block md:col-span-7">
+                            <div class="contents h-full gap-2.5 md:grid md:grid-rows-3">
                                 <div
                                     v-for="(service, index) in otherServices"
                                     :key="service.id"
-                                    class="landing-reveal h-full"
+                                    class="landing-reveal h-full min-w-0"
                                     :style="{ transitionDelay: `${index * 70}ms` }"
                                 >
                                     <article
-                                        class="flex h-full flex-col justify-between rounded-[18px] border border-border bg-gradient-to-br from-white via-white to-primary-100/20 px-4 py-3.5 text-navy-950 shadow-[0_6px_20px_rgba(8,16,80,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-500 hover:ring-1 hover:ring-accent-500 hover:shadow-[0_14px_34px_rgba(8,16,80,0.12)] active:-translate-y-0.5 active:border-accent-500 active:ring-1 active:ring-accent-500 active:shadow-[0_14px_34px_rgba(8,16,80,0.12)]"
+                                        class="group flex h-full flex-col justify-between rounded-[18px] border border-white bg-white/50 p-3.5 text-navy-950 ring-1 ring-navy-950/[0.06] shadow-[0_8px_28px_rgba(8,16,80,0.06),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-[3px] transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-500/80 hover:bg-white/80 hover:ring-accent-500/40 hover:shadow-[0_14px_34px_rgba(8,16,80,0.11)] active:-translate-y-0.5 active:border-accent-500/80 active:bg-white/80 active:ring-accent-500/40 md:px-4 md:py-3.5"
                                     >
-                                        <div class="flex items-start justify-between gap-4">
-                                            <div class="min-w-0">
-                                                <h3
-                                                    class="font-heading text-base font-bold leading-tight md:text-lg"
-                                                >
-                                                    {{ service.name }}
-                                                </h3>
+                                        <div class="flex flex-col justify-between gap-2.5 md:flex-row md:items-center md:gap-4">
+                                            <div class="flex min-w-0 flex-col gap-2.5 md:flex-row md:items-center md:gap-3">
+                                                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-100/80 text-accent-600 transition-colors group-hover:bg-accent-500 group-hover:text-navy-950 group-active:bg-accent-500 group-active:text-navy-950">
+                                                    <component :is="service.icon" class="h-4.5 w-4.5" aria-hidden="true" />
+                                                </div>
+                                                <div class="min-w-0">
+                                                    <h3
+                                                        class="font-heading text-base font-bold leading-tight md:text-lg"
+                                                    >
+                                                        {{ service.name }}
+                                                    </h3>
+                                                    <p
+                                                        class="mt-0.5 hidden text-xs font-semibold text-slate-600 md:block"
+                                                    >
+                                                        {{ service.minWeight }}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <div class="shrink-0 leading-tight md:text-right">
+                                                <div class="flex items-baseline gap-1 md:justify-end">
+                                                    <span class="font-heading text-lg font-extrabold md:text-lg">
+                                                        {{ service.price }}
+                                                    </span>
+                                                    <span
+                                                        class="text-xs font-semibold text-slate-600"
+                                                    >
+                                                        / {{ service.unit }}
+                                                    </span>
+                                                </div>
                                                 <p
-                                                    class="mt-0.5 text-xs font-semibold text-slate-600"
+                                                    class="mt-1 text-[11px] font-semibold text-slate-600 md:hidden"
                                                 >
                                                     {{ service.minWeight }}
                                                 </p>
                                             </div>
-                                            <div class="flex shrink-0 items-baseline gap-1 leading-tight">
-                                                <span class="font-heading text-base font-extrabold md:text-lg">
-                                                    {{ service.price }}
-                                                </span>
-                                                <span
-                                                    class="text-xs font-semibold text-slate-600"
-                                                >
-                                                    / {{ service.unit }}
-                                                </span>
-                                            </div>
                                         </div>
 
                                         <p
-                                            class="mt-2 text-[13px] leading-snug text-slate-600"
+                                            class="mt-2 hidden text-[13px] leading-snug text-slate-600 md:block"
                                         >
                                             {{ service.desc }}
                                         </p>
@@ -1413,7 +1828,7 @@ onBeforeUnmount(() => {
 
                     <!-- Kalkulator Estimasi Biaya Laundry -->
                     <div id="estimasi" class="mt-12 scroll-mt-24 md:mt-16">
-                        <div class="landing-reveal rounded-[24px] border border-border/80 bg-white p-4 text-navy-950 sm:p-6 md:p-7">
+                        <div class="landing-reveal rounded-[24px] border border-white bg-white/50 p-4 text-navy-950 ring-1 ring-navy-950/[0.06] shadow-[0_8px_28px_rgba(8,16,80,0.06),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-[3px] sm:p-6 md:p-7">
                         <div class="grid grid-cols-1 gap-5 md:grid-cols-12 md:items-center md:gap-6">
                             <div class="md:col-span-5">
                                 <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-accent-600">
@@ -1427,7 +1842,7 @@ onBeforeUnmount(() => {
                                 </p>
                             </div>
 
-                            <div class="md:col-span-7 rounded-2xl bg-slate-50/70 p-4 border border-border/80 sm:p-5">
+                            <div class="md:col-span-7 rounded-2xl border border-border/70 bg-white/70 p-4 backdrop-blur-xs sm:p-5">
                                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                     <div>
                                         <label for="estimator-service" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
@@ -1611,7 +2026,7 @@ onBeforeUnmount(() => {
                     >
                         <div class="landing-reveal h-full">
                             <article
-                                class="group flex h-full flex-col justify-between rounded-2xl border border-border bg-gradient-to-br from-white via-white to-accent-100/20 p-3 text-navy-950 shadow-[0_6px_20px_rgba(8,16,80,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-500 hover:ring-1 hover:ring-accent-500 hover:shadow-[0_14px_34px_rgba(8,16,80,0.12)] active:-translate-y-0.5 active:border-accent-500 active:ring-1 active:ring-accent-500 active:shadow-[0_14px_34px_rgba(8,16,80,0.12)] sm:rounded-[22px] sm:p-5 md:p-6"
+                                class="group flex h-full flex-col justify-between rounded-2xl border border-white bg-white/50 p-3 text-navy-950 ring-1 ring-navy-950/[0.06] shadow-[0_8px_28px_rgba(8,16,80,0.06),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-[3px] transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-500/80 hover:bg-white/80 hover:ring-accent-500/40 hover:shadow-[0_14px_34px_rgba(8,16,80,0.11)] active:-translate-y-0.5 active:border-accent-500/80 active:bg-white/80 active:ring-accent-500/40 sm:rounded-[22px] sm:p-5 md:p-6"
                             >
                                 <div class="flex flex-col-reverse items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                                     <span class="text-[10px] font-bold uppercase leading-tight tracking-[0.06em] text-slate-600 sm:text-xs sm:tracking-[0.12em]">
@@ -1633,7 +2048,7 @@ onBeforeUnmount(() => {
 
                         <div class="landing-reveal h-full" style="transition-delay: 70ms">
                             <article
-                                class="group flex h-full flex-col justify-between rounded-2xl border border-border bg-gradient-to-br from-white via-white to-accent-100/20 p-3 text-navy-950 shadow-[0_6px_20px_rgba(8,16,80,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-500 hover:ring-1 hover:ring-accent-500 hover:shadow-[0_14px_34px_rgba(8,16,80,0.12)] active:-translate-y-0.5 active:border-accent-500 active:ring-1 active:ring-accent-500 active:shadow-[0_14px_34px_rgba(8,16,80,0.12)] sm:rounded-[22px] sm:p-5 md:p-6"
+                                class="group flex h-full flex-col justify-between rounded-2xl border border-white bg-white/50 p-3 text-navy-950 ring-1 ring-navy-950/[0.06] shadow-[0_8px_28px_rgba(8,16,80,0.06),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-[3px] transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-500/80 hover:bg-white/80 hover:ring-accent-500/40 hover:shadow-[0_14px_34px_rgba(8,16,80,0.11)] active:-translate-y-0.5 active:border-accent-500/80 active:bg-white/80 active:ring-accent-500/40 sm:rounded-[22px] sm:p-5 md:p-6"
                             >
                                 <div class="flex flex-col-reverse items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                                     <span class="text-[10px] font-bold uppercase leading-tight tracking-[0.06em] text-slate-600 sm:text-xs sm:tracking-[0.12em]">
@@ -1655,7 +2070,7 @@ onBeforeUnmount(() => {
 
                         <div class="landing-reveal h-full" style="transition-delay: 140ms">
                             <article
-                                class="group flex h-full flex-col justify-between rounded-2xl border border-border bg-gradient-to-br from-white via-white to-accent-100/20 p-3 text-navy-950 shadow-[0_6px_20px_rgba(8,16,80,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-500 hover:ring-1 hover:ring-accent-500 hover:shadow-[0_14px_34px_rgba(8,16,80,0.12)] active:-translate-y-0.5 active:border-accent-500 active:ring-1 active:ring-accent-500 active:shadow-[0_14px_34px_rgba(8,16,80,0.12)] sm:rounded-[22px] sm:p-5 md:p-6"
+                                class="group flex h-full flex-col justify-between rounded-2xl border border-white bg-white/50 p-3 text-navy-950 ring-1 ring-navy-950/[0.06] shadow-[0_8px_28px_rgba(8,16,80,0.06),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-[3px] transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-500/80 hover:bg-white/80 hover:ring-accent-500/40 hover:shadow-[0_14px_34px_rgba(8,16,80,0.11)] active:-translate-y-0.5 active:border-accent-500/80 active:bg-white/80 active:ring-accent-500/40 sm:rounded-[22px] sm:p-5 md:p-6"
                             >
                                 <div class="flex flex-col-reverse items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                                     <span class="text-[10px] font-bold uppercase leading-tight tracking-[0.06em] text-slate-600 sm:text-xs sm:tracking-[0.12em]">
@@ -1679,7 +2094,7 @@ onBeforeUnmount(() => {
             </section>
 
             <!-- Alur Pengerjaan -->
-            <section id="proses" class="scroll-mt-20 py-12 md:py-16">
+            <section id="proses" class="relative z-10 scroll-mt-20 py-12 md:py-16">
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div class="landing-reveal mx-auto max-w-5xl text-center">
                         <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-accent-600">
@@ -1730,7 +2145,7 @@ onBeforeUnmount(() => {
                                     </div>
 
                                     <div
-                                        class="flex h-full w-full flex-col rounded-[18px] border border-border/80 bg-white/90 p-4 shadow-[0_4px_14px_rgba(8,16,80,0.04)] transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-accent-500 group-hover:shadow-[0_12px_28px_rgba(8,16,80,0.10)] group-active:-translate-y-0.5 group-active:border-accent-500 group-active:shadow-[0_12px_28px_rgba(8,16,80,0.10)] sm:mt-3"
+                                        class="flex h-full w-full flex-col rounded-[18px] border border-white bg-white/50 p-4 ring-1 ring-navy-950/[0.06] shadow-[0_8px_28px_rgba(8,16,80,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-[3px] transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-accent-500/80 group-hover:bg-white/80 group-hover:shadow-[0_12px_28px_rgba(8,16,80,0.10)] group-active:-translate-y-0.5 group-active:border-accent-500/80 group-active:bg-white/80 group-active:shadow-[0_12px_28px_rgba(8,16,80,0.10)] sm:mt-3"
                                     >
                                         <span class="text-[10px] font-bold uppercase tracking-[0.14em] text-accent-600">
                                             Tahap 0{{ step.step }}
@@ -1805,16 +2220,69 @@ onBeforeUnmount(() => {
                         </div>
                     </div>
 
-                    <!-- Layanan Antar-Jemput Gratis (Merged with FAQ) -->
+                    <!-- Layanan Antar-Jemput Gratis (Mobile: Sleek Dark Navy Card) -->
                     <div
-                        class="landing-reveal mt-10 grid grid-cols-12 items-center gap-x-3.5 gap-y-4 bg-bg sm:gap-x-6 md:mt-16 md:gap-x-12 md:gap-y-0"
+                        class="landing-reveal relative mt-10 overflow-hidden rounded-[22px] border border-navy-800 bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 p-5 text-white shadow-[0_16px_40px_rgba(8,16,80,0.16)] md:hidden"
+                    >
+                        <div
+                            class="pointer-events-none -top-14 -right-14 absolute h-44 w-44 rounded-full bg-accent-500/20 blur-3xl"
+                            aria-hidden="true"
+                        ></div>
+                        <div
+                            class="pointer-events-none -bottom-14 -left-14 absolute h-40 w-40 rounded-full bg-primary-500/20 blur-3xl"
+                            aria-hidden="true"
+                        ></div>
+
+                        <div class="relative z-10 flex flex-col items-start text-left">
+                            <span
+                                class="inline-flex items-center gap-1.5 rounded-full border border-accent-500/30 bg-accent-500/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-accent-300"
+                            >
+                                <Truck class="h-3.5 w-3.5 shrink-0 text-accent-400" aria-hidden="true" />
+                                Layanan Antar-Jemput Gratis
+                            </span>
+
+                            <h2
+                                class="mt-3 font-heading text-2xl font-extrabold uppercase leading-[1.1] tracking-tight text-white"
+                            >
+                                Cucian Menumpuk?<br />
+                                <span class="text-accent-400">Biar Kami yang Bereskan</span>
+                            </h2>
+
+                            <p class="mt-2 text-[13px] leading-relaxed text-slate-300">
+                                Chat WhatsApp, kurir kami siap jemput &amp; antar cucian bersih rapi ke rumah Anda (gratis ≤3 km).
+                            </p>
+
+                            <div class="mt-5 grid w-full grid-cols-2 gap-2.5">
+                                <a
+                                    :href="whatsappUrl"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="inline-flex min-h-[42px] items-center justify-center gap-1.5 whitespace-nowrap rounded-pill bg-accent-500 px-3 text-xs font-bold text-navy-950 shadow-xs transition-all duration-200 active:scale-95 focus-visible:outline-none"
+                                >
+                                    <WhatsAppIcon class="h-3.5 w-3.5 shrink-0" />
+                                    <span>Pesan WhatsApp</span>
+                                </a>
+                                <a
+                                    :href="phoneUrl"
+                                    class="inline-flex min-h-[42px] items-center justify-center gap-1.5 whitespace-nowrap rounded-pill border border-white/20 bg-white/10 px-3 text-xs font-bold text-white backdrop-blur-xs transition-all duration-200 active:scale-95 focus-visible:outline-none"
+                                >
+                                    <Phone class="h-3.5 w-3.5 shrink-0 text-accent-400" aria-hidden="true" />
+                                    <span>{{ storePhoneLabel }}</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Layanan Antar-Jemput Gratis (Desktop: Unchanged Basket Illustration + Right Copy) -->
+                    <div
+                        class="landing-reveal mt-16 hidden items-center md:grid md:grid-cols-12 md:gap-12"
                     >
                         <!-- Left: Floating Laundry Basket Animation with Spaced Ground Shadow -->
-                        <div class="col-span-4 flex justify-center bg-bg md:col-span-4 md:row-span-2 lg:col-span-5">
-                            <div class="relative w-full max-w-[112px] pb-3 sm:max-w-[165px] sm:pb-5 md:max-w-[260px] md:pb-6 lg:max-w-[305px] lg:pb-7">
+                        <div class="flex justify-center md:col-span-4 lg:col-span-5">
+                            <div class="relative w-full max-w-[116px] pb-3 sm:max-w-[160px] sm:pb-5 md:max-w-[260px] md:pb-6 lg:max-w-[305px] lg:pb-7">
                                 <!-- Ground shadow spaced below the floating basket -->
                                 <div
-                                    class="pointer-events-none absolute bottom-0 left-1/2 h-4 w-[68%] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(8,16,80,0.24)_0%,rgba(8,16,80,0.09)_52%,transparent_78%)] sm:h-6 md:h-7"
+                                    class="pointer-events-none absolute bottom-0 left-1/2 h-3.5 w-[66%] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(8,16,80,0.24)_0%,rgba(8,16,80,0.09)_52%,transparent_78%)] sm:h-6 md:h-7"
                                     aria-hidden="true"
                                 ></div>
                                 <video
@@ -1833,46 +2301,42 @@ onBeforeUnmount(() => {
                             </div>
                         </div>
 
-                        <!-- Right Top: Badge & Headline -->
-                        <div class="col-span-8 min-w-0 flex flex-col items-start text-left md:col-span-8 md:self-end lg:col-span-7">
+                        <!-- Right: Clean Headline, Concise Copy & CTA -->
+                        <div class="min-w-0 flex flex-col items-center text-center md:col-span-8 md:items-start md:text-left lg:col-span-7">
                             <span
-                                class="inline-flex items-center gap-1.5 rounded-full bg-accent-100 px-2.5 py-1 text-[9.5px] font-bold uppercase tracking-[0.1em] text-accent-700 sm:px-3.5 sm:text-[11px] sm:tracking-[0.14em]"
+                                class="inline-flex items-center gap-1.5 rounded-full bg-accent-100 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-accent-700 sm:px-3.5 sm:text-[11px] sm:tracking-[0.14em]"
                             >
-                                <Truck class="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
+                                <Truck class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                                 Layanan Antar-Jemput Gratis
                             </span>
 
                             <h2
-                                class="mt-2.5 font-heading text-[clamp(1.15rem,4.7vw,1.65rem)] font-extrabold uppercase leading-[1.08] tracking-tight text-navy-950 sm:mt-3 sm:text-3xl lg:text-[2.6rem]"
+                                class="mt-2.5 font-heading text-xl font-extrabold uppercase leading-[1.1] tracking-tight text-navy-950 sm:mt-3 sm:text-3xl lg:text-[2.6rem]"
                             >
                                 Cucian Menumpuk?<br />
                                 <span class="text-accent-600">Biar Kami yang Bereskan</span>
                             </h2>
-                        </div>
 
-                        <!-- Bottom (Mobile Full-Width) / Right Bottom (Desktop): Copy & CTA -->
-                        <div class="col-span-12 min-w-0 md:col-span-8 md:self-start lg:col-span-7">
-                            <p class="mt-1 max-w-xl text-justify text-sm leading-[1.7] text-slate-600 sm:text-base md:mt-4 lg:text-[17px]">
-                                Kirim pesan lewat WhatsApp, kurir kami menjemput cucian ke rumah dan mengantarkannya
-                                kembali dalam kondisi bersih, wangi, dan terlipat rapi.
+                            <p class="mt-2.5 max-w-md text-center text-[13px] leading-relaxed text-slate-600 sm:mt-3.5 sm:max-w-xl sm:text-base md:text-left lg:text-[17px]">
+                                Chat WhatsApp, kurir kami siap jemput &amp; antar cucian bersih rapi ke rumah Anda.
                             </p>
 
-                            <div class="mt-5 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:gap-4 md:mt-8">
+                            <div class="mt-5 grid w-full max-w-sm grid-cols-2 gap-2.5 sm:flex sm:w-auto sm:max-w-none sm:flex-row sm:gap-4 md:mt-7">
                                 <a
                                     :href="whatsappUrl"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    class="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-pill bg-accent-500 px-7 text-sm font-bold text-navy-950 shadow-xs transition-all duration-200 hover:scale-[1.02] hover:bg-accent-600 focus-visible:outline-none sm:w-auto"
+                                    class="inline-flex min-h-[42px] items-center justify-center gap-1.5 whitespace-nowrap rounded-pill bg-accent-500 px-3 text-xs font-bold text-navy-950 shadow-xs transition-all duration-200 hover:scale-[1.02] hover:bg-accent-600 focus-visible:outline-none sm:min-h-[48px] sm:gap-2 sm:px-7 sm:text-sm"
                                 >
-                                    <WhatsAppIcon class="h-4 w-4" />
-                                    Pesan via WhatsApp
+                                    <WhatsAppIcon class="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                                    <span>Pesan WhatsApp</span>
                                 </a>
                                 <a
                                     :href="phoneUrl"
-                                    class="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-pill border border-navy-900/15 bg-white px-7 text-sm font-bold text-navy-950 shadow-xs transition-all duration-200 hover:bg-slate-50 focus-visible:outline-none sm:w-auto"
+                                    class="inline-flex min-h-[42px] items-center justify-center gap-1.5 whitespace-nowrap rounded-pill border border-navy-900/15 bg-white px-3 text-xs font-bold text-navy-950 shadow-xs transition-all duration-200 hover:bg-slate-50 focus-visible:outline-none sm:min-h-[48px] sm:gap-2 sm:px-7 sm:text-sm"
                                 >
-                                    <Phone class="h-4 w-4 text-accent-600" aria-hidden="true" />
-                                    {{ storePhoneLabel }}
+                                    <Phone class="h-3.5 w-3.5 shrink-0 text-accent-600 sm:h-4 sm:w-4" aria-hidden="true" />
+                                    <span>{{ storePhoneLabel }}</span>
                                 </a>
                             </div>
                         </div>
@@ -1882,7 +2346,7 @@ onBeforeUnmount(() => {
             </section>
 
             <!-- Lokasi Outlet -->
-            <section id="lokasi" class="scroll-mt-20 pt-6 pb-16 md:pt-8 md:pb-24">
+            <section id="lokasi" class="relative z-10 scroll-mt-20 pt-6 pb-16 md:pt-8 md:pb-24">
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div class="landing-reveal mx-auto max-w-5xl text-center">
                         <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-accent-600">
@@ -1899,7 +2363,7 @@ onBeforeUnmount(() => {
                     </div>
 
                     <div
-                        class="landing-reveal mt-6 grid grid-cols-1 items-center gap-6 rounded-[24px] border border-border/80 bg-white p-5 text-navy-950 shadow-[0_12px_32px_rgba(8,16,80,0.05)] md:grid-cols-12 md:p-6"
+                        class="landing-reveal mt-6 grid grid-cols-1 items-center gap-6 rounded-[24px] border border-white bg-white/50 p-5 text-navy-950 ring-1 ring-navy-950/[0.06] shadow-[0_8px_28px_rgba(8,16,80,0.06),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-[3px] md:grid-cols-12 md:p-6"
                     >
                         <div class="min-w-0 md:col-span-5">
                             <p
@@ -2021,6 +2485,7 @@ onBeforeUnmount(() => {
 
                 </div>
             </section>
+            </div>
         </main>
 
         <!-- Footer -->
@@ -2130,14 +2595,6 @@ onBeforeUnmount(() => {
                                 >
                                     Chat WhatsApp
                                 </a>
-                            </li>
-                            <li v-if="canLogin">
-                                <Link
-                                    href="/login"
-                                    class="flex min-h-[44px] items-center font-semibold text-accent-400 transition-colors hover:text-white"
-                                >
-                                    Masuk dashboard staf
-                                </Link>
                             </li>
                         </ul>
                     </div>

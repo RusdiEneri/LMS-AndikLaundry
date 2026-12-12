@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { Plus, Scale, Shirt, MapPin } from 'lucide-vue-next';
+import { Plus, Scale, Shirt, Layers } from 'lucide-vue-next';
 import { formatRupiah } from '@/Support/whatsapp';
 
 export interface ServiceItem {
@@ -48,12 +48,20 @@ const isMeterService = computed(() => {
 const categoryBadgeClass = computed(() => {
     const cat = props.service.category.toLowerCase();
     if (cat.includes('kiloan')) {
-        return 'bg-primary-100 text-navy-900';
+        return 'bg-emerald-50 text-emerald-700 border border-emerald-200/70';
     }
     if (cat.includes('meteran') || cat.includes('karpet')) {
-        return 'bg-warning/20 text-navy-950';
+        return 'bg-navy-950/8 text-navy-900 border border-navy-950/15';
     }
-    return 'bg-accent-100 text-navy-950';
+    return 'bg-accent-100 text-navy-950 border border-accent-200/70';
+});
+
+const serviceIllustrationType = computed<'setrika' | 'kering' | 'basah' | 'karpet'>(() => {
+    const name = props.service.name.toLowerCase();
+    if (name.includes('karpet')) return 'karpet';
+    if (name.includes('setrika')) return 'setrika';
+    if (name.includes('kering')) return 'kering';
+    return 'basah';
 });
 
 function handleClick() {
@@ -65,10 +73,10 @@ function handleClick() {
     <button
         type="button"
         @click="handleClick"
-        class="min-h-[44px] flex flex-col justify-between text-left p-4 rounded-lg border border-border bg-surface shadow-xs hover:border-navy-800/40 hover:shadow-sm transition-colors duration-[150ms] ease-standard group cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
+        class="min-h-[44px] flex flex-col justify-between text-left p-4 rounded-2xl border border-slate-200/90 bg-white shadow-xs hover:border-emerald-500 hover:ring-1 hover:ring-emerald-500/30 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 ease-standard group cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
     >
         <div class="w-full">
-            <div class="flex items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center justify-between gap-2 mb-3">
                 <span
                     :class="[
                         'inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider',
@@ -76,7 +84,7 @@ function handleClick() {
                     ]"
                 >
                     <Scale v-if="isKiloan" class="h-3 w-3 shrink-0" aria-hidden="true" />
-                    <MapPin v-else-if="isMeterService" class="h-3 w-3 shrink-0" aria-hidden="true" />
+                    <Layers v-else-if="isMeterService" class="h-3 w-3 shrink-0" aria-hidden="true" />
                     <Shirt v-else class="h-3 w-3 shrink-0" aria-hidden="true" />
                     <span>{{ service.category }}</span>
                 </span>
@@ -89,14 +97,41 @@ function handleClick() {
                 </span>
             </div>
 
-            <h4 class="font-heading font-bold text-sm text-navy-950 group-hover:text-navy-800 transition-colors line-clamp-2 leading-snug">
-                {{ service.name }}
-            </h4>
+            <div class="flex items-center gap-3">
+                <!-- Compact Service Illustration Tile -->
+                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-slate-50 border border-slate-100">
+                    <svg v-if="serviceIllustrationType === 'setrika'" class="h-8 w-8" viewBox="0 0 80 80" fill="none">
+                        <rect x="14" y="48" width="52" height="10" rx="5" fill="#081050" />
+                        <path d="M22 48C22 36 32 30 46 30H58L64 48H22Z" fill="#32BA9D" />
+                        <path d="M30 30V24C30 21.8 31.8 20 34 20H50" stroke="#081050" stroke-width="4" stroke-linecap="round" />
+                    </svg>
+                    <svg v-else-if="serviceIllustrationType === 'kering'" class="h-8 w-8" viewBox="0 0 80 80" fill="none">
+                        <path d="M24 22L34 28H46L56 22L66 32L58 42L54 38V60H26V38L22 42L14 32L24 22Z" fill="#0EA5E9" />
+                        <path d="M34 28L40 35L46 28" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <svg v-else-if="serviceIllustrationType === 'karpet'" class="h-8 w-8" viewBox="0 0 80 80" fill="none">
+                        <rect x="14" y="28" width="52" height="28" rx="8" fill="#081050" />
+                        <rect x="20" y="34" width="40" height="16" rx="4" fill="#32BA9D" />
+                    </svg>
+                    <svg v-else class="h-8 w-8" viewBox="0 0 80 80" fill="none">
+                        <rect x="16" y="12" width="48" height="56" rx="12" fill="#081050" />
+                        <circle cx="40" cy="44" r="15" fill="#FFFFFF" />
+                        <circle cx="40" cy="44" r="11" fill="#0EA5E9" />
+                        <path d="M29 45C33 41 37 48 41 44C45 41 48 43 51 45C50 51 45.5 55 40 55C34 55 29.5 51 29 45Z" fill="#32BA9D" />
+                    </svg>
+                </div>
 
-            <p class="text-xs text-text-muted mt-1">
-                Estimasi {{ service.estimated_hours }} jam
-                <span v-if="isMeterService" class="font-semibold text-navy-950"> · Input P × L (m²)</span>
-            </p>
+                <div class="min-w-0">
+                    <h4 class="font-heading font-bold text-sm text-navy-950 group-hover:text-navy-800 transition-colors line-clamp-2 leading-snug">
+                        {{ service.name }}
+                    </h4>
+
+                    <p class="text-xs text-text-muted mt-0.5">
+                        Estimasi {{ service.estimated_hours }} jam
+                        <span v-if="isMeterService" class="font-semibold text-navy-950"> · Input P × L (m²)</span>
+                    </p>
+                </div>
+            </div>
         </div>
 
         <div class="mt-4 pt-3 border-t border-border flex items-center justify-between w-full">
@@ -104,7 +139,7 @@ function handleClick() {
                 {{ formatRupiah(service.price) }}<span class="text-xs text-text-muted font-normal">/{{ service.unit }}</span>
             </span>
 
-            <span class="h-8 w-8 rounded-md border border-border bg-bg text-navy-800 group-hover:bg-navy-800 group-hover:text-white group-hover:border-navy-800 transition-colors flex items-center justify-center shrink-0">
+            <span class="h-8 w-8 rounded-full border border-slate-200 bg-slate-50 text-navy-950 group-hover:bg-accent-600 group-hover:text-white group-hover:border-accent-600 transition-colors flex items-center justify-center shrink-0">
                 <Plus class="h-4 w-4" aria-hidden="true" />
             </span>
         </div>
