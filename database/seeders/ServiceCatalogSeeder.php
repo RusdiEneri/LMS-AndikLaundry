@@ -25,14 +25,8 @@ class ServiceCatalogSeeder extends Seeder
             ]
         );
 
-        $kategoriSatuan = ServiceCategory::updateOrCreate(
-            ['slug' => 'satuan'],
-            [
-                'name' => 'Satuan',
-                'description' => 'Layanan cuci barang satuan seperti bedcover, selimut, sprei, dan boneka.',
-                'is_active' => true,
-            ]
-        );
+        // Deactivate unused categories
+        ServiceCategory::whereIn('slug', ['dry-clean', 'sepatu-karpet', 'satuan'])->update(['is_active' => false]);
 
         $kategoriKarpet = ServiceCategory::updateOrCreate(
             ['slug' => 'karpet'],
@@ -42,9 +36,6 @@ class ServiceCatalogSeeder extends Seeder
                 'is_active' => true,
             ]
         );
-
-        // Deactivate unused categories
-        ServiceCategory::whereIn('slug', ['dry-clean', 'sepatu-karpet'])->update(['is_active' => false]);
 
         // 2. Services Master Data - Actual Andik Laundry Pricing
         $servicesData = [
@@ -67,8 +58,8 @@ class ServiceCatalogSeeder extends Seeder
             [
                 'category' => $kategoriKiloan,
                 'code' => 'CUCI-KERING',
-                'name' => 'Cuci Kering',
-                'description' => 'Pencucian dan pengeringan higienis, dilipat rapi tanpa setrika.',
+                'name' => 'Cuci Kering Lipat',
+                'description' => 'Dicuci higienis, dikeringkan mesin, dan dilipat rapi siap masuk lemari.',
                 'unit' => ServiceUnit::KG,
                 'base_price' => 6000.00,
                 'min_weight' => $minWeight,
@@ -110,66 +101,9 @@ class ServiceCatalogSeeder extends Seeder
                 ],
             ],
 
-            // SATUAN (Bedcover, Selimut, Sprei, Boneka)
-            [
-                'category' => $kategoriSatuan,
-                'code' => 'BEDCOVER-KING',
-                'name' => 'Bedcover King (Besar)',
-                'description' => 'Cuci bedcover ukuran besar / king size, bersih dan harum.',
-                'unit' => ServiceUnit::PCS,
-                'base_price' => 25000.00,
-                'min_weight' => 1.00,
-                'estimated_duration_hours' => 48,
-                'is_active' => true,
-                'tiers' => [
-                    ['tier_name' => 'Reguler (2 Hari)', 'tier_code' => 'reguler', 'multiplier_factor' => 1.00, 'flat_surcharge' => 0.00, 'duration_hours' => 48],
-                ],
-            ],
-            [
-                'category' => $kategoriSatuan,
-                'code' => 'BEDCOVER-SINGLE',
-                'name' => 'Bedcover Single (Kecil)',
-                'description' => 'Cuci bedcover ukuran single / kecil.',
-                'unit' => ServiceUnit::PCS,
-                'base_price' => 20000.00,
-                'min_weight' => 1.00,
-                'estimated_duration_hours' => 48,
-                'is_active' => true,
-                'tiers' => [
-                    ['tier_name' => 'Reguler (2 Hari)', 'tier_code' => 'reguler', 'multiplier_factor' => 1.00, 'flat_surcharge' => 0.00, 'duration_hours' => 48],
-                ],
-            ],
-            [
-                'category' => $kategoriSatuan,
-                'code' => 'SELIMUT-SPREI',
-                'name' => 'Selimut / Sprei',
-                'description' => 'Cuci selimut tebal atau sprei set kasur.',
-                'unit' => ServiceUnit::PCS,
-                'base_price' => 15000.00,
-                'min_weight' => 1.00,
-                'estimated_duration_hours' => 48,
-                'is_active' => true,
-                'tiers' => [
-                    ['tier_name' => 'Reguler (2 Hari)', 'tier_code' => 'reguler', 'multiplier_factor' => 1.00, 'flat_surcharge' => 0.00, 'duration_hours' => 48],
-                ],
-            ],
-            [
-                'category' => $kategoriSatuan,
-                'code' => 'BONEKA-BANTAL',
-                'name' => 'Boneka / Bantal',
-                'description' => 'Cuci boneka, bantal tidur, atau guling.',
-                'unit' => ServiceUnit::PCS,
-                'base_price' => 10000.00,
-                'min_weight' => 1.00,
-                'estimated_duration_hours' => 48,
-                'is_active' => true,
-                'tiers' => [
-                    ['tier_name' => 'Reguler (2 Hari)', 'tier_code' => 'reguler', 'multiplier_factor' => 1.00, 'flat_surcharge' => 0.00, 'duration_hours' => 48],
-                ],
-            ],
         ];
 
-        // Deactivate obsolete services
+        // Deactivate obsolete and unused satuan services
         Service::whereIn('code', [
             'CUCI-KOMPLIT',
             'CUCI-KERING-LIPAT',
@@ -178,6 +112,10 @@ class ServiceCatalogSeeder extends Seeder
             'JAS-PRIA',
             'GAUN-KEBAYA',
             'SEPATU-CANVAS',
+            'BEDCOVER-KING',
+            'BEDCOVER-SINGLE',
+            'SELIMUT-SPREI',
+            'BONEKA-BANTAL',
         ])->update(['is_active' => false]);
 
         foreach ($servicesData as $svcData) {

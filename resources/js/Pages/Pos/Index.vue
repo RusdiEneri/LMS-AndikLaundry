@@ -65,16 +65,12 @@ const props = withDefaults(defineProps<Props>(), {
         phone: '',
         outstanding_receivables: 0,
     }),
-    categories: () => ['Semua', 'Kiloan', 'Satuan', 'Karpet'],
+    categories: () => ['Semua', 'Kiloan', 'Karpet'],
     services: () => [
         { id: 1, name: 'Cuci Basah', category: 'Kiloan', price: 5000, unit: 'kg', min_weight: 2.0, estimated_hours: 24 },
-        { id: 2, name: 'Cuci Kering', category: 'Kiloan', price: 6000, unit: 'kg', min_weight: 2.0, estimated_hours: 48 },
+        { id: 2, name: 'Cuci Kering Lipat', category: 'Kiloan', price: 6000, unit: 'kg', min_weight: 2.0, estimated_hours: 48 },
         { id: 3, name: 'Cuci Setrika', category: 'Kiloan', price: 8000, unit: 'kg', min_weight: 2.0, estimated_hours: 48 },
         { id: 4, name: 'Cuci Karpet', category: 'Karpet', price: 15000, unit: 'meter', min_weight: null, estimated_hours: 72, is_meter_service: true },
-        { id: 5, name: 'Bedcover King (Besar)', category: 'Satuan', price: 25000, unit: 'pcs', min_weight: 1.0, estimated_hours: 48 },
-        { id: 6, name: 'Bedcover Single (Kecil)', category: 'Satuan', price: 20000, unit: 'pcs', min_weight: 1.0, estimated_hours: 48 },
-        { id: 7, name: 'Selimut / Sprei', category: 'Satuan', price: 15000, unit: 'pcs', min_weight: 1.0, estimated_hours: 48 },
-        { id: 8, name: 'Boneka / Bantal', category: 'Satuan', price: 10000, unit: 'pcs', min_weight: 1.0, estimated_hours: 48 },
     ],
     quick_tenders: () => [10000, 20000, 50000, 100000],
     turnaround_tiers: () => [
