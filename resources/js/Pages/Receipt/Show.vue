@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { Head, router, usePage } from '@inertiajs/vue3';
 import {
     CheckCircle2,
@@ -105,8 +105,10 @@ interface StoreInfo {
 }
 
 interface Props {
-    order?: OrderData;
+    order?: OrderData | null;
     store_info: StoreInfo;
+    search_query?: string | null;
+    not_found_message?: string | null;
 }
 
 const props = defineProps<Props>();
@@ -151,11 +153,20 @@ const storeContactWaLink = computed(() => {
 });
 
 // Search functionality
-const searchQuery = ref('');
+const searchQuery = ref(props.search_query ?? '');
+
+watch(
+    () => props.search_query,
+    (val) => {
+        if (typeof val === 'string') {
+            searchQuery.value = val;
+        }
+    },
+);
 
 function searchOrder() {
     if (searchQuery.value.trim()) {
-        router.get(`/receipts/${encodeURIComponent(searchQuery.value.trim())}`);
+        router.get(`/nota/${encodeURIComponent(searchQuery.value.trim())}`);
     }
 }
 
@@ -288,6 +299,17 @@ const isUnpaid = computed(() => props.order && props.order.outstanding_balance >
         <main class="max-w-3xl mx-auto px-4 pt-6 space-y-6">
             <!-- No Order Found: Search Section -->
             <div v-if="!order" class="bg-surface rounded-lg p-6 sm:p-8 border border-border shadow-sm text-center space-y-4">
+                <div
+                    v-if="not_found_message"
+                    role="alert"
+                    class="flex items-start gap-3 rounded-lg border border-danger/30 bg-red-50 px-4 py-3 text-left text-sm text-red-900"
+                >
+                    <AlertCircle class="h-5 w-5 text-danger shrink-0 mt-0.5" aria-hidden="true" />
+                    <div>
+                        <p class="font-bold">Nota Tidak Ditemukan</p>
+                        <p class="text-xs text-red-800 mt-0.5">{{ not_found_message }}</p>
+                    </div>
+                </div>
                 <div class="h-14 w-14 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center mx-auto shadow-xs">
                     <Search class="h-6 w-6 stroke-[2]" />
                 </div>

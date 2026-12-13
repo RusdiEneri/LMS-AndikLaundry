@@ -90,6 +90,16 @@ class ReceiptController extends Controller
             if ($request->wantsJson()) {
                 return response()->json(['message' => 'Nota transaksi tidak ditemukan.'], 404);
             }
+
+            if ($request->header('X-Inertia') || $request->routeIs('nota.show')) {
+                return Inertia::render('Receipt/Show', [
+                    'order' => null,
+                    'store_info' => $storeInfo,
+                    'search_query' => $targetInvoice,
+                    'not_found_message' => "Nota \"{$targetInvoice}\" tidak ditemukan. Pastikan nomor nota atau nomor HP sudah benar.",
+                ]);
+            }
+
             abort(404, 'Nota transaksi tidak ditemukan.');
         }
 
