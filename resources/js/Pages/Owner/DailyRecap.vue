@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/Components/ui/card';
@@ -69,6 +69,13 @@ interface Props {
 const props = defineProps<Props>();
 
 const currentDate = ref(props.selected_date);
+
+watch(
+    () => props.selected_date,
+    (nextDate) => {
+        currentDate.value = nextDate;
+    }
+);
 
 function onDateChange() {
     router.get(

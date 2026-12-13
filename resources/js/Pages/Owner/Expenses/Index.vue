@@ -103,12 +103,18 @@ function resetFilter() {
 // Modal State
 const isAddModalOpen = ref(false);
 
+function localIsoDate(): string {
+    const d = new Date();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
 const form = useForm({
     amount: '',
     category: 'gas_lpg',
     description: '',
     payment_method: 'cash',
-    expense_date: new Date().toISOString().split('T')[0],
+    expense_date: localIsoDate(),
 });
 
 function submitExpense() {
@@ -116,6 +122,7 @@ function submitExpense() {
         onSuccess: () => {
             isAddModalOpen.value = false;
             form.reset('amount', 'description');
+            form.expense_date = localIsoDate();
         },
     });
 }

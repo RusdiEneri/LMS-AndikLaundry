@@ -56,6 +56,17 @@ const categoryBadgeClass = computed(() => {
     return 'bg-accent-100 text-navy-950 border border-accent-200/70';
 });
 
+const cardGradientClass = computed(() => {
+    const cat = props.service.category.toLowerCase();
+    if (cat.includes('kiloan')) {
+        return 'bg-linear-to-br from-surface via-surface to-accent-100/45 hover:to-accent-100/65';
+    }
+    if (cat.includes('meteran') || cat.includes('karpet')) {
+        return 'bg-linear-to-br from-surface via-bg/80 to-primary-100/50 hover:to-primary-100/70';
+    }
+    return 'bg-linear-to-br from-surface via-surface to-primary-100/35 hover:to-primary-100/55';
+});
+
 const serviceIllustrationType = computed<'setrika' | 'kering' | 'basah' | 'karpet'>(() => {
     const name = props.service.name.toLowerCase();
     if (name.includes('karpet')) return 'karpet';
@@ -73,7 +84,10 @@ function handleClick() {
     <button
         type="button"
         @click="handleClick"
-        class="min-h-[44px] flex flex-col justify-between text-left p-4 rounded-2xl border border-slate-200/90 bg-white shadow-xs hover:border-emerald-500 hover:ring-1 hover:ring-emerald-500/30 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 ease-standard group cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+        :class="[
+            'min-h-[44px] flex flex-col justify-between text-left p-4 rounded-2xl border border-border shadow-xs hover:border-accent-600 hover:ring-1 hover:ring-accent-600/30 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 ease-standard group cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent-500 focus-visible:ring-offset-2',
+            cardGradientClass,
+        ]"
     >
         <div class="w-full">
             <div class="flex items-center justify-between gap-2 mb-3">
