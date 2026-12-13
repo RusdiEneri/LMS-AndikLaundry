@@ -43,6 +43,34 @@ const userRole = computed(() => user.value?.role ?? 'cashier');
 
 // Mobile drawer state
 const isMobileMenuOpen = ref(false);
+const isSidebarHovered = ref(
+    typeof window !== 'undefined' && sessionStorage.getItem('andik_sidebar_hovered') === '1'
+);
+const isSidebarExpanded = computed(() => isDesktopSidebarOpen.value || isSidebarHovered.value);
+let sidebarHoverTimer: ReturnType<typeof setTimeout> | null = null;
+
+function handleSidebarMouseEnter() {
+    if (sidebarHoverTimer) {
+        clearTimeout(sidebarHoverTimer);
+    }
+    sidebarHoverTimer = setTimeout(() => {
+        isSidebarHovered.value = true;
+        if (typeof window !== 'undefined') {
+            sessionStorage.setItem('andik_sidebar_hovered', '1');
+        }
+    }, 260);
+}
+
+function handleSidebarMouseLeave() {
+    if (sidebarHoverTimer) {
+        clearTimeout(sidebarHoverTimer);
+        sidebarHoverTimer = null;
+    }
+    isSidebarHovered.value = false;
+    if (typeof window !== 'undefined') {
+        sessionStorage.removeItem('andik_sidebar_hovered');
+    }
+}
 
 // Desktop sidebar collapse state
 const isDesktopSidebarOpen = ref(true);
@@ -116,12 +144,6 @@ interface NavItem {
 
 const navigationItems: NavItem[] = [
     {
-        name: 'Dashboard',
-        href: '/dashboard',
-        icon: LayoutDashboard,
-        roles: ['owner'],
-    },
-    {
         name: 'Kasir POS',
         href: '/pos',
         icon: Store,
@@ -170,7 +192,7 @@ const filteredNav = computed(() => {
 });
 
 const navGroups = computed(() => {
-    const workspace = ['/dashboard', '/pos', '/production/station'];
+    const workspace = ['/pos', '/production/station'];
     const finance = ['/owner/daily-recap', '/owner/expenses', '/owner/receivables'];
     const system = ['/owner/users', '/owner/settings'];
 
@@ -234,15 +256,17 @@ const userInitials = computed(() => {
 
         <!-- 1. Left Desktop Sidebar (>= 1024px) -->
         <aside
+            @mouseenter="handleSidebarMouseEnter"
+            @mouseleave="handleSidebarMouseLeave"
             :class="[
-                'hidden lg:flex lg:flex-col bg-navy-900 text-white shrink-0 select-none transition-[width] duration-300 ease-standard z-30 border-r border-navy-950',
-                isDesktopSidebarOpen ? 'w-60' : 'w-[72px]',
+                'hidden lg:flex lg:flex-col bg-navy-950 text-white shrink-0 select-none transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] z-30 overflow-hidden',
+                isSidebarExpanded ? 'w-64' : 'w-[74px]',
             ]"
         >
             <!-- Sidebar Header -->
             <div
                 class="h-14 shrink-0 flex items-center border-b border-white/10"
-                :class="isDesktopSidebarOpen ? 'justify-between px-4' : 'justify-center px-2'"
+                :class="isSidebarExpanded ? 'justify-between px-4' : 'justify-center px-2'"
             >
                 <Link
                     href="/"
@@ -257,7 +281,7 @@ const userInitials = computed(() => {
                         height="28"
                         aria-hidden="true"
                     />
-                    <span v-if="isDesktopSidebarOpen" class="truncate font-heading font-extrabold text-sm text-white tracking-tight">
+                    <span v-if="isSidebarExpanded" class="truncate font-heading font-extrabold text-sm text-white tracking-tight">
                         Andik Laundry
                     </span>
                 </Link>
@@ -274,31 +298,44 @@ const userInitials = computed(() => {
             </div>
 
             <!-- Navigation Links -->
-            <div class="flex-1 overflow-y-auto py-4 space-y-5" :class="isDesktopSidebarOpen ? 'px-3' : 'px-2'">
+            <div class="flex-1 overflow-y-auto py-4 space-y-5" :class="isSidebarExpanded ? 'px-3' : 'px-2'">
                 <div v-for="group in navGroups" :key="group.label">
                     <div
-                        v-if="isDesktopSidebarOpen"
-                        class="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-text-on-dark-muted/75"
+                        v-if="isSidebarExpanded"
+                        class="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400"
                     >
                         {{ group.label }}
                     </div>
                     <div v-else class="mx-2 mb-2 border-t border-white/10" aria-hidden="true" />
-                    <nav class="space-y-0.5" :aria-label="group.label">
+                    <nav class="space-y-1" :aria-label="group.label">
                         <Link
                             v-for="item in group.items"
                             :key="item.href"
                             :href="item.href"
-                            :title="!isDesktopSidebarOpen ? item.name : undefined"
+                            :title="!isSidebarExpanded ? item.name : undefined"
                             :class="[
-                                'flex items-center rounded-md min-h-[40px] text-[13px] font-medium transition-colors duration-[120ms] ease-standard focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500',
-                                isDesktopSidebarOpen ? 'gap-2.5 px-3 py-2' : 'justify-center h-10 w-10 mx-auto p-0',
+                                'group relative flex items-center min-h-[44px] text-[13px] font-medium transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500',
+                                isSidebarExpanded ? 'gap-3 pl-1.5 pr-4 py-1.5' : 'justify-center p-1',
                                 isCurrentRoute(item.href)
-                                    ? 'bg-navy-800 border border-white/15 text-white font-semibold shadow-xs'
-                                    : 'border border-transparent text-text-on-dark-muted hover:bg-white/8 hover:text-white',
+                                    ? isSidebarExpanded
+                                        ? 'sidebar-tab-active bg-bg text-navy-950 font-semibold rounded-l-full rounded-r-none -mr-3 pr-6'
+                                        : 'sidebar-tab-active bg-bg text-navy-950 font-semibold rounded-l-full rounded-r-none -mr-2 pr-3'
+                                    : isSidebarExpanded
+                                        ? 'rounded-l-full rounded-r-none -mr-3 pr-6 text-slate-300 hover:bg-white/10 hover:text-white'
+                                        : 'rounded-full text-slate-300 hover:bg-white/10 hover:text-white',
                             ]"
                         >
-                            <component :is="item.icon" class="h-4 w-4 shrink-0" aria-hidden="true" />
-                            <span v-if="isDesktopSidebarOpen" class="truncate">{{ item.name }}</span>
+                            <span
+                                :class="[
+                                    'flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105',
+                                    isCurrentRoute(item.href)
+                                        ? 'bg-accent-500 text-navy-950 shadow-xs'
+                                        : 'bg-transparent text-current',
+                                ]"
+                            >
+                                <component :is="item.icon" class="h-4 w-4 shrink-0" aria-hidden="true" />
+                            </span>
+                            <span v-if="isSidebarExpanded" class="truncate">{{ item.name }}</span>
                             <span v-else class="sr-only">{{ item.name }}</span>
                         </Link>
                     </nav>
@@ -309,12 +346,12 @@ const userInitials = computed(() => {
             <div class="p-3 border-t border-white/10 shrink-0">
                 <div
                     class="flex items-center rounded-md bg-navy-950/60 border border-white/10"
-                    :class="isDesktopSidebarOpen ? 'gap-2.5 px-3 py-2.5' : 'justify-center p-2'"
+                    :class="isSidebarExpanded ? 'gap-2.5 px-3 py-2.5' : 'justify-center p-2'"
                 >
                     <div class="h-8 w-8 rounded-md bg-primary-700 text-white flex items-center justify-center font-heading font-bold text-xs shrink-0">
                         {{ userInitials }}
                     </div>
-                    <div v-if="isDesktopSidebarOpen" class="min-w-0 flex-1">
+                    <div v-if="isSidebarExpanded" class="min-w-0 flex-1">
                         <div class="flex items-center gap-1.5">
                             <span class="truncate text-xs font-semibold text-white">
                                 {{ user?.name ?? 'Staf Toko' }}
@@ -328,6 +365,23 @@ const userInitials = computed(() => {
                         </span>
                     </div>
                 </div>
+
+                <!-- Sidebar Bottom Logout -->
+                <Link
+                    href="/logout"
+                    method="post"
+                    as="button"
+                    :title="!isSidebarExpanded ? 'Keluar dari Aplikasi' : undefined"
+                    :class="[
+                        'mt-2 flex w-full items-center rounded-xl min-h-[40px] text-xs font-semibold text-red-300 hover:bg-danger/20 hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500',
+                        isSidebarExpanded ? 'gap-2.5 px-3 py-2' : 'justify-center px-0 py-2',
+                    ]"
+                    aria-label="Keluar dari Aplikasi"
+                >
+                    <LogOut class="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span v-if="isSidebarExpanded" class="truncate">Keluar</span>
+                    <span v-else class="sr-only">Keluar</span>
+                </Link>
             </div>
         </aside>
 
@@ -336,18 +390,6 @@ const userInitials = computed(() => {
             <!-- Top Header Bar -->
             <header class="h-14 shrink-0 bg-surface border-b border-border px-4 sm:px-6 flex items-center justify-between gap-4 z-20">
                 <div class="flex items-center gap-3 min-w-0">
-                    <!-- Desktop Expand Button -->
-                    <button
-                        v-if="!isDesktopSidebarOpen"
-                        type="button"
-                        class="hidden lg:inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-surface text-text hover:bg-primary-100 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
-                        @click="toggleDesktopSidebar"
-                        title="Buka menu samping"
-                        aria-label="Buka menu samping"
-                    >
-                        <ChevronsRight class="h-4 w-4" aria-hidden="true" />
-                    </button>
-
                     <!-- Mobile Toggle Button (< lg) -->
                     <button
                         type="button"
@@ -471,7 +513,7 @@ const userInitials = computed(() => {
                     </div>
                 </div>
 
-                <main :class="props.mainClass ?? 'p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full'">
+                <main :key="page.url.split('?')[0]" class="section-enter" :class="props.mainClass ?? 'p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full'">
                     <slot />
                 </main>
             </div>
@@ -558,3 +600,64 @@ const userInitials = computed(() => {
         </Sheet>
     </div>
 </template>
+
+<style scoped>
+.sidebar-tab-active::before,
+.sidebar-tab-active::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    width: 16px;
+    height: 16px;
+    pointer-events: none;
+}
+
+.sidebar-tab-active::before {
+    top: -16px;
+    border-bottom-right-radius: 16px;
+    box-shadow: 6px 6px 0 6px var(--color-bg, #f4f7fb);
+}
+
+.sidebar-tab-active::after {
+    bottom: -16px;
+    border-top-right-radius: 16px;
+    box-shadow: 6px -6px 0 6px var(--color-bg, #f4f7fb);
+}
+
+.sidebar-tab-active {
+    animation: tabActivate 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes tabActivate {
+    from {
+        opacity: 0.85;
+        transform: scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.section-enter {
+    animation: sectionEnter 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes sectionEnter {
+    from {
+        opacity: 0.72;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sidebar-tab-active,
+    .section-enter {
+        animation: none;
+    }
+}
+</style>

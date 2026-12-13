@@ -287,7 +287,7 @@ onUnmounted(() => {
                             ref="searchInputRef"
                             v-model="searchQuery"
                             type="text"
-                            placeholder="Cari layanan atau SKU... [F1]"
+                            placeholder="Cari layanan "
                             class="flex min-h-[42px] w-full rounded-md border border-border bg-bg pl-10 pr-4 py-2 text-sm font-medium text-text placeholder:text-slate-500 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-600 transition-colors"
                         />
                     </div>
@@ -302,10 +302,10 @@ onUnmounted(() => {
                             :aria-selected="selectedCategory === cat"
                             @click="selectedCategory = cat"
                             :class="[
-                                'min-h-[38px] px-3.5 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500',
+                                'min-h-[38px] px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent-500',
                                 selectedCategory === cat
-                                    ? 'bg-navy-800 text-white shadow-xs'
-                                    : 'border border-border bg-bg text-text hover:bg-primary-100 hover:text-navy-950',
+                                    ? 'bg-accent-600 text-white shadow-xs'
+                                    : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-accent-50 hover:text-emerald-800 hover:border-accent-200',
                             ]"
                         >
                             {{ cat }}
@@ -328,24 +328,24 @@ onUnmounted(() => {
         <!-- RIGHT PANEL / BOTTOM SHEET: Customer Bar, Cart Drawer & Checkout Action -->
         <template #cart>
             <div class="flex flex-col h-full min-h-0">
-                <!-- CUSTOMER SELECTOR HEADER (Fixed at Top, shrink-0) -->
-                <div class="shrink-0 pb-3.5 mb-3 border-b border-border flex items-center justify-between gap-3">
+                <!-- CUSTOMER SELECTOR HEADER (Navy Accent Header) -->
+                <div class="shrink-0 -mx-5 -mt-5 mb-4 rounded-t-2xl bg-gradient-to-r from-navy-950 via-navy-900 to-navy-800 px-5 py-4 text-white flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3 min-w-0">
-                        <div class="h-9 w-9 rounded-md bg-primary-100 text-navy-800 flex items-center justify-center font-bold text-xs shrink-0">
+                        <div class="h-10 w-10 rounded-xl bg-accent-500/20 border border-accent-400/30 text-accent-400 flex items-center justify-center font-bold text-xs shrink-0">
                             <UserIcon class="h-4 w-4" aria-hidden="true" />
                         </div>
                         <div class="min-w-0">
                             <div class="flex items-center gap-1.5">
-                                <span class="font-heading font-bold text-xs text-navy-950 truncate">{{ currentCustomer.name }}</span>
+                                <span class="font-heading font-bold text-sm text-white truncate">{{ currentCustomer.name }}</span>
                                 <span
                                     v-if="Number(currentCustomer.outstanding_receivables ?? 0) > 0"
-                                    class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-sm text-[10px] font-bold bg-danger/10 text-danger border border-danger/20 shrink-0"
+                                    class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-sm text-[10px] font-bold bg-danger text-white shrink-0"
                                 >
                                     <AlertCircle class="h-3 w-3" aria-hidden="true" />
                                     <span>Piutang</span>
                                 </span>
                             </div>
-                            <span class="text-[11px] font-mono text-text-muted block mt-0.5 truncate">
+                            <span class="text-[11px] font-mono text-slate-300 block mt-0.5 truncate">
                                 {{ currentCustomer.phone || 'Pelanggan Walk-In' }}
                             </span>
                         </div>
@@ -354,7 +354,7 @@ onUnmounted(() => {
                     <button
                         type="button"
                         @click="isCustomerModalOpen = true"
-                        class="min-h-[38px] px-3 py-1.5 rounded-md border border-border bg-bg hover:bg-primary-100/70 text-navy-950 text-xs font-semibold transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
+                        class="min-h-[36px] px-3.5 py-1.5 rounded-full border border-white/20 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
                     >
                         Cari / Ubah
                     </button>
@@ -379,23 +379,23 @@ onUnmounted(() => {
                 </div>
 
                 <!-- PINNED TOTAL & CHECKOUT FOOTER (Always visible, never clipped) -->
-                <div class="shrink-0 pt-3 mt-2 border-t border-border space-y-2.5">
-                    <div class="p-3 bg-navy-900 text-white rounded-md space-y-1 select-none">
-                        <div class="flex justify-between text-xs text-text-on-dark-muted">
+                <div class="shrink-0 pt-3 mt-2 border-t border-slate-200/80 space-y-2.5">
+                    <div class="p-3.5 bg-white border border-slate-200/90 rounded-xl space-y-1.5 select-none shadow-2xs">
+                        <div class="flex justify-between text-xs text-slate-500">
                             <span>Subtotal Cucian</span>
-                            <span class="font-mono font-semibold text-white tabular-nums">{{ formatRupiah(subtotal) }}</span>
+                            <span class="font-mono font-semibold text-navy-950 tabular-nums">{{ formatRupiah(subtotal) }}</span>
                         </div>
-                        <div v-if="tierSurcharge > 0" class="flex justify-between text-xs text-accent-100">
+                        <div v-if="tierSurcharge > 0" class="flex justify-between text-xs text-emerald-700">
                             <span>Kecepatan ({{ currentTier?.label.split(' ')[0] }})</span>
                             <span class="font-mono font-semibold tabular-nums">+{{ formatRupiah(tierSurcharge) }}</span>
                         </div>
-                        <div v-if="discountTotal > 0" class="flex justify-between text-xs text-accent-100">
+                        <div v-if="discountTotal > 0" class="flex justify-between text-xs text-emerald-700">
                             <span>Potongan Diskon</span>
                             <span class="font-mono font-semibold tabular-nums">-{{ formatRupiah(discountTotal) }}</span>
                         </div>
-                        <div class="pt-1.5 border-t border-white/15 flex justify-between items-baseline">
-                            <span class="font-bold text-[11px] uppercase tracking-wider text-text-on-dark-muted">Total Tagihan</span>
-                            <span class="font-heading font-extrabold text-xl text-accent-500 tabular-nums">{{ formatRupiah(grandTotal) }}</span>
+                        <div class="pt-2 border-t border-slate-100 flex justify-between items-baseline">
+                            <span class="font-bold text-[11px] uppercase tracking-wider text-slate-500">Total Tagihan</span>
+                            <span class="font-heading font-extrabold text-xl text-emerald-600 tabular-nums">{{ formatRupiah(grandTotal) }}</span>
                         </div>
                     </div>
 
@@ -403,10 +403,10 @@ onUnmounted(() => {
                         type="button"
                         :disabled="cartItems.length === 0"
                         @click="openCheckoutModal"
-                        class="w-full min-h-[46px] rounded-md bg-navy-800 hover:bg-navy-700 text-white font-heading font-bold text-sm tracking-wide shadow-xs active:scale-[0.99] disabled:bg-slate-200 disabled:text-slate-600 disabled:shadow-none disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
+                        class="w-full min-h-[46px] rounded-xl bg-accent-600 hover:bg-accent-700 text-white font-heading font-bold text-sm tracking-wide shadow-sm active:scale-[0.99] disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
                     >
                         <CreditCard class="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span class="tabular-nums">BAYAR SEKARANG [F8] · {{ formatRupiah(grandTotal) }}</span>
+                        <span class="tabular-nums">BAYAR SEKARANG · {{ formatRupiah(grandTotal) }}</span>
                     </button>
                 </div>
             </div>

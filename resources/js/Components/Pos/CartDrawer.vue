@@ -228,41 +228,6 @@ function isKarpetService(item: CartLineItem): boolean {
 
         <div class="pt-3 border-t border-border space-y-2">
             <span class="overline-label text-text-muted flex items-center space-x-1.5">
-                <Truck class="h-3.5 w-3.5 text-text-muted" aria-hidden="true" />
-                <span>Pilihan Pengantaran</span>
-            </span>
-            <div class="grid grid-cols-2 gap-2">
-                <button
-                    type="button"
-                    @click="emits('update:deliveryOption', 'pickup')"
-                    :class="[
-                        'min-h-[44px] p-2.5 text-left rounded-md border text-xs transition-colors duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500',
-                        deliveryOption === 'pickup'
-                            ? 'bg-primary-100/75 text-navy-950 border-navy-800 font-semibold'
-                            : 'bg-bg text-navy-950 border-border hover:bg-primary-100/40 font-medium',
-                    ]"
-                >
-                    <span class="block truncate text-xs">Ambil Sendiri</span>
-                    <span class="block text-[11px] text-text-muted font-normal mt-0.5">Datang ke lokasi</span>
-                </button>
-                <button
-                    type="button"
-                    @click="emits('update:deliveryOption', 'delivery')"
-                    :class="[
-                        'min-h-[44px] p-2.5 text-left rounded-md border text-xs transition-colors duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500',
-                        deliveryOption === 'delivery'
-                            ? 'bg-primary-100/75 text-navy-950 border-navy-800 font-semibold'
-                            : 'bg-bg text-navy-950 border-border hover:bg-primary-100/40 font-medium',
-                    ]"
-                >
-                    <span class="block truncate text-xs">Antar Jemput</span>
-                    <span class="block text-[11px] text-text-muted font-normal mt-0.5">Free Ongkir Maks 3 km</span>
-                </button>
-            </div>
-        </div>
-
-        <div class="pt-3 border-t border-border space-y-2">
-            <span class="overline-label text-text-muted flex items-center space-x-1.5">
                 <Clock class="h-3.5 w-3.5 text-text-muted" aria-hidden="true" />
                 <span>Kecepatan Pengerjaan</span>
             </span>
@@ -273,16 +238,51 @@ function isKarpetService(item: CartLineItem): boolean {
                     type="button"
                     @click="emits('update:selectedTierCode', tier.code)"
                     :class="[
-                        'min-h-[44px] p-2.5 text-left rounded-md border text-xs transition-colors duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500',
+                        'min-h-[44px] p-2.5 text-left rounded-md border text-xs transition-colors duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500',
                         selectedTierCode === tier.code
-                            ? 'bg-primary-100/75 text-navy-950 border-navy-800 font-semibold'
-                            : 'bg-bg text-navy-950 border-border hover:bg-primary-100/40 font-medium',
+                            ? 'bg-emerald-50 text-emerald-950 border-emerald-500 font-semibold'
+                            : 'bg-bg text-navy-950 border-border hover:bg-emerald-50/50 font-medium',
                     ]"
                 >
                     <span class="block text-xs leading-snug">{{ tier.label }}</span>
                     <span class="block text-[11px] text-text-muted font-mono mt-0.5 tabular-nums">
                         {{ tier.surcharge > 0 ? `+${formatRupiah(tier.surcharge)}` : 'Tarif Standar' }}
                     </span>
+                </button>
+            </div>
+        </div>
+
+        <div class="pt-3 border-t border-border space-y-2">
+            <span class="overline-label text-text-muted flex items-center space-x-1.5">
+                <Truck class="h-3.5 w-3.5 text-text-muted" aria-hidden="true" />
+                <span>Pilihan Pengantaran</span>
+            </span>
+            <div class="grid grid-cols-2 gap-2">
+                <button
+                    type="button"
+                    @click="emits('update:deliveryOption', 'pickup')"
+                    :class="[
+                        'min-h-[44px] p-2.5 text-left rounded-md border text-xs transition-colors duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500',
+                        deliveryOption === 'pickup'
+                            ? 'bg-emerald-50 text-emerald-950 border-emerald-500 font-semibold'
+                            : 'bg-bg text-navy-950 border-border hover:bg-emerald-50/50 font-medium',
+                    ]"
+                >
+                    <span class="block truncate text-xs">Ambil Sendiri</span>
+                    <span class="block text-[11px] text-text-muted font-normal mt-0.5">Datang ke lokasi</span>
+                </button>
+                <button
+                    type="button"
+                    @click="emits('update:deliveryOption', 'delivery')"
+                    :class="[
+                        'min-h-[44px] p-2.5 text-left rounded-md border text-xs transition-colors duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500',
+                        deliveryOption === 'delivery'
+                            ? 'bg-emerald-50 text-emerald-950 border-emerald-500 font-semibold'
+                            : 'bg-bg text-navy-950 border-border hover:bg-emerald-50/50 font-medium',
+                    ]"
+                >
+                    <span class="block truncate text-xs">Antar Jemput</span>
+                    <span class="block text-[11px] text-text-muted font-normal mt-0.5">Free Ongkir Maks 3 km</span>
                 </button>
             </div>
         </div>

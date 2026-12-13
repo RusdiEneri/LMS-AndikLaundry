@@ -108,7 +108,7 @@ onUnmounted(() => {
 
             <!-- Right Cart Stays Sticky on Desktop -->
             <aside
-                class="hidden lg:flex lg:col-span-5 flex-col lg:sticky lg:top-5 lg:max-h-[calc(100vh-5.75rem)] rounded-lg border border-border bg-surface p-4 shadow-xs min-h-0"
+                class="hidden lg:flex lg:col-span-5 flex-col lg:sticky lg:top-4 lg:h-[calc(100vh-6rem)] overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-50/95 p-5 shadow-md min-h-0"
                 aria-label="Keranjang transaksi"
             >
                 <slot name="cart" />
