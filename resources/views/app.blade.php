@@ -73,7 +73,7 @@
                             'description' => $seoDescription,
                             'url' => $canonicalUrl,
                             'image' => $ogImageUrl,
-                            'logo' => asset('images/logo-a.png') . '?v=1.2',
+                            'logo' => asset('images/logo-a.png') . '?v=1.4',
                             'telephone' => $storePhoneIntl,
                             'priceRange' => 'Rp 5.000 - Rp 25.000',
                             'currenciesAccepted' => 'IDR',
@@ -215,15 +215,15 @@
 
         <!-- Favicon / Brand & Manifest -->
         <link rel="manifest" href="{{ asset('site.webmanifest') }}">
-        <link rel="icon" type="image/webp" href="{{ asset('images/logo-a.webp') }}?v=1.2">
-        <link rel="icon" type="image/png" href="{{ asset('images/logo-a.png') }}?v=1.2">
-        <link rel="shortcut icon" href="{{ asset('images/logo-a.webp') }}?v=1.2">
-        <link rel="apple-touch-icon" href="{{ asset('images/logo-a.png') }}?v=1.2">
+        <link rel="icon" type="image/webp" href="{{ asset('images/logo-a.webp') }}?v=1.4">
+        <link rel="icon" type="image/png" href="{{ asset('images/logo-a.png') }}?v=1.4">
+        <link rel="shortcut icon" href="{{ asset('images/logo-a.webp') }}?v=1.4">
+        <link rel="apple-touch-icon" href="{{ asset('images/logo-a.png') }}?v=1.4">
 
         <!-- Fonts: Surgena (Local Heading), Poppins (Body & Numbers) -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
         <!-- Scripts and Styles -->
         @vite(['resources/css/app.css', 'resources/js/app.ts'])

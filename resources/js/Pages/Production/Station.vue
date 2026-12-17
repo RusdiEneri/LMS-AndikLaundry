@@ -177,7 +177,7 @@ function stageBadgeClass(stage: StationOrder['stage']): string {
                 <Link
                     v-if="canAccessPos"
                     href="/pos"
-                    class="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-md bg-navy-800 px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-navy-700 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500 self-start sm:self-auto"
+                    class="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-accent-500 hover:bg-accent-400 px-4 text-xs font-sans font-extrabold text-navy-950 shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500 self-start sm:self-auto"
                 >
                     <Store class="h-4 w-4" aria-hidden="true" />
                     <span>Buka Kasir POS</span>
@@ -278,10 +278,10 @@ function stageBadgeClass(stage: StationOrder['stage']): string {
                         :aria-selected="activeFilter === tab.key"
                         @click="activeFilter = tab.key"
                         :class="[
-                            'min-h-[38px] rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500',
+                            'min-h-[38px] rounded-full px-4 py-1.5 text-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500',
                             activeFilter === tab.key
-                                ? 'bg-navy-800 text-white shadow-xs'
-                                : 'border border-border bg-bg text-text hover:bg-primary-100 hover:text-navy-950',
+                                ? 'bg-accent-500 text-navy-950 font-extrabold shadow-xs'
+                                : 'border border-slate-200 bg-slate-50 text-slate-700 font-semibold hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-300',
                         ]"
                     >
                         {{ tab.label }}
@@ -373,7 +373,7 @@ function stageBadgeClass(stage: StationOrder['stage']): string {
                     <div class="pt-3 border-t border-border flex items-center justify-between gap-2.5">
                         <Link
                             :href="`/nota/${order.invoice_number}`"
-                            class="inline-flex min-h-[42px] items-center justify-center rounded-md border border-border bg-bg px-3.5 text-xs font-semibold text-navy-950 transition-colors hover:bg-primary-100/70 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
+                            class="inline-flex min-h-[42px] items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-xs font-semibold text-navy-950 transition-colors hover:bg-emerald-50 hover:border-emerald-300 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500"
                         >
                             Detail Nota
                         </Link>
@@ -383,7 +383,7 @@ function stageBadgeClass(stage: StationOrder['stage']): string {
                             type="button"
                             :disabled="updatingOrderId === order.id"
                             @click="transitionOrder(order, 'selesai')"
-                            class="flex-1 inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-md bg-primary-700 hover:bg-navy-800 px-4 text-xs font-bold text-white shadow-xs transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
+                            class="flex-1 inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-accent-500 hover:bg-accent-400 px-4 text-xs font-sans font-extrabold text-navy-950 shadow-xs transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500"
                         >
                             <CheckCircle2 class="h-4 w-4 shrink-0" aria-hidden="true" />
                             <span>{{ updatingOrderId === order.id ? 'Menyimpan...' : 'Tandai Selesai' }}</span>
@@ -394,7 +394,7 @@ function stageBadgeClass(stage: StationOrder['stage']): string {
                             type="button"
                             :disabled="updatingOrderId === order.id"
                             @click="transitionOrder(order, 'sudah_diambil')"
-                            class="flex-1 inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-md bg-navy-800 hover:bg-navy-700 px-4 text-xs font-bold text-white shadow-xs transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
+                            class="flex-1 inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-accent-500 hover:bg-accent-400 px-4 text-xs font-sans font-extrabold text-navy-950 shadow-xs transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500"
                         >
                             <PackageCheck class="h-4 w-4 shrink-0" aria-hidden="true" />
                             <span>{{ updatingOrderId === order.id ? 'Menyimpan...' : 'Sudah Diambil' }}</span>

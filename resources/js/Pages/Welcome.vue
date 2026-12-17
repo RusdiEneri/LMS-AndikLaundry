@@ -496,10 +496,10 @@ function initSmoothScrollAndAnimations() {
         if (heroVideoEl) {
             gsap.fromTo(
                 heroVideoEl,
-                { yPercent: -2, scale: 1.06 },
+                { yPercent: -1, scale: 1.02 },
                 {
-                    yPercent: 2,
-                    scale: 1.06,
+                    yPercent: 1,
+                    scale: 1.02,
                     ease: 'none',
                     scrollTrigger: {
                         trigger: '#beranda',
@@ -556,9 +556,10 @@ const patternState = {
 };
 
 const TRAIL_COLORS: [number, number, number][] = [
-    [5, 150, 105], // emerald-600
-    [13, 148, 136], // teal-600
-    [16, 185, 129], // emerald-500
+    [8, 16, 80],    // navy-950
+    [31, 60, 136],  // navy-800
+    [50, 186, 157], // accent-600
+    [72, 217, 187], // accent-500
 ];
 
 function spawnTrailParticles(viewportX: number, viewportY: number, moveDx: number, moveDy: number) {
@@ -637,7 +638,7 @@ function drawLaundrySymbol(
     y: number,
     scale: number,
     rotation: number,
-    strokeColor: string,
+    strokeColor: string | CanvasGradient,
     lineWidth: number,
 ) {
     ctx.save();
@@ -788,11 +789,17 @@ function renderBodyPatternFrame() {
                 const scale = 1 + energy * 0.42;
                 const rotation = energy * (kind % 2 === 0 ? 0.785 : -0.65);
 
-                const isDeepGreen = kind === 0 || kind === 2;
-                const r = isDeepGreen ? 5 : 16;
-                const g = isDeepGreen ? 150 : 185;
-                const b = isDeepGreen ? 105 : 129;
                 const alpha = Math.min(1, energy * 0.95);
+                const hoverGradient = ctx.createLinearGradient(-5, -5, 5, 5);
+                const t = Math.min(1, Math.max(0, energy));
+                // Spatial Navy -> Mint gradient across the hover radius + per-icon diagonal gradient
+                const rStart = Math.round(8 + t * 18);
+                const gStart = Math.round(16 + t * 44);
+                const bStart = Math.round(80 + t * 56);
+                hoverGradient.addColorStop(0, `rgba(${rStart}, ${gStart}, ${bStart}, ${alpha.toFixed(3)})`);
+                hoverGradient.addColorStop(0.45, `rgba(31, 60, 136, ${alpha.toFixed(3)})`);
+                hoverGradient.addColorStop(0.65, `rgba(50, 186, 157, ${alpha.toFixed(3)})`);
+                hoverGradient.addColorStop(1, `rgba(72, 217, 187, ${alpha.toFixed(3)})`);
 
                 drawLaundrySymbol(
                     ctx,
@@ -801,7 +808,7 @@ function renderBodyPatternFrame() {
                     drawY,
                     scale,
                     rotation,
-                    `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`,
+                    hoverGradient,
                     1.45 + energy * 0.7,
                 );
             } else if (prevEnergy > 0) {
@@ -1429,16 +1436,16 @@ onBeforeUnmount(() => {
             <!-- Hero -->
             <section
                 id="beranda"
-                class="relative overflow-hidden bg-bg pb-10 pt-[245px] sm:pb-12 sm:pt-[280px] md:flex md:min-h-[100svh] md:items-center md:pt-24 md:pb-16 lg:pt-28 lg:pb-20"
+                class="relative overflow-hidden bg-bg pb-10 pt-[clamp(190px,46vw,340px)] sm:pb-12 lg:flex lg:min-h-[min(100svh,760px)] lg:items-center lg:pt-28 lg:pb-20"
             >
                 <!-- Background Video & Contrast Scrims -->
                 <div
-                    class="hero-video-shell pointer-events-none absolute inset-x-0 top-0 h-[305px] overflow-hidden sm:h-[350px] md:inset-0 md:bottom-3 md:h-auto"
+                    class="hero-video-shell pointer-events-none absolute inset-x-0 top-0 h-[clamp(240px,54vw,410px)] overflow-hidden lg:inset-0 lg:bottom-3 lg:h-auto"
                     aria-hidden="true"
                 >
                     <video
                         ref="heroVideoRef"
-                        class="hero-bg-video h-full w-full object-cover object-[66%_54%] sm:object-[66%_52%] md:object-center will-change-transform"
+                        class="hero-bg-video h-full w-full object-cover object-[64%_28%] sm:object-[64%_26%] lg:object-[72%_42%] xl:object-center will-change-transform"
                         autoplay
                         muted
                         loop
@@ -1450,24 +1457,24 @@ onBeforeUnmount(() => {
                         <source src="/videos/bg-hero.mp4" type="video/mp4" />
                     </video>
 
-                    <div class="hero-scrim-mobile absolute inset-0 md:hidden"></div>
-                    <div class="hero-scrim-desktop absolute inset-0 hidden md:block"></div>
+                    <div class="hero-scrim-mobile absolute inset-0 lg:hidden"></div>
+                    <div class="hero-scrim-desktop absolute inset-0 hidden lg:block"></div>
                 </div>
 
                 <!-- Seamless Bottom Cover Overlay -->
                 <div
-                    class="pointer-events-none absolute inset-x-0 bottom-0 z-[5] hidden h-24 bg-gradient-to-t from-bg via-bg/85 to-transparent md:block"
+                    class="pointer-events-none absolute inset-x-0 bottom-0 z-[5] hidden h-24 bg-gradient-to-t from-bg via-bg/85 to-transparent lg:block"
                     aria-hidden="true"
                 ></div>
                 <div
-                    class="pointer-events-none absolute inset-x-0 bottom-0 z-[5] hidden h-4 bg-bg md:block"
+                    class="pointer-events-none absolute inset-x-0 bottom-0 z-[5] hidden h-4 bg-bg lg:block"
                     aria-hidden="true"
                 ></div>
 
                 <div
-                    class="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-6 px-4 sm:px-6 md:grid-cols-12 md:gap-8 lg:gap-10 lg:px-8"
+                    class="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-6 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8"
                 >
-                    <div class="min-w-0 md:col-span-7 lg:col-span-6">
+                    <div class="min-w-0 lg:col-span-6">
                         <div
                             class="landing-enter"
                             style="--enter-delay: 80ms"
@@ -1479,16 +1486,16 @@ onBeforeUnmount(() => {
                                 <span>Hendrosari, Menganti, Gresik</span>
                             </p>
 
-                            <div class="w-full md:w-fit md:max-w-full">
+                            <div class="w-full lg:w-fit lg:max-w-full">
                                 <h1
-                                    class="mt-3.5 font-heading text-[calc((100vw-2rem)/8.85)] font-extrabold uppercase leading-[1.08] tracking-tight text-navy-950 [-webkit-text-stroke:0.03em_currentColor] [paint-order:stroke_fill] sm:text-[calc((100vw-3rem)/8.85)] sm:leading-[1.06] md:text-[2.65rem] lg:mt-4 lg:text-[3.35rem] xl:text-[3.85rem]"
+                                    class="mt-3.5 font-heading text-[clamp(1.85rem,7.2vw,3.35rem)] font-extrabold uppercase leading-[1.08] tracking-tight text-navy-950 [-webkit-text-stroke:0.03em_currentColor] [paint-order:stroke_fill] lg:mt-4 lg:text-[clamp(2.85rem,3.6vw,3.85rem)]"
                                 >
                                     Datang Kotor<br />
                                     <span class="whitespace-nowrap text-accent-600">Pulang Kinclong</span>
                                 </h1>
 
                                 <p
-                                    class="mt-3.5 w-full text-justify text-sm leading-[1.68] text-navy-950/90 sm:text-base md:mt-4 md:w-0 md:min-w-full md:text-left lg:mt-5 lg:text-[16px]"
+                                    class="mt-3.5 w-full text-justify text-[clamp(0.875rem,2.1vw,1.0625rem)] leading-[1.68] text-navy-950/90 md:max-w-2xl md:text-left lg:mt-5 lg:w-0 lg:min-w-full lg:text-[16px]"
                                 >
                                     Cucian kotor langsung beres tanpa repot. Dicuci terpisah antar pelanggan,
                                     timbangan transparan, nota digital WhatsApp, dan gratis antar-jemput hingga 3 km.
@@ -1537,7 +1544,7 @@ onBeforeUnmount(() => {
                         </div>
                     </div>
 
-                    <div class="hidden min-w-0 md:block md:col-span-5 md:min-h-[380px] lg:col-span-6 lg:min-h-[420px]" aria-hidden="true"></div>
+                    <div class="hidden min-w-0 lg:block lg:col-span-6 lg:min-h-[420px]" aria-hidden="true"></div>
                 </div>
             </section>
 
@@ -1598,7 +1605,7 @@ onBeforeUnmount(() => {
                                             inputmode="text"
                                             autocomplete="off"
                                             placeholder="Nomor nota (AL-...) atau nomor HP"
-                                            class="h-10 w-full min-w-0 bg-transparent text-[13px] font-semibold text-navy-950 placeholder-slate-400 focus:outline-none sm:text-sm"
+                                            class="h-10 w-full min-w-0 bg-transparent text-[13px] font-semibold text-navy-950 placeholder-slate-400 focus:outline-none focus:ring-0 focus-visible:shadow-none sm:text-sm"
                                             @input="orderQueryError = ''"
                                         />
                                     </div>
@@ -1883,7 +1890,7 @@ onBeforeUnmount(() => {
                                                 type="number"
                                                 min="2"
                                                 max="50"
-                                                class="h-11 w-16 rounded-xl border border-slate-300 bg-white px-2 text-center text-sm font-bold text-navy-950 focus:border-accent-500 focus:outline-none"
+                                                class="h-11 w-16 rounded-xl border border-slate-300 bg-white px-0 text-center text-sm font-bold text-navy-950 tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none focus:border-accent-500 focus:outline-none focus:ring-0 focus-visible:shadow-none"
                                             />
                                         </div>
                                     </div>
@@ -2840,7 +2847,7 @@ onBeforeUnmount(() => {
     mask-image: linear-gradient(180deg, #000 0%, #000 70%, transparent 96%);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
     .hero-video-shell {
         -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 78%, transparent 94%);
         mask-image: linear-gradient(180deg, #000 0%, #000 78%, transparent 94%);

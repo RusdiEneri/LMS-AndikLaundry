@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Plus, Minus, Trash2, Scale, AlertTriangle, Clock, Truck, MapPin } from 'lucide-vue-next';
+import { ref, computed, watch } from 'vue';
+import { Plus, Minus, Scale, AlertTriangle, Clock, Truck, MapPin, ListFilter, Check, X, Trash2 } from 'lucide-vue-next';
 import { formatRupiah } from '@/Support/whatsapp';
 import type { ServiceItem } from './ServiceCard.vue';
 
@@ -77,113 +78,182 @@ function calculateArea(item: CartLineItem) {
 function isKarpetService(item: CartLineItem): boolean {
     return item.service.unit.toLowerCase() === 'm²' || item.service.name.toLowerCase().includes('karpet');
 }
+
+const isSelectionMode = ref(false);
+const selectedIndices = ref<number[]>([]);
+
+const allSelected = computed(() => {
+    return props.items.length > 0 && selectedIndices.value.length === props.items.length;
+});
+
+watch(() => props.items.length, (newLen) => {
+    if (newLen === 0) {
+        isSelectionMode.value = false;
+        selectedIndices.value = [];
+    } else {
+        selectedIndices.value = selectedIndices.value.filter((i) => i < newLen);
+    }
+});
+
+function toggleSelectionMode() {
+    isSelectionMode.value = !isSelectionMode.value;
+    selectedIndices.value = [];
+}
+
+function toggleSelectItem(index: number) {
+    if (!isSelectionMode.value) return;
+    const pos = selectedIndices.value.indexOf(index);
+    if (pos === -1) {
+        selectedIndices.value.push(index);
+    } else {
+        selectedIndices.value.splice(pos, 1);
+    }
+}
+
+function toggleSelectAll() {
+    if (allSelected.value) {
+        selectedIndices.value = [];
+    } else {
+        selectedIndices.value = props.items.map((_, idx) => idx);
+    }
+}
+
+function deleteSelectedItems() {
+    if (selectedIndices.value.length === 0) return;
+    if (selectedIndices.value.length === props.items.length) {
+        emits('clear-cart');
+    } else {
+        [...selectedIndices.value]
+            .sort((a, b) => b - a)
+            .forEach((idx) => emits('remove-item', idx));
+    }
+    selectedIndices.value = [];
+    isSelectionMode.value = false;
+}
 </script>
 
 <template>
     <div class="space-y-3 pb-1">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2">
             <span class="overline-label text-text-muted flex items-center space-x-1.5">
                 <Scale class="h-4 w-4 text-text-muted" />
                 <span>Daftar Cucian ({{ items.length }} Item)</span>
             </span>
             <button
-                v-if="items.length > 0"
+                v-if="items.length > 0 && !isSelectionMode"
                 type="button"
-                @click="emits('clear-cart')"
-                class="text-xs font-semibold text-danger hover:text-danger/80 hover:underline transition-colors min-h-[36px] inline-flex items-center cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500 rounded-sm"
+                @click="toggleSelectionMode"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-navy-950 text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
+                title="Pilih item untuk dihapus"
             >
-                Kosongkan
+                <ListFilter class="h-3.5 w-3.5 text-slate-600" aria-hidden="true" />
+                <span>Pilih</span>
+            </button>
+            <button
+                v-else-if="items.length > 0 && isSelectionMode"
+                type="button"
+                @click="toggleSelectionMode"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-red-200 bg-red-50/80 text-red-700 lg:border-slate-200 lg:bg-white lg:text-slate-600 hover:bg-red-50 hover:border-red-300 hover:text-red-700 text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-red-400"
+            >
+                <X class="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Batal</span>
             </button>
         </div>
 
-        <div class="space-y-2.5">
+        <!-- Selection Toolbar -->
+        <div
+            v-if="isSelectionMode && items.length > 0"
+            class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-slate-50 border border-slate-200/90"
+        >
+            <button
+                type="button"
+                @click="toggleSelectAll"
+                class="inline-flex items-center gap-2 text-xs font-semibold text-navy-950 hover:text-emerald-700 transition-colors cursor-pointer"
+            >
+                <span
+                    :class="[
+                        'h-4 w-4 rounded flex items-center justify-center border transition-colors',
+                        allSelected ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-slate-300',
+                    ]"
+                >
+                    <Check v-if="allSelected" class="h-3 w-3 stroke-[3]" />
+                </span>
+                <span>{{ allSelected ? 'Batal Pilih Semua' : 'Pilih Semua' }}</span>
+            </button>
+
+            <button
+                type="button"
+                :disabled="selectedIndices.length === 0"
+                @click="deleteSelectedItems"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-red-600 hover:bg-red-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white text-xs font-bold transition-colors cursor-pointer"
+            >
+                <Trash2 class="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Hapus{{ selectedIndices.length > 0 ? ` (${selectedIndices.length})` : '' }}</span>
+            </button>
+        </div>
+
+        <div class="space-y-2">
             <div
                 v-if="items.length === 0"
-                class="py-5 px-4 flex flex-col items-center justify-center text-text-muted text-xs text-center border border-dashed border-border rounded-md bg-bg"
+                class="py-3.5 px-4 flex flex-col items-center justify-center text-text-muted text-xs text-center border border-dashed border-border rounded-md bg-bg"
             >
-                <div class="h-9 w-9 rounded-md bg-primary-100 text-navy-800 flex items-center justify-center mb-2">
+                <div class="h-8 w-8 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/70 flex items-center justify-center mb-1.5">
                     <Scale class="h-4 w-4" aria-hidden="true" />
                 </div>
                 <span class="font-semibold text-navy-950 text-xs">Keranjang cucian masih kosong</span>
                 <span class="text-[11px] text-text-muted mt-0.5">Pilih layanan di kiri untuk mulai mencatat</span>
             </div>
 
-            <div
-                v-for="(item, idx) in items"
-                :key="`${item.service.id}-${idx}`"
-                class="p-3 bg-bg rounded-md border border-border space-y-2.5"
-            >
+            <TransitionGroup name="cart-item" tag="div" class="space-y-2">
+                <div
+                    v-for="(item, idx) in items"
+                    :key="`${item.service.id}-${idx}`"
+                    @click="isSelectionMode ? toggleSelectItem(idx) : undefined"
+                    :class="[
+                        'p-2.5 rounded-md border space-y-2 transition-colors duration-150',
+                        isSelectionMode ? 'cursor-pointer select-none' : '',
+                        isSelectionMode && selectedIndices.includes(idx)
+                            ? 'bg-red-50/70 border-red-300'
+                            : 'bg-accent-100/35 border-accent-500/35 hover:border-accent-500/70 hover:bg-accent-100/55',
+                    ]"
+                >
                 <div class="flex items-start justify-between gap-2">
-                    <div class="space-y-1">
-                        <span class="font-heading font-bold text-xs sm:text-sm text-text block leading-tight">{{ item.service.name }}</span>
-                        <div class="flex items-center space-x-2 text-[11px] text-text-muted">
-                            <span class="font-mono font-semibold text-text tabular-nums">{{ formatRupiah(item.service.price) }}/{{ item.service.unit }}</span>
-                        </div>
-
-                        <div
-                            v-if="item.item_condition_notes"
-                            class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-pill text-[10px] bg-danger/10 text-danger font-semibold"
+                    <div class="flex items-start gap-2.5 min-w-0">
+                        <span
+                            v-if="isSelectionMode"
+                            :class="[
+                                'mt-0.5 h-4 w-4 shrink-0 rounded flex items-center justify-center border transition-colors',
+                                selectedIndices.includes(idx)
+                                    ? 'bg-red-600 border-red-600 text-white'
+                                    : 'bg-white border-slate-300',
+                            ]"
                         >
-                            <AlertTriangle class="h-3 w-3 shrink-0" />
-                            <span class="truncate max-w-[200px]">{{ item.item_condition_notes }}</span>
-                        </div>
-                    </div>
-
-                    <button
-                        type="button"
-                        @click="emits('remove-item', idx)"
-                        class="inline-flex h-8 w-8 items-center justify-center rounded-md text-text-muted hover:text-danger hover:bg-danger/10 transition-all duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
-                        aria-label="Hapus item cucian"
-                    >
-                        <Trash2 class="h-4 w-4" />
-                    </button>
-                </div>
-
-                <div v-if="isKarpetService(item)" class="p-3 bg-warning/15 rounded-md border border-warning/35 space-y-2">
-                    <div class="flex items-center space-x-1.5">
-                        <MapPin class="h-3.5 w-3.5 text-navy-950" aria-hidden="true" />
-                        <span class="text-xs font-bold text-navy-950">Ukuran Karpet</span>
-                    </div>
-                    <div class="flex gap-2">
-                        <div class="flex-1">
-                            <label class="overline-label text-navy-950 block mb-0.5">Panjang (m)</label>
-                            <input
-                                type="number"
-                                step="0.1"
-                                min="0"
-                                :value="item.length || 0"
-                                @input="(e) => { item.length = parseFloat((e.target as HTMLInputElement).value) || 0; calculateArea(item); }"
-                                class="w-full h-9 rounded-md border border-border bg-surface px-2.5 py-1 text-xs font-mono font-semibold text-text focus:outline-none focus:border-primary-600 focus:ring-3 focus:ring-primary-100"
-                                placeholder="0.0"
-                            />
-                        </div>
-                        <div class="flex-1">
-                            <label class="overline-label text-navy-950 block mb-0.5">Lebar (m)</label>
-                            <input
-                                type="number"
-                                step="0.1"
-                                min="0"
-                                :value="item.width || 0"
-                                @input="(e) => { item.width = parseFloat((e.target as HTMLInputElement).value) || 0; calculateArea(item); }"
-                                class="w-full h-9 rounded-md border border-border bg-surface px-2.5 py-1 text-xs font-mono font-semibold text-text focus:outline-none focus:border-primary-600 focus:ring-3 focus:ring-primary-100"
-                                placeholder="0.0"
-                            />
-                        </div>
-                    </div>
-                    <div class="flex justify-between items-center pt-1 text-xs font-bold text-navy-950">
-                        <span>Luas: {{ item.calculated_area || 0 }} m²</span>
-                        <span v-if="(item.calculated_area ?? 0) > 0" class="font-mono tabular-nums">
-                            {{ formatRupiah((item.calculated_area || 0) * item.service.price) }}
+                            <Check v-if="selectedIndices.includes(idx)" class="h-3 w-3 stroke-[3]" />
                         </span>
+
+                        <div class="space-y-1 min-w-0">
+                            <span class="font-heading font-bold text-xs sm:text-sm text-navy-950 block leading-tight">{{ item.service.name }}</span>
+                            <div class="flex items-center space-x-2 text-[11px] text-text-muted">
+                                <span class="font-mono font-semibold text-text tabular-nums">{{ formatRupiah(item.service.price) }}/{{ item.service.unit }}</span>
+                            </div>
+
+                            <div
+                                v-if="item.item_condition_notes"
+                                class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-pill text-[10px] bg-danger/10 text-danger font-semibold"
+                            >
+                                <AlertTriangle class="h-3 w-3 shrink-0" />
+                                <span class="truncate max-w-[200px]">{{ item.item_condition_notes }}</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <div v-else class="flex items-center justify-between pt-2 border-t border-border">
+                <div class="flex items-center justify-between pt-2 border-t border-border" @click.stop>
                     <div class="flex items-center space-x-1.5">
                         <button
                             type="button"
                             @click="handleQtyStep(idx, -1)"
-                            class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-bg text-text hover:bg-primary-100 transition-all duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
+                            class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-bg text-text hover:bg-emerald-50 hover:border-emerald-400 hover:text-emerald-700 transition-all duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500"
                             aria-label="Kurangi berat / jumlah"
                         >
                             <Minus class="h-3.5 w-3.5" />
@@ -204,7 +274,7 @@ function isKarpetService(item: CartLineItem): boolean {
                         <button
                             type="button"
                             @click="handleQtyStep(idx, 1)"
-                            class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-bg text-text hover:bg-primary-100 transition-all duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
+                            class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-bg text-text hover:bg-emerald-50 hover:border-emerald-400 hover:text-emerald-700 transition-all duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500"
                             aria-label="Tambah berat / jumlah"
                         >
                             <Plus class="h-3.5 w-3.5" />
@@ -212,7 +282,7 @@ function isKarpetService(item: CartLineItem): boolean {
                     </div>
 
                     <div class="text-right">
-                        <div class="font-mono font-semibold text-xs sm:text-sm text-text tabular-nums">
+                        <div class="font-sans font-semibold text-sm text-navy-950 tabular-nums">
                             {{ formatRupiah((item.calculated_area || item.billed_qty) * item.service.price) }}
                         </div>
                         <span
@@ -222,26 +292,32 @@ function isKarpetService(item: CartLineItem): boolean {
                             Ditagih: {{ item.billed_qty }} {{ item.service.unit }} (Min {{ item.service.min_weight }} kg)
                         </span>
                     </div>
+                    </div>
                 </div>
-            </div>
+            </TransitionGroup>
         </div>
 
-        <div class="pt-3 border-t border-border space-y-2">
+        <div class="pt-2.5 border-t border-border space-y-1.5">
             <span class="overline-label text-text-muted flex items-center space-x-1.5">
                 <Clock class="h-3.5 w-3.5 text-text-muted" aria-hidden="true" />
                 <span>Kecepatan Pengerjaan</span>
             </span>
             <div class="grid grid-cols-2 gap-2">
                 <button
-                    v-for="tier in turnaroundTiers"
+                    v-for="(tier, tIdx) in turnaroundTiers"
                     :key="tier.code"
                     type="button"
                     @click="emits('update:selectedTierCode', tier.code)"
                     :class="[
-                        'min-h-[44px] p-2.5 text-left rounded-md border text-xs transition-colors duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500',
+                        'min-h-[44px] p-2.5 text-left rounded-md border text-xs transition-colors duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3',
+                        tIdx % 2 === 1 ? 'focus-visible:ring-primary-500' : 'focus-visible:ring-accent-500',
                         selectedTierCode === tier.code
-                            ? 'bg-emerald-50 text-emerald-950 border-emerald-500 font-semibold'
-                            : 'bg-bg text-navy-950 border-border hover:bg-emerald-50/50 font-medium',
+                            ? (tIdx % 2 === 1
+                                ? 'bg-primary-100/70 text-navy-950 border-primary-500 font-semibold'
+                                : 'bg-accent-100/65 text-navy-950 border-accent-500 font-semibold')
+                            : (tIdx % 2 === 1
+                                ? 'bg-bg text-navy-950 border-border hover:bg-primary-100/50 hover:border-primary-500 font-medium'
+                                : 'bg-bg text-navy-950 border-border hover:bg-accent-100/40 hover:border-accent-500 font-medium'),
                     ]"
                 >
                     <span class="block text-xs leading-snug">{{ tier.label }}</span>
@@ -252,7 +328,7 @@ function isKarpetService(item: CartLineItem): boolean {
             </div>
         </div>
 
-        <div class="pt-3 border-t border-border space-y-2">
+        <div class="pt-2.5 border-t border-border space-y-1.5">
             <span class="overline-label text-text-muted flex items-center space-x-1.5">
                 <Truck class="h-3.5 w-3.5 text-text-muted" aria-hidden="true" />
                 <span>Pilihan Pengantaran</span>
@@ -262,10 +338,10 @@ function isKarpetService(item: CartLineItem): boolean {
                     type="button"
                     @click="emits('update:deliveryOption', 'pickup')"
                     :class="[
-                        'min-h-[44px] p-2.5 text-left rounded-md border text-xs transition-colors duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500',
+                        'min-h-[44px] p-2.5 text-left rounded-md border text-xs transition-colors duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent-500',
                         deliveryOption === 'pickup'
-                            ? 'bg-emerald-50 text-emerald-950 border-emerald-500 font-semibold'
-                            : 'bg-bg text-navy-950 border-border hover:bg-emerald-50/50 font-medium',
+                            ? 'bg-accent-100/65 text-navy-950 border-accent-500 font-semibold'
+                            : 'bg-bg text-navy-950 border-border hover:bg-accent-100/40 hover:border-accent-500 font-medium',
                     ]"
                 >
                     <span class="block truncate text-xs">Ambil Sendiri</span>
@@ -275,10 +351,10 @@ function isKarpetService(item: CartLineItem): boolean {
                     type="button"
                     @click="emits('update:deliveryOption', 'delivery')"
                     :class="[
-                        'min-h-[44px] p-2.5 text-left rounded-md border text-xs transition-colors duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500',
+                        'min-h-[44px] p-2.5 text-left rounded-md border text-xs transition-colors duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500',
                         deliveryOption === 'delivery'
-                            ? 'bg-emerald-50 text-emerald-950 border-emerald-500 font-semibold'
-                            : 'bg-bg text-navy-950 border-border hover:bg-emerald-50/50 font-medium',
+                            ? 'bg-primary-100/70 text-navy-950 border-primary-500 font-semibold'
+                            : 'bg-bg text-navy-950 border-border hover:bg-primary-100/50 hover:border-primary-500 font-medium',
                     ]"
                 >
                     <span class="block truncate text-xs">Antar Jemput</span>
@@ -288,3 +364,20 @@ function isKarpetService(item: CartLineItem): boolean {
         </div>
     </div>
 </template>
+
+<style scoped>
+.cart-item-enter-active {
+    transition: all 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cart-item-leave-active {
+    transition: all 160ms ease-in;
+}
+.cart-item-enter-from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+}
+.cart-item-leave-to {
+    opacity: 0;
+    transform: translateX(10px);
+}
+</style>

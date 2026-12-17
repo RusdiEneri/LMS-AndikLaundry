@@ -11,6 +11,7 @@ import {
     ShieldCheck,
     Coins,
     Clock,
+    Maximize2,
 } from 'lucide-vue-next';
 import Numpad from './Numpad.vue';
 import { formatRupiah } from '@/Support/whatsapp';
@@ -39,7 +40,7 @@ const props = withDefaults(defineProps<Props>(), {
     customer: null,
     cartItems: () => [],
     turnaroundTier: null,
-    quickTenders: () => [10000, 20000, 50000, 100000],
+    quickTenders: () => [20000, 50000, 100000],
     deliveryOption: 'pickup',
 });
 
@@ -55,7 +56,7 @@ const isSubmitting = ref(false);
 const errorMessage = ref('');
 const orderNotes = ref('');
 const isQrisVerified = ref(false);
-const showPosterImage = ref(false);
+const isQrisZoomed = ref(false);
 
 watch(() => props.isOpen, (open) => {
     if (open) {
@@ -65,7 +66,9 @@ watch(() => props.isOpen, (open) => {
         errorMessage.value = '';
         orderNotes.value = '';
         isQrisVerified.value = false;
-        showPosterImage.value = false;
+        isQrisZoomed.value = false;
+    } else {
+        isQrisZoomed.value = false;
     }
 });
 
@@ -193,12 +196,14 @@ async function processOrderSubmit() {
 </script>
 
 <template>
-    <div
-        v-if="isOpen"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/60 backdrop-blur-[4px] p-3 sm:p-4"
-        @click.self="closeModal"
-    >
-        <div class="bg-surface rounded-xl max-w-xl w-full shadow-lg overflow-hidden flex flex-col max-h-[94vh]">
+    <div class="contents">
+    <Transition name="checkout-modal">
+        <div
+            v-if="isOpen"
+            class="fixed inset-0 z-[70] flex items-center justify-center bg-navy-950/60 backdrop-blur-[4px] p-3 sm:p-4"
+            @click.self="closeModal"
+        >
+            <div class="checkout-modal-card bg-surface rounded-xl max-w-xl w-full shadow-lg overflow-hidden flex flex-col max-h-[94vh]">
             <div class="px-6 py-4 bg-bg border-b border-border flex items-center justify-between">
                 <div>
                     <div class="flex items-center space-x-2">
@@ -234,12 +239,14 @@ async function processOrderSubmit() {
                     </div>
                     <div
                         :class="[
-                            'shrink-0 flex items-center space-x-1 px-3 py-1 rounded-pill text-xs font-semibold',
-                            paymentTiming === 'paid' ? 'bg-accent-100 text-accent-600' : 'bg-warning/15 text-warning'
+                            'shrink-0 flex items-center space-x-1.5 px-3 py-1 rounded-pill border text-xs font-bold',
+                            paymentTiming === 'paid'
+                                ? 'bg-accent-100 border-accent-500/40 text-accent-700'
+                                : 'bg-amber-100 border-amber-300 text-amber-900',
                         ]"
                     >
-                        <ShieldCheck v-if="paymentTiming === 'paid'" class="h-3.5 w-3.5" />
-                        <Clock v-else class="h-3.5 w-3.5" />
+                        <ShieldCheck v-if="paymentTiming === 'paid'" class="h-3.5 w-3.5 text-accent-700" />
+                        <Clock v-else class="h-3.5 w-3.5 text-amber-700" />
                         <span>{{ paymentTiming === 'paid' ? 'Langsung Lunas' : 'Bayar Nanti' }}</span>
                     </div>
                 </div>
@@ -258,32 +265,36 @@ async function processOrderSubmit() {
                             type="button"
                             @click="paymentTiming = 'paid'"
                             :class="[
-                                'min-h-[52px] p-3 rounded-lg border text-xs font-bold flex items-center space-x-3 transition-all duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500',
+                                'min-h-[52px] p-3 rounded-md border text-xs flex items-center space-x-3 transition-all duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent-500',
                                 paymentTiming === 'paid'
-                                    ? 'bg-accent-100 border-accent-500 text-accent-600'
-                                    : 'bg-surface border-border text-text hover:bg-bg',
+                                    ? 'bg-accent-100/65 border-accent-500 text-navy-950 font-semibold'
+                                    : 'bg-bg border-border text-navy-950 font-medium hover:bg-accent-100/40 hover:border-accent-500',
                             ]"
                         >
-                            <CheckCircle2 class="h-5 w-5 shrink-0 text-success" />
+                            <CheckCircle2 class="h-5 w-5 shrink-0 text-accent-700" />
                             <div class="text-left">
-                                <span class="block font-bold leading-tight text-xs">Bayar Sekarang</span>
-                                <span class="block text-[10px] text-text-muted font-normal mt-0.5">Langsung Lunas</span>
+                                <span class="block leading-tight text-xs">Bayar Sekarang</span>
+                                <span class="block text-[11px] text-text-muted font-normal mt-0.5">
+                                    Langsung Lunas
+                                </span>
                             </div>
                         </button>
                         <button
                             type="button"
                             @click="paymentTiming = 'unpaid'"
                             :class="[
-                                'min-h-[52px] p-3 rounded-lg border text-xs font-bold flex items-center space-x-3 transition-all duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500',
+                                'min-h-[52px] p-3 rounded-md border text-xs flex items-center space-x-3 transition-all duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500',
                                 paymentTiming === 'unpaid'
-                                    ? 'bg-primary-100 border-primary-600 text-navy-800'
-                                    : 'bg-surface border-border text-text hover:bg-bg',
+                                    ? 'bg-primary-100/70 border-primary-500 text-navy-950 font-semibold'
+                                    : 'bg-bg border-border text-navy-950 font-medium hover:bg-primary-100/50 hover:border-primary-500',
                             ]"
                         >
                             <Clock class="h-5 w-5 shrink-0 text-primary-600" />
                             <div class="text-left">
-                                <span class="block font-bold leading-tight text-xs">Bayar Pas Ambil</span>
-                                <span class="block text-[10px] text-text-muted font-normal mt-0.5">Belum Bayar (Nanti)</span>
+                                <span class="block leading-tight text-xs">Bayar Pas Ambil</span>
+                                <span class="block text-[11px] text-text-muted font-normal mt-0.5">
+                                    Belum Bayar (Nanti)
+                                </span>
                             </div>
                         </button>
                     </div>
@@ -299,26 +310,26 @@ async function processOrderSubmit() {
                                 type="button"
                                 @click="paymentMethod = 'cash'"
                                 :class="[
-                                    'min-h-[48px] p-3 rounded-lg border text-xs font-bold flex items-center justify-center space-x-2 transition-all duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500',
+                                    'min-h-[48px] p-3 rounded-md border text-xs flex items-center justify-center space-x-2 transition-all duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent-500',
                                     paymentMethod === 'cash'
-                                        ? 'bg-navy-800 border-navy-800 text-white'
-                                        : 'bg-surface border-border text-text hover:bg-bg',
+                                        ? 'bg-accent-100/65 border-accent-500 text-navy-950 font-semibold'
+                                        : 'bg-bg border-border text-navy-950 font-medium hover:bg-accent-100/40 hover:border-accent-500',
                                 ]"
                             >
-                                <Banknote class="h-4 w-4 shrink-0" />
+                                <Banknote class="h-4 w-4 shrink-0 text-accent-700" />
                                 <span>Tunai (Cash)</span>
                             </button>
                             <button
                                 type="button"
                                 @click="paymentMethod = 'qris'"
                                 :class="[
-                                    'min-h-[48px] p-3 rounded-lg border text-xs font-bold flex items-center justify-center space-x-2 transition-all duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500',
+                                    'min-h-[48px] p-3 rounded-md border text-xs flex items-center justify-center space-x-2 transition-all duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500',
                                     paymentMethod === 'qris'
-                                        ? 'bg-navy-800 border-navy-800 text-white'
-                                        : 'bg-surface border-border text-text hover:bg-bg',
+                                        ? 'bg-primary-100/70 border-primary-500 text-navy-950 font-semibold'
+                                        : 'bg-bg border-border text-navy-950 font-medium hover:bg-primary-100/50 hover:border-primary-500',
                                 ]"
                             >
-                                <QrCode class="h-4 w-4 shrink-0" />
+                                <QrCode class="h-4 w-4 shrink-0 text-primary-600" />
                                 <span>QRIS Toko</span>
                             </button>
                         </div>
@@ -362,19 +373,39 @@ async function processOrderSubmit() {
                         <button
                             type="button"
                             @click="setExactCash"
-                            class="min-h-[40px] px-2 py-1 rounded-pill border-[1.5px] border-primary-600 bg-primary-100 hover:bg-primary-600 hover:text-white text-xs font-bold text-navy-800 active:scale-[0.98] cursor-pointer transition-all duration-[120ms] ease-standard focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
+                            :class="[
+                                'min-h-[40px] px-2 py-1 rounded-pill border text-xs font-bold active:scale-[0.98] cursor-pointer transition-all duration-[120ms] ease-standard focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500',
+                                tenderNumber === grandTotal && grandTotal > 0
+                                    ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
+                                    : 'border-border bg-surface text-text hover:bg-emerald-50 hover:border-emerald-400 hover:text-emerald-700',
+                            ]"
                         >
                             Uang Pas
                         </button>
                         <button
-                            v-for="preset in quickTenders"
+                            v-for="preset in quickTenders.filter((p) => p !== 10000)"
                             :key="preset"
                             type="button"
                             @click="setPresetTender(preset)"
-                            class="min-h-[40px] px-2 py-1 rounded-pill border border-border bg-surface hover:bg-primary-100 text-xs font-mono font-bold text-text active:scale-[0.98] cursor-pointer transition-all duration-[120ms] ease-standard focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500 tabular-nums"
+                            :class="[
+                                'min-h-[40px] px-2 py-1 rounded-pill border text-xs font-mono font-bold active:scale-[0.98] cursor-pointer transition-all duration-[120ms] ease-standard focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500 tabular-nums',
+                                tenderNumber === preset
+                                    ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
+                                    : 'border-border bg-surface text-text hover:bg-emerald-50 hover:border-emerald-400 hover:text-emerald-700',
+                            ]"
                         >
                             {{ preset >= 1000 ? `${preset / 1000}k` : preset }}
                         </button>
+                    </div>
+
+                    <div>
+                        <label class="overline-label text-text-muted mb-1 block">Catatan Struk (Opsional)</label>
+                        <input
+                            v-model="orderNotes"
+                            type="text"
+                            placeholder="Contoh: Titip hanger 2 buah / pakaian wangi ekstra"
+                            class="min-h-[42px] w-full rounded-md border border-border bg-surface px-3.5 py-2 text-xs font-medium text-text placeholder:text-text-muted focus-visible:outline-none focus-visible:border-emerald-600 focus-visible:ring-3 focus-visible:ring-emerald-100 transition-all duration-[120ms] ease-standard"
+                        />
                     </div>
 
                     <Numpad
@@ -392,44 +423,28 @@ async function processOrderSubmit() {
                     </div>
 
                     <div class="flex flex-col items-center justify-center p-4 bg-surface rounded-lg border border-border">
-                        <div class="relative flex justify-center">
+                        <button
+                            type="button"
+                            @click="isQrisZoomed = true"
+                            class="group relative flex justify-center rounded-xl p-2 bg-surface border border-border shadow-sm hover:border-emerald-400 hover:shadow-md transition-all duration-200 cursor-zoom-in focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500"
+                            title="Klik untuk memperbesar QRIS"
+                        >
                             <img
-                                :src="showPosterImage ? '/images/qris-andiklaundry-poster.jpg' : '/images/qris-andiklaundry.svg'"
+                                src="/images/qris-andiklaundry-poster.jpg"
                                 alt="QRIS Resmi Andik Laundry"
-                                class="max-w-[210px] max-h-[250px] w-full object-contain rounded-md border border-border shadow-sm bg-surface p-2"
+                                class="max-w-[210px] max-h-[260px] w-full object-contain rounded-lg transition-transform duration-200 group-hover:scale-[1.03]"
                             />
-                        </div>
+                        </button>
 
-                        <div class="flex items-center space-x-2 mt-3">
+                        <div class="mt-3">
                             <button
                                 type="button"
-                                @click="showPosterImage = false"
-                                :class="[
-                                    'px-3 py-1 text-xs font-semibold rounded-pill border transition-all duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500',
-                                    !showPosterImage ? 'bg-navy-800 text-white border-navy-800' : 'bg-bg text-text-muted border-border hover:bg-primary-100'
-                                ]"
+                                @click="isQrisZoomed = true"
+                                class="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-bold rounded-pill border border-slate-300 bg-surface hover:bg-emerald-50 hover:border-emerald-400 hover:text-emerald-700 text-navy-950 transition-all duration-[150ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500"
                             >
-                                QR Scan
+                                <Maximize2 class="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Tampilan Penuh</span>
                             </button>
-                            <button
-                                type="button"
-                                @click="showPosterImage = true"
-                                :class="[
-                                    'px-3 py-1 text-xs font-semibold rounded-pill border transition-all duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500',
-                                    showPosterImage ? 'bg-navy-800 text-white border-navy-800' : 'bg-bg text-text-muted border-border hover:bg-primary-100'
-                                ]"
-                            >
-                                📷 Foto Banner Asli
-                            </button>
-                            <a
-                                href="/images/qris-andiklaundry-poster.jpg"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="px-3 py-1 text-xs font-semibold rounded-pill border border-border bg-surface hover:bg-primary-100 text-text transition-all duration-[120ms] ease-standard inline-flex items-center focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
-                                title="Buka foto asli resolusi penuh"
-                            >
-                                Penuh ↗
-                            </a>
                         </div>
 
                         <div class="mt-3 text-center w-full">
@@ -450,13 +465,13 @@ async function processOrderSubmit() {
                     </div>
 
                     <label
-                        class="flex items-start space-x-3 p-3.5 rounded-lg border cursor-pointer transition-all duration-[120ms] ease-standard select-none focus-within:ring-3 focus-within:ring-primary-500"
-                        :class="isQrisVerified ? 'bg-accent-100/70 border-accent-500 text-accent-600' : 'bg-surface border-border hover:bg-bg'"
+                        class="flex items-start space-x-3 p-3.5 rounded-lg border cursor-pointer transition-all duration-[120ms] ease-standard select-none focus-within:ring-3 focus-within:ring-emerald-500"
+                        :class="isQrisVerified ? 'bg-emerald-50 border-emerald-500 text-emerald-950' : 'bg-surface border-border text-navy-950 hover:bg-emerald-50/50 hover:border-emerald-300'"
                     >
                         <input
                             v-model="isQrisVerified"
                             type="checkbox"
-                            class="h-4 w-4 mt-0.5 rounded border-border accent-primary-600 cursor-pointer"
+                            class="h-4 w-4 mt-0.5 rounded border-border accent-emerald-600 cursor-pointer"
                         />
                         <div class="text-xs leading-snug">
                             <span class="font-bold block">Verifikasi Pembayaran QRIS Masuk</span>
@@ -504,13 +519,13 @@ async function processOrderSubmit() {
                     </div>
                 </div>
 
-                <div>
+                <div v-if="paymentMethod !== 'cash' || paymentTiming === 'unpaid'">
                     <label class="overline-label text-text-muted mb-1 block">Catatan Struk (Opsional)</label>
                     <input
                         v-model="orderNotes"
                         type="text"
                         placeholder="Contoh: Titip hanger 2 buah / pakaian wangi ekstra"
-                        class="min-h-[42px] w-full rounded-md border border-border bg-surface px-3.5 py-2 text-xs font-medium text-text placeholder:text-text-muted focus-visible:outline-none focus-visible:border-primary-600 focus-visible:ring-3 focus-visible:ring-primary-100 transition-all duration-[120ms] ease-standard"
+                        class="min-h-[42px] w-full rounded-md border border-border bg-surface px-3.5 py-2 text-xs font-medium text-text placeholder:text-text-muted focus-visible:outline-none focus-visible:border-emerald-600 focus-visible:ring-3 focus-visible:ring-emerald-100 transition-all duration-[120ms] ease-standard"
                     />
                 </div>
             </div>
@@ -519,7 +534,7 @@ async function processOrderSubmit() {
                 <button
                     type="button"
                     @click="closeModal"
-                    class="min-h-[44px] px-5 py-2 rounded-pill border-[1.5px] border-navy-900 bg-surface text-text hover:bg-primary-100/50 text-xs font-semibold active:scale-[0.98] cursor-pointer transition-all duration-[120ms] ease-standard focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
+                    class="min-h-[44px] px-5 py-2 rounded-pill border-[1.5px] border-red-200 bg-red-50/80 text-red-700 lg:border-slate-300 lg:bg-surface lg:text-navy-950 hover:bg-red-50 hover:border-red-300 hover:text-red-700 text-xs font-bold active:scale-[0.98] cursor-pointer transition-all duration-[120ms] ease-standard focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-red-400"
                 >
                     Batal
                 </button>
@@ -538,12 +553,106 @@ async function processOrderSubmit() {
                     <span v-else>
                         {{
                             paymentTiming === 'unpaid'
-                                ? 'SIMPAN ORDER (BAYAR PAS AMBIL) & CETAK STRUK [F8]'
-                                : (paymentMethod === 'qris' ? 'KONFIRMASI QRIS & CETAK STRUK [F8]' : 'LUNAS TUNAI & CETAK STRUK [F8]')
+                                ? 'SIMPAN ORDER (BAYAR PAS AMBIL) & CETAK STRUK'
+                                : (paymentMethod === 'qris' ? 'KONFIRMASI QRIS & CETAK STRUK' : 'LUNAS TUNAI & CETAK STRUK')
                         }}
                     </span>
                 </button>
             </div>
         </div>
     </div>
+    </Transition>
+
+    <!-- Nested Pop-up Zoom QRIS -->
+    <Transition name="qris-zoom">
+        <div
+            v-if="isOpen && isQrisZoomed"
+            class="fixed inset-0 z-[80] flex items-center justify-center bg-navy-950/80 backdrop-blur-md p-4"
+            @click.self="isQrisZoomed = false"
+        >
+            <div class="qris-zoom-card relative bg-white rounded-2xl max-w-md w-full p-4 sm:p-5 shadow-2xl border border-white/20 flex flex-col items-center">
+                <button
+                    type="button"
+                    @click="isQrisZoomed = false"
+                    class="absolute right-3 top-3 h-8 w-8 rounded-full bg-red-50 text-red-600 border border-red-200 lg:bg-slate-100 lg:text-slate-600 lg:border-slate-200 hover:bg-red-500 hover:border-red-500 hover:text-white flex items-center justify-center transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-red-400"
+                    aria-label="Tutup Tampilan Penuh QRIS"
+                >
+                    <X class="h-4 w-4" />
+                </button>
+
+                <div class="text-center mb-3 pr-6">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                        Scan QRIS Pembayaran
+                    </span>
+                    <div class="font-sans font-extrabold text-xl text-navy-950 mt-1.5 tabular-nums">
+                        {{ formatRupiah(grandTotal) }}
+                    </div>
+                </div>
+
+                <img
+                    src="/images/qris-andiklaundry-poster.jpg"
+                    alt="QRIS Resmi Andik Laundry Tampilan Penuh"
+                    class="w-full max-h-[68vh] object-contain rounded-xl border border-slate-200 shadow-sm"
+                />
+            </div>
+        </div>
+    </Transition>
+    </div>
 </template>
+
+<style scoped>
+.qris-zoom-enter-active,
+.qris-zoom-leave-active {
+    transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.qris-zoom-enter-from,
+.qris-zoom-leave-to {
+    opacity: 0;
+}
+
+.qris-zoom-enter-active .qris-zoom-card {
+    transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
+}
+
+.qris-zoom-leave-active .qris-zoom-card {
+    transition: transform 200ms cubic-bezier(0.4, 0, 1, 1), opacity 180ms ease;
+}
+
+.qris-zoom-enter-from .qris-zoom-card {
+    opacity: 0;
+    transform: scale(0.62);
+}
+
+.qris-zoom-leave-to .qris-zoom-card {
+    opacity: 0;
+    transform: scale(0.85);
+}
+.checkout-modal-enter-active,
+.checkout-modal-leave-active {
+    transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.checkout-modal-enter-from,
+.checkout-modal-leave-to {
+    opacity: 0;
+}
+
+.checkout-modal-enter-active .checkout-modal-card {
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
+}
+
+.checkout-modal-leave-active .checkout-modal-card {
+    transition: transform 200ms cubic-bezier(0.4, 0, 1, 1), opacity 180ms ease;
+}
+
+.checkout-modal-enter-from .checkout-modal-card {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+}
+
+.checkout-modal-leave-to .checkout-modal-card {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+}
+</style>

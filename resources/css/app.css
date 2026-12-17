@@ -13,6 +13,10 @@
   font-display: swap;
 }
 
+html {
+  font-synthesis-weight: auto;
+}
+
 /* DESIGN.md Section 2 & 10 — DataHarbor Design Tokens
    Single source of truth. No hardcoded colors outside this file. */
 
@@ -124,10 +128,17 @@
   }
 }
 
-/* Global focus-visible — ring 3px primary-500 offset 2px (§6.1) */
+/* Global focus-visible — subtle emerald ring for keyboard navigation; no box on text inputs */
 *:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 5px var(--color-primary-500);
+  box-shadow: 0 0 0 2px rgba(57, 197, 168, 0.35);
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 
 /* Border on dark surfaces (DESIGN.md Section 4) */
@@ -268,4 +279,49 @@
   .drum-scroll {
     transform: none !important;
   }
+}
+
+/* Radix Sheet smooth swipe-up / slide animations */
+@keyframes sheetSlideInBottom {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes sheetSlideOutBottom {
+  from { transform: translateY(0); }
+  to { transform: translateY(100%); }
+}
+@keyframes sheetSlideInLeft {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+@keyframes sheetSlideOutLeft {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+@keyframes sheetFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes sheetFadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+[data-sheet-side="bottom"][data-state="open"] {
+  animation: sheetSlideInBottom 380ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+[data-sheet-side="bottom"][data-state="closed"] {
+  animation: sheetSlideOutBottom 240ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+[data-sheet-side="left"][data-state="open"] {
+  animation: sheetSlideInLeft 340ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+[data-sheet-side="left"][data-state="closed"] {
+  animation: sheetSlideOutLeft 220ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+[data-sheet-overlay][data-state="open"] {
+  animation: sheetFadeIn 260ms ease-out forwards;
+}
+[data-sheet-overlay][data-state="closed"] {
+  animation: sheetFadeOut 200ms ease-in forwards;
 }
