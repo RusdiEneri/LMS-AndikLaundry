@@ -72,8 +72,8 @@ function handleSidebarMouseLeave() {
     }
 }
 
-// Desktop sidebar collapse state
-const isDesktopSidebarOpen = ref(true);
+// Desktop sidebar collapse state (default collapsed so it only expands on >5s hover or explicit pin)
+const isDesktopSidebarOpen = ref(false);
 
 // Quick receipt search in topbar
 const quickReceiptQuery = ref('');
@@ -91,7 +91,51 @@ onMounted(() => {
     if (saved !== null) {
         isDesktopSidebarOpen.value = saved === 'true';
     }
+    animateActiveSidebarTab();
 });
+
+function handleNavClick() {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    const currentTabs = document.querySelectorAll<HTMLElement>('.sidebar-tab-active');
+    for (const tab of currentTabs) {
+        const rect = tab.getBoundingClientRect();
+        if (rect.height > 0) {
+            sessionStorage.setItem('andik_prev_nav_top', String(rect.top));
+            break;
+        }
+    }
+}
+
+function animateActiveSidebarTab() {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const prevTopRaw = sessionStorage.getItem('andik_prev_nav_top');
+    if (!prevTopRaw) return;
+    sessionStorage.removeItem('andik_prev_nav_top');
+
+    const prevTop = parseFloat(prevTopRaw);
+    if (isNaN(prevTop)) return;
+
+    const activeTabs = document.querySelectorAll<HTMLElement>('.sidebar-tab-active');
+    activeTabs.forEach((tab) => {
+        const rect = tab.getBoundingClientRect();
+        if (rect.height === 0) return;
+        const deltaY = prevTop - rect.top;
+        if (Math.abs(deltaY) < 2 || Math.abs(deltaY) > 700) return;
+
+        tab.animate(
+            [
+                { transform: `translateY(${deltaY}px)` },
+                { transform: 'translateY(0)' },
+            ],
+            {
+                duration: 420,
+                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            }
+        );
+    });
+}
 
 function handleMenuToggle() {
     if (window.innerWidth < 1024) {
@@ -259,7 +303,7 @@ const userInitials = computed(() => {
             @mouseenter="handleSidebarMouseEnter"
             @mouseleave="handleSidebarMouseLeave"
             :class="[
-                'hidden lg:flex lg:flex-col bg-navy-950 text-white shrink-0 select-none transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] z-30 overflow-hidden',
+                'hidden lg:flex lg:flex-col bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white shrink-0 select-none transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] z-30 overflow-hidden',
                 isSidebarExpanded ? 'w-64' : 'w-[74px]',
             ]"
         >
@@ -274,7 +318,7 @@ const userInitials = computed(() => {
                     aria-label="Andik Laundry, halaman utama"
                 >
                     <img
-                        src="/images/logo-a.webp"
+                        src="/images/logo-a.webp?v=1.4"
                         alt=""
                         class="h-7 w-auto shrink-0 object-contain transition-transform duration-[200ms] ease-standard group-hover:scale-105"
                         width="29"
@@ -313,6 +357,7 @@ const userInitials = computed(() => {
                             :key="item.href"
                             :href="item.href"
                             :title="!isSidebarExpanded ? item.name : undefined"
+                            @click="handleNavClick"
                             :class="[
                                 'group relative flex items-center min-h-[44px] text-[13px] font-medium transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500',
                                 isSidebarExpanded ? 'gap-3 pl-1.5 pr-4 py-1.5' : 'justify-center p-1',
@@ -388,12 +433,12 @@ const userInitials = computed(() => {
         <!-- 2. Right Column: Compact Topbar + Scrollable Canvas -->
         <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-bg">
             <!-- Top Header Bar -->
-            <header class="h-14 shrink-0 bg-surface border-b border-border px-4 sm:px-6 flex items-center justify-between gap-4 z-20">
+            <header class="relative h-15 shrink-0 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-[0_1px_10px_rgba(8,16,80,0.03)] px-4 sm:px-6 flex items-center justify-between gap-4 z-20">
                 <div class="flex items-center gap-3 min-w-0">
                     <!-- Mobile Toggle Button (< lg) -->
                     <button
                         type="button"
-                        class="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-md border border-border bg-surface text-text hover:bg-primary-100 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
+                        class="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-xl border border-accent-500/40 bg-accent-100/60 text-navy-950 shadow-2xs hover:bg-accent-100 hover:border-accent-500 active:scale-95 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent-500"
                         @click="handleMenuToggle"
                         title="Buka menu samping"
                         aria-label="Buka menu samping"
@@ -403,96 +448,23 @@ const userInitials = computed(() => {
 
                     <!-- Mobile Brand (< lg) -->
                     <div class="flex lg:hidden items-center gap-2 min-w-0">
-                        <img
-                            src="/images/logo-a.webp"
-                            alt=""
-                            class="h-6 w-auto shrink-0 object-contain"
-                            width="25"
-                            height="24"
-                            aria-hidden="true"
-                        />
-                        <span class="font-heading font-bold text-sm text-navy-950 truncate">Andik Laundry</span>
+                        <span class="font-heading font-extrabold text-sm text-navy-950 truncate">Andik Laundry</span>
                     </div>
 
                     <!-- Page Title Context on Desktop -->
-                    <div class="hidden lg:flex items-center gap-2 min-w-0">
-                        <span class="text-xs font-medium text-text-muted truncate">{{ title ?? 'Dashboard' }}</span>
+                    <div class="hidden lg:flex items-center gap-2.5 min-w-0">
+                        <span class="h-5 w-1 rounded-full bg-gradient-to-b from-accent-500 to-navy-900 shrink-0" aria-hidden="true" />
+                        <h1 class="font-heading font-bold text-base text-navy-950 tracking-tight truncate">
+                            {{ title ?? 'Dashboard' }}
+                        </h1>
                     </div>
                 </div>
 
-                <!-- Right Controls: Optional Status Slot + Quick Nota Lookup + WA Notice + Logout -->
-                <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                <!-- Right Controls: Optional Status Slot -->
+                <div class="flex items-center gap-2.5 shrink-0">
                     <slot name="topbar-status" />
-
-                    <form class="hidden sm:flex items-center relative" @submit.prevent="submitQuickReceiptLookup">
-                        <Search class="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-                        <label for="topbar-receipt-search" class="sr-only">Cari nomor nota</label>
-                        <input
-                            id="topbar-receipt-search"
-                            v-model="quickReceiptQuery"
-                            type="search"
-                            placeholder="Cari no. nota / HP..."
-                            class="h-9 w-44 md:w-56 rounded-md border border-border bg-bg pl-8 pr-3 text-xs font-medium text-text placeholder:text-slate-500 focus:border-primary-600 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-primary-100 transition-colors"
-                        />
-                    </form>
-
-                    <!-- WhatsApp Gateway Mode Pill -->
-                    <div class="relative hidden md:flex items-center">
-                        <button
-                            type="button"
-                            @click="showWaTooltip = !showWaTooltip"
-                            class="inline-flex h-9 items-center gap-1.5 px-3 rounded-md border border-border bg-bg text-text-muted hover:bg-primary-100/70 hover:text-navy-950 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
-                            aria-label="Info status WhatsApp fallback"
-                        >
-                            <WifiOff class="h-3.5 w-3.5 text-text-muted" aria-hidden="true" />
-                            <span>WA Manual</span>
-                            <HelpCircle class="h-3.5 w-3.5 text-text-muted" aria-hidden="true" />
-                        </button>
-
-                        <div
-                            v-if="showWaTooltip"
-                            class="absolute right-0 top-11 z-50 w-72 rounded-md bg-surface p-4 text-xs text-text shadow-lg border border-border"
-                        >
-                            <div class="flex justify-between items-start mb-1.5">
-                                <span class="font-bold uppercase tracking-wider text-[11px] text-navy-950">Mode WhatsApp Manual</span>
-                                <button
-                                    type="button"
-                                    class="text-text-muted hover:text-text -m-1 p-1 rounded-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
-                                    @click="showWaTooltip = false"
-                                    aria-label="Tutup info"
-                                >
-                                    <X class="h-4 w-4" />
-                                </button>
-                            </div>
-                            <p class="text-text-muted leading-relaxed font-normal">
-                                Notifikasi struk dan status cucian dapat dikirim langsung oleh kasir melalui tombol WhatsApp otomatis berformat wa.me.
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- Logout Button -->
-                    <Link
-                        href="/logout"
-                        method="post"
-                        as="button"
-                        class="inline-flex h-9 sm:px-3 w-9 sm:w-auto items-center justify-center gap-1.5 rounded-md border border-border bg-surface text-text-muted hover:text-danger hover:bg-danger/10 hover:border-danger/40 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
-                        title="Keluar dari Aplikasi"
-                        aria-label="Keluar dari Aplikasi"
-                    >
-                        <LogOut class="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span class="hidden sm:inline text-xs font-semibold">Keluar</span>
-                    </Link>
                 </div>
             </header>
-
-            <!-- Offline WhatsApp Fallback Banner (Mobile Only) -->
-            <div class="sm:hidden bg-primary-100 text-primary-700 px-4 py-1.5 text-xs font-semibold flex items-center justify-between border-b border-primary-100 shrink-0">
-                <div class="flex items-center space-x-1.5">
-                    <WifiOff class="h-3.5 w-3.5 shrink-0" />
-                    <span>Mode WhatsApp Manual Aktif</span>
-                </div>
-                <span class="text-[10px] bg-primary-700 text-white px-2 py-0.5 rounded-pill font-mono">wa.me</span>
-            </div>
 
             <!-- Scrollable Content Canvas -->
             <div class="flex-1 overflow-y-auto bg-bg relative">
@@ -521,12 +493,12 @@ const userInitials = computed(() => {
 
         <!-- 3. Mobile Sliding Navigation Drawer (< 1024px) -->
         <Sheet v-model:open="isMobileMenuOpen">
-            <SheetContent side="left" class="w-80 max-w-[85vw] bg-navy-900 text-white border-r border-navy-950 p-0 flex flex-col h-full shadow-lg">
+            <SheetContent side="left" class="w-80 max-w-[85vw] bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white border-r border-navy-800 p-0 flex flex-col h-full shadow-lg overflow-hidden">
                 <!-- Mobile Drawer Header -->
-                <SheetHeader class="p-5 bg-navy-950 border-b border-white/10 text-left">
+                <SheetHeader class="p-5 bg-navy-950/35 border-b border-white/10 text-left">
                     <div class="flex items-center gap-3 pr-8">
                         <img
-                            src="/images/logo-a.webp"
+                            src="/images/logo-a.webp?v=1.4"
                             alt=""
                             class="h-8 w-auto shrink-0 object-contain"
                             width="33"
@@ -545,25 +517,34 @@ const userInitials = computed(() => {
                 </SheetHeader>
 
                 <!-- Navigation List -->
-                <div class="p-4 space-y-5 flex-1 overflow-y-auto">
+                <div class="py-4 px-3 space-y-5 flex-1 overflow-y-auto">
                     <div v-for="group in navGroups" :key="group.label">
-                        <div class="px-2 pb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-text-on-dark-muted/75">
+                        <div class="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
                             {{ group.label }}
                         </div>
-                        <nav class="space-y-0.5" :aria-label="group.label">
+                        <nav class="space-y-1" :aria-label="group.label">
                             <Link
                                 v-for="item in group.items"
                                 :key="item.href"
                                 :href="item.href"
-                                @click="isMobileMenuOpen = false"
+                                @click="() => { handleNavClick(); isMobileMenuOpen = false; }"
                                 :class="[
-                                    'flex items-center gap-3 px-3.5 py-2.5 rounded-md min-h-[44px] text-sm font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500',
+                                    'group relative flex items-center gap-3 pl-1.5 pr-4 py-1.5 min-h-[44px] text-[13px] font-medium transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500',
                                     isCurrentRoute(item.href)
-                                        ? 'bg-navy-800 border border-white/15 text-white font-semibold shadow-xs'
-                                        : 'border border-transparent text-text-on-dark-muted hover:bg-white/10 hover:text-white',
+                                        ? 'sidebar-tab-active bg-bg text-navy-950 font-semibold rounded-l-full rounded-r-none -mr-3 pr-6'
+                                        : 'rounded-l-full rounded-r-none -mr-3 pr-6 text-slate-300 hover:bg-white/10 hover:text-white',
                                 ]"
                             >
-                                <component :is="item.icon" class="h-4 w-4 shrink-0" aria-hidden="true" />
+                                <span
+                                    :class="[
+                                        'flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105',
+                                        isCurrentRoute(item.href)
+                                            ? 'bg-accent-500 text-navy-950 shadow-xs'
+                                            : 'bg-transparent text-current',
+                                    ]"
+                                >
+                                    <component :is="item.icon" class="h-4 w-4 shrink-0" aria-hidden="true" />
+                                </span>
                                 <span class="truncate">{{ item.name }}</span>
                             </Link>
                         </nav>
@@ -571,8 +552,8 @@ const userInitials = computed(() => {
                 </div>
 
                 <!-- Drawer Footer: User Profile & Logout -->
-                <div class="p-4 border-t border-white/10 bg-navy-950 space-y-2.5">
-                    <div class="flex items-center gap-2.5 p-2.5 rounded-md bg-navy-800 text-white border border-white/10">
+                <div class="p-3 border-t border-white/10 bg-navy-950/35 space-y-2">
+                    <div class="flex items-center gap-2.5 p-2.5 rounded-md bg-navy-950/60 text-white border border-white/10">
                         <div class="h-8 w-8 rounded-md bg-primary-700 text-white flex items-center justify-center font-bold text-xs shrink-0">
                             {{ userInitials }}
                         </div>
@@ -590,10 +571,10 @@ const userInitials = computed(() => {
                         method="post"
                         as="button"
                         @click="isMobileMenuOpen = false"
-                        class="flex w-full items-center justify-center gap-2 px-4 py-2.5 rounded-md min-h-[44px] text-xs font-bold text-danger/90 hover:bg-danger/15 hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
+                        class="flex w-full items-center gap-2.5 px-3 py-2 rounded-xl min-h-[40px] text-xs font-semibold text-red-300 hover:bg-danger/20 hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
                     >
                         <LogOut class="h-4 w-4 shrink-0" />
-                        <span>Keluar dari Aplikasi</span>
+                        <span>Keluar</span>
                     </Link>
                 </div>
             </SheetContent>
@@ -625,28 +606,17 @@ const userInitials = computed(() => {
 }
 
 .sidebar-tab-active {
-    animation: tabActivate 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes tabActivate {
-    from {
-        opacity: 0.85;
-        transform: scale(0.98);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
+    will-change: transform;
 }
 
 .section-enter {
-    animation: sectionEnter 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: sectionEnter 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes sectionEnter {
     from {
-        opacity: 0.72;
-        transform: translateY(4px);
+        opacity: 0;
+        transform: translateY(12px);
     }
     to {
         opacity: 1;

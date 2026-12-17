@@ -156,12 +156,13 @@ function handleNewTransaction() {
 </script>
 
 <template>
-    <div
-        v-if="isOpen && transaction"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/60 backdrop-blur-[4px] p-3 sm:p-4 overflow-y-auto"
-        @click.self="handleClose"
-    >
-        <div class="bg-surface rounded-xl max-w-lg w-full shadow-lg overflow-hidden flex flex-col my-auto max-h-[92vh]">
+    <Transition name="receipt-pop">
+        <div
+            v-if="isOpen && transaction"
+            class="fixed inset-0 z-[70] flex items-center justify-center bg-navy-950/60 backdrop-blur-[4px] p-3 sm:p-4 overflow-y-auto"
+            @click.self="handleClose"
+        >
+            <div class="receipt-modal-card bg-surface rounded-xl max-w-lg w-full shadow-lg overflow-hidden flex flex-col my-auto max-h-[92vh]">
             <div class="px-6 py-4 bg-navy-900 text-white flex items-center justify-between no-print">
                 <div class="flex items-center space-x-2">
                     <Printer class="h-5 w-5 text-white" />
@@ -195,7 +196,7 @@ function handleNewTransaction() {
                     <button
                         type="button"
                         @click="handleClose"
-                        class="h-8 w-8 rounded-full bg-white/10 text-white hover:bg-white/20 flex items-center justify-center transition-all duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
+                        class="h-8 w-8 rounded-full bg-white/15 border border-white/25 text-white hover:bg-red-500 hover:border-red-500 hover:text-white flex items-center justify-center transition-all duration-[150ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-red-400"
                         aria-label="Tutup Struk"
                     >
                         <X class="h-4 w-4" />
@@ -388,7 +389,38 @@ function handleNewTransaction() {
             </div>
         </div>
     </div>
+    </Transition>
 </template>
+
+<style scoped>
+.receipt-pop-enter-active,
+.receipt-pop-leave-active {
+    transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.receipt-pop-enter-from,
+.receipt-pop-leave-to {
+    opacity: 0;
+}
+
+.receipt-pop-enter-active .receipt-modal-card {
+    transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease;
+}
+
+.receipt-pop-leave-active .receipt-modal-card {
+    transition: transform 180ms ease-in, opacity 160ms ease;
+}
+
+.receipt-pop-enter-from .receipt-modal-card {
+    opacity: 0;
+    transform: translateY(24px) scale(0.92);
+}
+
+.receipt-pop-leave-to .receipt-modal-card {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+}
+</style>
 
 <style>
 @media print {

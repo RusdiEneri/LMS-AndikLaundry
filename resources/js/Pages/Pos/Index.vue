@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, reactive, onMounted, onUnmounted } from 'vue';
+import { computed, ref, reactive, watch, onMounted, onUnmounted } from 'vue';
 import PosLayout from '@/Layouts/PosLayout.vue';
 import ServiceCard, { type ServiceItem } from '@/Components/Pos/ServiceCard.vue';
 import CustomerLookupModal, { type CustomerData } from '@/Components/Pos/CustomerLookupModal.vue';
@@ -87,6 +87,23 @@ const searchInputRef = ref<HTMLInputElement | null>(null);
 // Customer State
 const currentCustomer = ref<CustomerData>(props.default_customer);
 const isCustomerModalOpen = ref(false);
+const isMobileCartOpen = ref(false);
+const reopenMobileCartAfterCustomer = ref(false);
+
+function openCustomerModal() {
+    if (isMobileCartOpen.value) {
+        reopenMobileCartAfterCustomer.value = true;
+        isMobileCartOpen.value = false;
+    }
+    isCustomerModalOpen.value = true;
+}
+
+watch(isCustomerModalOpen, (open) => {
+    if (!open && reopenMobileCartAfterCustomer.value) {
+        reopenMobileCartAfterCustomer.value = false;
+        isMobileCartOpen.value = true;
+    }
+});
 
 // Inspection Modal State for Satuan items
 const isInspectionModalOpen = ref(false);
@@ -135,9 +152,89 @@ const grandTotal = computed(() => {
 });
 
 // Service selection handler
-function onSelectService(service: ServiceItem) {
+function getServiceCartQty(serviceId: number): number {
+    return cartItems.value
+        .filter((item) => item.service.id === serviceId)
+        .reduce((sum, item) => sum + Number(item.actual_qty || 0), 0);
+}
+
+function triggerFlyToCart(event?: MouseEvent, label = '+1') {
+    if (!event || typeof window === 'undefined') return;
+    const sourceEl = event.currentTarget as HTMLElement | null;
+    if (!sourceEl) return;
+
+    const isDesktop = window.innerWidth >= 1024;
+    const targetEl = document.querySelector(
+        isDesktop ? '[data-cart-target="desktop"]' : '[data-cart-target="mobile"]',
+    ) as HTMLElement | null;
+    if (!targetEl) return;
+
+    const srcRect = sourceEl.getBoundingClientRect();
+    const dstRect = targetEl.getBoundingClientRect();
+
+    const startX = srcRect.left + srcRect.width / 2 - 22;
+    const startY = srcRect.top + srcRect.height / 3 - 14;
+    const endX = dstRect.left + dstRect.width / 2 - 22;
+    const endY = (isDesktop ? dstRect.top + 32 : dstRect.top + dstRect.height / 2) - 14;
+
+    const flyer = document.createElement('div');
+    flyer.textContent = label;
+    flyer.style.position = 'fixed';
+    flyer.style.left = `${startX}px`;
+    flyer.style.top = `${startY}px`;
+    flyer.style.height = '28px';
+    flyer.style.padding = '0 10px';
+    flyer.style.display = 'flex';
+    flyer.style.alignItems = 'center';
+    flyer.style.justifyContent = 'center';
+    flyer.style.borderRadius = '9999px';
+    flyer.style.background = 'linear-gradient(135deg, #10B981, #081050)';
+    flyer.style.color = '#FFFFFF';
+    flyer.style.fontSize = '11px';
+    flyer.style.fontWeight = '800';
+    flyer.style.border = '2px solid #FFFFFF';
+    flyer.style.boxShadow = '0 8px 20px rgba(16, 185, 129, 0.45)';
+    flyer.style.zIndex = '9999';
+    flyer.style.pointerEvents = 'none';
+    document.body.appendChild(flyer);
+
+    const dx = endX - startX;
+    const dy = endY - startY;
+
+    const anim = flyer.animate(
+        [
+            { transform: 'translate(0px, 0px) scale(0.9)', opacity: 1 },
+            { transform: `translate(${dx * 0.48}px, ${Math.min(dy * 0.35, -36)}px) scale(1.15)`, opacity: 1, offset: 0.45 },
+            { transform: `translate(${dx}px, ${dy}px) scale(0.55)`, opacity: 0.15 },
+        ],
+        {
+            duration: 500,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            fill: 'forwards',
+        },
+    );
+
+    anim.onfinish = () => {
+        flyer.remove();
+        targetEl.animate(
+            [
+                { transform: 'scale(1)' },
+                { transform: 'scale(1.02)' },
+                { transform: 'scale(1)' },
+            ],
+            { duration: 220, easing: 'ease-out' },
+        );
+    };
+}
+
+function onSelectService(service: ServiceItem, event?: MouseEvent) {
+    const stepLabel = service.unit.toLowerCase() === 'kg' ? '+1 kg' : `+1 ${service.unit}`;
+    triggerFlyToCart(event, stepLabel);
     const isKg = service.unit.toLowerCase() === 'kg';
-    const isMeterService = (service as any).is_meter_service === true || service.unit.toLowerCase() === 'm²';
+    const isMeterService =
+        (service as any).is_meter_service === true ||
+        ['m²', 'meter', 'm'].includes(service.unit.toLowerCase()) ||
+        service.name.toLowerCase().includes('karpet');
     
     if (!isKg && !isMeterService) {
         // Satuan / Pieces service: Open Inspection Modal
@@ -214,14 +311,156 @@ function onSelectCustomer(cust: CustomerData) {
 // Checkout Trigger
 function openCheckoutModal() {
     if (cartItems.value.length === 0 || isCheckoutModalOpen.value || isReceiptModalOpen.value) return;
+    isMobileCartOpen.value = false;
     isCheckoutModalOpen.value = true;
+}
+
+function triggerCheckoutSuccessAnimation(isPaid: boolean) {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const isWide = window.innerWidth >= 640;
+    const container = document.createElement('div');
+    container.style.cssText = 'position:fixed;inset:0;z-index:9999;pointer-events:none;display:flex;align-items:center;justify-content:center;background:rgba(8,16,80,0.28);backdrop-filter:blur(3px);';
+    document.body.appendChild(container);
+    container.animate(
+        [
+            { opacity: 0 },
+            { opacity: 1, offset: 0.14 },
+            { opacity: 1, offset: 0.78 },
+            { opacity: 0 },
+        ],
+        { duration: 1650, easing: 'ease', fill: 'forwards' }
+    );
+
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight / 2;
+    const ringBase = isWide ? 150 : 116;
+
+    // 1. Double Expanding Mint & Blue Ripple Rings
+    const ringConfigs = [
+        { color: '#48D9BB', fill: 'rgba(72,217,187,0.16)', delay: 0, scaleEnd: isWide ? 3.5 : 2.9 },
+        { color: '#3F98D8', fill: 'rgba(63,152,216,0.10)', delay: 160, scaleEnd: isWide ? 3.0 : 2.5 },
+    ];
+    ringConfigs.forEach((cfg) => {
+        const ring = document.createElement('div');
+        ring.style.cssText = `position:fixed;width:${ringBase}px;height:${ringBase}px;border-radius:9999px;border:3px solid ${cfg.color};background:${cfg.fill};opacity:0;`;
+        container.appendChild(ring);
+        ring.animate(
+            [
+                { transform: 'scale(0.45)', opacity: 0.95 },
+                { transform: `scale(${cfg.scaleEnd})`, opacity: 0 },
+            ],
+            { duration: 1250, delay: cfg.delay, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+        );
+    });
+
+    // 2. Center Success Card (Navy + Mint Palette, responsive size)
+    const iconSize = isWide ? 76 : 62;
+    const pad = isWide ? '30px 44px' : '24px 32px';
+    const titleSize = isWide ? '20px' : '17px';
+    const subSize = isWide ? '13px' : '12px';
+
+    const badge = document.createElement('div');
+    badge.style.cssText = [
+        'position:relative',
+        'display:flex',
+        'flex-direction:column',
+        'align-items:center',
+        'gap:12px',
+        `padding:${pad}`,
+        'border-radius:24px',
+        'background:linear-gradient(135deg,#081050 0%,#13276F 100%)',
+        'color:#ffffff',
+        'text-align:center',
+        'box-shadow:0 28px 60px rgba(8,16,80,0.42), 0 0 0 1px rgba(255,255,255,0.16)',
+    ].join(';');
+    badge.innerHTML = `
+        <div style="width:${iconSize}px;height:${iconSize}px;border-radius:9999px;background:linear-gradient(135deg,#48D9BB 0%,#32BA9D 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 28px rgba(72,217,187,0.48);">
+            <svg width="${Math.round(iconSize * 0.52)}" height="${Math.round(iconSize * 0.52)}" viewBox="0 0 24 24" fill="none" stroke="#081050" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline class="checkout-check-path" points="20 6 9 17 4 12" stroke-dasharray="32" stroke-dashoffset="32"></polyline>
+            </svg>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px;">
+            <span style="font-weight:800;font-size:${titleSize};letter-spacing:0.01em;line-height:1.2;">${isPaid ? 'Pembayaran Lunas!' : 'Order Tersimpan!'}</span>
+            <span style="font-weight:500;font-size:${subSize};color:#B8C6E8;">Menyiapkan struk transaksi…</span>
+        </div>
+    `;
+    container.appendChild(badge);
+    badge.animate(
+        [
+            { transform: 'scale(0.55) translateY(24px)', opacity: 0 },
+            { transform: 'scale(1.05) translateY(-4px)', opacity: 1, offset: 0.22 },
+            { transform: 'scale(1) translateY(0)', opacity: 1, offset: 0.78 },
+            { transform: 'scale(0.95) translateY(-12px)', opacity: 0 },
+        ],
+        { duration: 1620, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+    );
+
+    const checkPath = badge.querySelector('.checkout-check-path') as SVGElement | null;
+    if (checkPath) {
+        checkPath.animate(
+            [
+                { strokeDashoffset: '32' },
+                { strokeDashoffset: '0' },
+            ],
+            { duration: 460, delay: 180, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+        );
+    }
+
+    // 3. Celebratory Confetti Burst (responsive radius & count)
+    const colors = ['#48D9BB', '#32BA9D', '#3F98D8', '#F5A623', '#FFFFFF'];
+    const particleCount = isWide ? 36 : 26;
+    const minDist = isWide ? 140 : 95;
+    const maxExtra = isWide ? 190 : 120;
+
+    for (let i = 0; i < particleCount; i++) {
+        const dot = document.createElement('div');
+        const size = (isWide ? 7 : 6) + (i % 4) * 2;
+        const isRect = i % 2 === 0;
+        dot.style.cssText = [
+            'position:fixed',
+            `left:${cx}px`,
+            `top:${cy}px`,
+            `width:${isRect ? size + 4 : size}px`,
+            `height:${size}px`,
+            `border-radius:${isRect ? '3px' : '9999px'}`,
+            `background:${colors[i % colors.length]}`,
+        ].join(';');
+        container.appendChild(dot);
+
+        const angle = (Math.PI * 2 * i) / particleCount + (Math.random() - 0.5) * 0.28;
+        const distance = minDist + Math.random() * maxExtra;
+        const tx = Math.cos(angle) * distance;
+        const ty = Math.sin(angle) * distance + 36;
+        const rot = (Math.random() - 0.5) * 480;
+
+        dot.animate(
+            [
+                { transform: 'translate(-50%, -50%) scale(0.35) rotate(0deg)', opacity: 1 },
+                { transform: `translate(calc(-50% + ${tx * 0.65}px), calc(-50% + ${ty * 0.55 - 32}px)) scale(1.15) rotate(${rot * 0.5}deg)`, opacity: 1, offset: 0.42 },
+                { transform: `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(0.45) rotate(${rot}deg)`, opacity: 0 },
+            ],
+            { duration: 1320 + (i % 4) * 90, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+        );
+    }
+
+    window.setTimeout(() => {
+        container.remove();
+    }, 1720);
 }
 
 // Checkout Success Handler
 function onCheckoutSuccess(transaction: any) {
     completedTransaction.value = transaction;
     isCheckoutModalOpen.value = false;
-    isReceiptModalOpen.value = true;
+
+    const isPaid = transaction?.payment_status === 'paid';
+    triggerCheckoutSuccessAnimation(isPaid);
+
+    window.setTimeout(() => {
+        isReceiptModalOpen.value = true;
+    }, 1260);
 }
 
 // Reset POS for new transaction
@@ -262,6 +501,7 @@ onUnmounted(() => {
 
 <template>
     <PosLayout
+        v-model:mobile-cart-open="isMobileCartOpen"
         :cart-count="cartItems.length"
         :cart-total-formatted="formatRupiah(grandTotal)"
         :shift-info="active_shift"
@@ -271,7 +511,7 @@ onUnmounted(() => {
     >
         <!-- LEFT PANEL: Catalog & Service Selection -->
         <template #catalog>
-            <div class="space-y-4">
+            <div class="flex flex-col gap-3.5 lg:h-[calc(100vh-5.75rem)] lg:justify-between">
                 <!-- Search Bar & Category Filter Tabs (Consistent with Dashboard Band 1 Filter Card) -->
                 <div class="bg-surface p-4 rounded-lg border border-border shadow-xs space-y-3">
                     <div class="relative">
@@ -298,10 +538,10 @@ onUnmounted(() => {
                             :aria-selected="selectedCategory === cat"
                             @click="selectedCategory = cat"
                             :class="[
-                                'min-h-[38px] px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent-500',
+                                'min-h-[38px] px-4 py-1.5 rounded-full text-xs whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500',
                                 selectedCategory === cat
-                                    ? 'bg-accent-600 text-white shadow-xs'
-                                    : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-accent-50 hover:text-emerald-800 hover:border-accent-200',
+                                    ? 'bg-accent-500 text-navy-950 font-extrabold shadow-xs'
+                                    : 'border border-slate-200 bg-slate-50 text-slate-700 font-semibold hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-300',
                             ]"
                         >
                             {{ cat }}
@@ -309,12 +549,13 @@ onUnmounted(() => {
                     </div>
                 </div>
 
-                <!-- Catalog Grid -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-3.5">
+                <!-- Catalog Grid (2x2 on mobile & desktop, flush with Checkout height) -->
+                <div class="grid grid-cols-2 gap-3 sm:gap-3.5 lg:flex-1 lg:min-h-0 lg:grid-rows-2">
                     <ServiceCard
                         v-for="service in filteredServices"
                         :key="service.id"
                         :service="service"
+                        :cart-qty="getServiceCartQty(service.id)"
                         @select="onSelectService"
                     />
                 </div>
@@ -324,15 +565,15 @@ onUnmounted(() => {
         <!-- RIGHT PANEL / BOTTOM SHEET: Customer Bar, Cart Drawer & Checkout Action -->
         <template #cart>
             <div class="flex flex-col h-full min-h-0">
-                <!-- CUSTOMER SELECTOR HEADER (Navy Accent Header) -->
-                <div class="shrink-0 -mx-5 -mt-5 mb-4 rounded-t-2xl bg-gradient-to-r from-navy-950 via-navy-900 to-navy-800 px-5 py-4 text-white flex items-center justify-between gap-3">
+                <!-- CUSTOMER SELECTOR HEADER (Clean card on mobile, Navy Accent Header on desktop) -->
+                <div class="shrink-0 mb-3 rounded-xl border border-slate-200/90 bg-slate-50 px-3.5 py-2.5 text-navy-950 lg:-mx-4 lg:-mt-4 lg:rounded-t-2xl lg:rounded-b-none lg:border-0 lg:bg-gradient-to-r lg:from-navy-950 lg:via-navy-900 lg:to-navy-800 lg:px-4 lg:py-3 lg:text-white flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3 min-w-0">
-                        <div class="h-10 w-10 rounded-xl bg-accent-500/20 border border-accent-400/30 text-accent-400 flex items-center justify-center font-bold text-xs shrink-0">
+                        <div class="h-9 w-9 lg:h-10 lg:w-10 rounded-xl bg-emerald-100 text-emerald-700 lg:bg-white/15 lg:border lg:border-white/25 lg:text-white flex items-center justify-center font-bold text-xs shrink-0">
                             <UserIcon class="h-4 w-4" aria-hidden="true" />
                         </div>
                         <div class="min-w-0">
                             <div class="flex items-center gap-1.5">
-                                <span class="font-heading font-bold text-sm text-white truncate">{{ currentCustomer.name }}</span>
+                                <span class="font-heading font-bold text-sm text-navy-950 lg:text-white truncate">{{ currentCustomer.name }}</span>
                                 <span
                                     v-if="Number(currentCustomer.outstanding_receivables ?? 0) > 0"
                                     class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-sm text-[10px] font-bold bg-danger text-white shrink-0"
@@ -341,7 +582,7 @@ onUnmounted(() => {
                                     <span>Piutang</span>
                                 </span>
                             </div>
-                            <span class="text-[11px] font-mono text-slate-300 block mt-0.5 truncate">
+                            <span class="text-[11px] font-mono text-slate-500 lg:text-slate-300 block mt-0.5 truncate">
                                 {{ currentCustomer.phone || 'Pelanggan Walk-In' }}
                             </span>
                         </div>
@@ -349,8 +590,8 @@ onUnmounted(() => {
 
                     <button
                         type="button"
-                        @click="isCustomerModalOpen = true"
-                        class="min-h-[36px] px-3.5 py-1.5 rounded-full border border-white/20 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
+                        @click="openCustomerModal"
+                        class="min-h-[34px] lg:min-h-[36px] px-3 lg:px-3.5 py-1.5 rounded-full border border-slate-300 bg-white hover:bg-emerald-50 hover:border-emerald-300 text-navy-950 lg:border-white/20 lg:bg-white/10 lg:hover:bg-white/20 lg:text-white text-xs font-semibold transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500"
                     >
                         Cari / Ubah
                     </button>
@@ -391,7 +632,7 @@ onUnmounted(() => {
                         </div>
                         <div class="pt-2 border-t border-slate-100 flex justify-between items-baseline">
                             <span class="font-bold text-[11px] uppercase tracking-wider text-slate-500">Total Tagihan</span>
-                            <span class="font-heading font-extrabold text-xl text-emerald-600 tabular-nums">{{ formatRupiah(grandTotal) }}</span>
+                            <span class="font-sans font-bold text-xl text-accent-600 tabular-nums">{{ formatRupiah(grandTotal) }}</span>
                         </div>
                     </div>
 
@@ -399,9 +640,14 @@ onUnmounted(() => {
                         type="button"
                         :disabled="cartItems.length === 0"
                         @click="openCheckoutModal"
-                        class="w-full min-h-[46px] rounded-xl bg-accent-600 hover:bg-accent-700 text-white font-heading font-bold text-sm tracking-wide shadow-sm active:scale-[0.99] disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
+                        class="group relative overflow-hidden w-full min-h-[46px] rounded-xl bg-accent-500 hover:bg-accent-400 hover:-translate-y-0.5 hover:shadow-md text-navy-950 font-sans font-extrabold text-sm tracking-wide shadow-sm active:translate-y-0 active:scale-[0.985] disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none disabled:hover:translate-y-0 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500"
                     >
-                        <CreditCard class="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span
+                            v-if="cartItems.length > 0"
+                            aria-hidden="true"
+                            class="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/25 to-transparent"
+                        />
+                        <CreditCard class="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:scale-110" aria-hidden="true" />
                         <span class="tabular-nums">BAYAR SEKARANG · {{ formatRupiah(grandTotal) }}</span>
                     </button>
                 </div>

@@ -158,7 +158,7 @@ function closeModal() {
 <template>
     <div
         v-if="isOpen"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/60 backdrop-blur-[4px] p-3 sm:p-4 animate-fadeIn"
+        class="fixed inset-0 z-[70] flex items-center justify-center bg-navy-950/60 backdrop-blur-[4px] p-3 sm:p-4 animate-fadeIn"
         @click.self="closeModal"
     >
         <div class="bg-surface rounded-xl max-w-lg w-full shadow-lg overflow-hidden flex flex-col max-h-[90vh]">
@@ -174,7 +174,7 @@ function closeModal() {
                 <button
                     type="button"
                     @click="closeModal"
-                    class="h-8 w-8 rounded-full bg-white/10 text-white hover:bg-white/20 flex items-center justify-center transition-colors duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
+                    class="h-8 w-8 rounded-full bg-white/15 border border-white/25 text-white hover:bg-red-500 hover:border-red-500 hover:text-white flex items-center justify-center transition-colors duration-[150ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-red-400"
                     aria-label="Tutup Modal"
                 >
                     <X class="h-4 w-4" />
@@ -351,7 +351,7 @@ function closeModal() {
                     <button
                         type="button"
                         @click="activeTab = 'search'"
-                        class="min-h-[44px] px-5 py-2 rounded-pill border-[1.5px] border-navy-900 bg-surface text-text text-xs font-semibold hover:bg-primary-100/50 transition-all duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
+                        class="min-h-[44px] px-5 py-2 rounded-pill border-[1.5px] border-red-200 bg-red-50/80 text-red-700 lg:border-slate-300 lg:bg-surface lg:text-navy-950 text-xs font-bold hover:bg-red-50 hover:border-red-300 hover:text-red-700 transition-all duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-red-400"
                     >
                         Batal
                     </button>
