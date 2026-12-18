@@ -9,9 +9,9 @@
         @php
             $isLanding = request()->is('/');
             $canonicalUrl = url('/');
-            $seoTitle = 'Andik Laundry — Laundry Kiloan & Karpet Modern di Hendrosari, Menganti, Gresik';
-            $seoDescription = 'Layanan laundry kiloan, cuci setrika uap, dan cuci karpet di Hendrosari, Menganti, Gresik. 1 mesin 1 pelanggan, nota digital WhatsApp, cek status online, dan antar jemput gratis hingga 3 km.';
-            $ogImageUrl = asset('images/og-hero-preview.jpg') . '?v=1';
+            $seoTitle = 'Andik Laundry | Laundry Kiloan & Karpet Modern di Hendrosari, Menganti, Gresik';
+            $seoDescription = 'Andik Laundry Hendrosari, Menganti, Gresik | Layanan laundry kiloan, cuci setrika uap, cuci kering lipat, cuci basah, dan cuci karpet. 1 mesin 1 pelanggan, nota digital WhatsApp, cek status online, dan antar jemput gratis hingga 3 km.';
+            $ogImageUrl = asset('images/og-hero-preview.jpg') . '?v=2';
         @endphp
 
         <title inertia>{{ $seoTitle }}</title>
@@ -39,17 +39,17 @@
             <meta property="og:title" content="{{ $seoTitle }}">
             <meta property="og:description" content="{{ $seoDescription }}">
             <meta property="og:image" content="{{ $ogImageUrl }}">
-            <meta property="og:image:secure_url" content="{{ secure_asset('images/og-hero-preview.jpg') }}?v=1">
+            <meta property="og:image:secure_url" content="{{ secure_asset('images/og-hero-preview.jpg') }}?v=2">
             <meta property="og:image:type" content="image/jpeg">
             <meta property="og:image:width" content="1200">
             <meta property="og:image:height" content="630">
-            <meta property="og:image:alt" content="Andik Laundry — Datang Kotor Pulang Kinclong, Hendrosari, Menganti, Gresik">
+            <meta property="og:image:alt" content="Andik Laundry | Datang Kotor Pulang Kinclong, Hendrosari, Menganti, Gresik">
 
             <meta name="twitter:card" content="summary_large_image">
             <meta name="twitter:title" content="{{ $seoTitle }}">
             <meta name="twitter:description" content="{{ $seoDescription }}">
             <meta name="twitter:image" content="{{ $ogImageUrl }}">
-            <meta name="twitter:image:alt" content="Andik Laundry — Datang Kotor Pulang Kinclong">
+            <meta name="twitter:image:alt" content="Andik Laundry | Datang Kotor Pulang Kinclong">
 
             @php
                 $storePhoneRaw = '6281234567890';
@@ -67,15 +67,18 @@
                     '@context' => 'https://schema.org',
                     '@graph' => [
                         [
-                            '@type' => 'DryCleaningOrLaundry',
+                            '@type' => ['DryCleaningOrLaundry', 'LocalBusiness'],
                             '@id' => $canonicalUrl . '#business',
                             'name' => $storeNameVal,
+                            'alternateName' => ['Andik Laundry Hendrosari', 'Andik Laundry Menganti', 'Andik Laundry Gresik'],
+                            'slogan' => 'Datang Kotor Pulang Kinclong',
                             'description' => $seoDescription,
                             'url' => $canonicalUrl,
                             'image' => $ogImageUrl,
-                            'logo' => asset('images/logo-a.png') . '?v=1.4',
+                            'logo' => asset('images/logo-a.png') . '?v=2.0',
                             'telephone' => $storePhoneIntl,
-                            'priceRange' => 'Rp 5.000 - Rp 25.000',
+                            'priceRange' => 'Rp 5.000 - Rp 15.000',
+                            'hasMap' => 'https://www.google.com/maps/place/Andik+Laundry/@-7.2392419,112.581764,21z',
                             'currenciesAccepted' => 'IDR',
                             'paymentAccepted' => 'Cash, QRIS',
                             'address' => [
@@ -215,10 +218,11 @@
 
         <!-- Favicon / Brand & Manifest -->
         <link rel="manifest" href="{{ asset('site.webmanifest') }}">
-        <link rel="icon" type="image/webp" href="{{ asset('images/logo-a.webp') }}?v=1.4">
-        <link rel="icon" type="image/png" href="{{ asset('images/logo-a.png') }}?v=1.4">
-        <link rel="shortcut icon" href="{{ asset('images/logo-a.webp') }}?v=1.4">
-        <link rel="apple-touch-icon" href="{{ asset('images/logo-a.png') }}?v=1.4">
+        <link rel="icon" href="{{ asset('favicon.ico') }}?v=2.0" sizes="any">
+        <link rel="icon" type="image/webp" href="{{ asset('images/logo-a.webp') }}?v=2.0">
+        <link rel="icon" type="image/png" href="{{ asset('images/logo-a.png') }}?v=2.0">
+        <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=2.0">
+        <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}?v=2.0">
 
         <!-- Fonts: Surgena (Local Heading), Poppins (Body & Numbers) -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
