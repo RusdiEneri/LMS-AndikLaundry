@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import {
     CheckCircle2,
@@ -164,56 +164,8 @@ watch(
     },
 );
 
-const redirectSeconds = ref(4);
-const isRedirectCancelled = ref(false);
-let redirectTimer: ReturnType<typeof setInterval> | null = null;
-
-function stopRedirectTimer() {
-    if (redirectTimer) {
-        clearInterval(redirectTimer);
-        redirectTimer = null;
-    }
-}
-
-function cancelAutoRedirect() {
-    isRedirectCancelled.value = true;
-    stopRedirectTimer();
-}
-
-function startRedirectCountdown() {
-    stopRedirectTimer();
-    if (!props.order && props.not_found_message) {
-        isRedirectCancelled.value = false;
-        redirectSeconds.value = 4;
-        redirectTimer = setInterval(() => {
-            if (redirectSeconds.value <= 1) {
-                stopRedirectTimer();
-                router.visit('/');
-                return;
-            }
-            redirectSeconds.value -= 1;
-        }, 1000);
-    }
-}
-
-onMounted(() => {
-    startRedirectCountdown();
-});
-
-onUnmounted(() => {
-    stopRedirectTimer();
-});
-
-watch(
-    () => [props.order, props.not_found_message],
-    () => {
-        startRedirectCountdown();
-    },
-);
-
 function searchOrder() {
     if (searchQuery.value.trim()) {
-        cancelAutoRedirect();
         router.get(`/nota/${encodeURIComponent(searchQuery.value.trim())}`);
     }
 }
@@ -309,24 +261,29 @@ const isUnpaid = computed(() => props.order && props.order.outstanding_balance >
     <div class="min-h-screen bg-bg text-text font-body pb-12 antialiased">
         <!-- Top Navbar -->
         <header class="bg-navy-950 text-white border-b border-navy-900 sticky top-0 z-30 shadow-md no-print">
-            <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between">
-                <Link href="/" class="flex items-center space-x-2.5 group">
-                    <div class="h-9 w-9 rounded-xl bg-surface/10 text-white flex items-center justify-center font-heading font-bold text-sm shrink-0 border border-white/10 group-hover:bg-surface/20 transition-colors">
-                        AL
-                    </div>
-                    <div>
-                        <h1 class="font-heading font-bold text-sm text-white leading-tight">{{ store_info.name }}</h1>
-                        <p class="text-[11px] font-medium text-text-on-dark-muted">Nota Digital & Status Pelacakan Live</p>
+            <div class="max-w-3xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
+                <Link href="/" class="flex items-center gap-2.5 min-w-0 group">
+                    <img
+                        src="/images/logo-a.webp?v=1.4"
+                        alt="Logo Andik Laundry"
+                        class="h-9 w-9 rounded-xl object-contain bg-white/10 p-1 border border-white/10 shrink-0 group-hover:bg-white/20 transition-colors"
+                        width="36"
+                        height="36"
+                    />
+                    <div class="min-w-0">
+                        <h1 class="font-heading font-bold text-sm text-white leading-tight truncate">{{ store_info.name }}</h1>
+                        <p class="text-[11px] font-medium text-text-on-dark-muted truncate">Nota Digital & Status Live</p>
                     </div>
                 </Link>
 
-                <div v-if="order" class="flex items-center space-x-2">
+                <div v-if="order" class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                     <button
                         type="button"
                         @click="printReceipt"
-                        class="min-h-[42px] px-3.5 py-1.5 rounded-md border border-white/20 bg-surface/10 hover:bg-surface/20 text-white text-xs font-bold shadow-xs flex items-center space-x-1.5 transition-all cursor-pointer"
+                        class="min-h-[40px] sm:min-h-[42px] px-3 sm:px-3.5 py-1.5 rounded-xl border border-white/20 bg-surface/10 hover:bg-surface/20 text-white text-xs font-bold shadow-xs flex items-center gap-1.5 transition-all cursor-pointer"
+                        aria-label="Cetak Nota"
                     >
-                        <Printer class="h-4 w-4 text-white" />
+                        <Printer class="h-4 w-4 text-white shrink-0" />
                         <span class="hidden sm:inline">Cetak Nota</span>
                     </button>
 
@@ -334,10 +291,10 @@ const isUnpaid = computed(() => props.order && props.order.outstanding_balance >
                         :href="storeContactWaLink"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="min-h-[42px] px-3.5 py-1.5 rounded-md bg-success hover:bg-success/90 text-white text-xs font-bold shadow-xs flex items-center space-x-1.5 transition-all cursor-pointer"
+                        class="min-h-[40px] sm:min-h-[42px] px-3 sm:px-3.5 py-1.5 rounded-xl bg-success hover:bg-success/90 text-white text-xs font-bold shadow-xs flex items-center gap-1.5 transition-all cursor-pointer"
                     >
-                        <WhatsAppIcon class="h-4 w-4" />
-                        <span>Chat Kasir</span>
+                        <WhatsAppIcon class="h-4 w-4 shrink-0" />
+                        <span class="hidden xs:inline sm:inline">Chat Kasir</span>
                     </a>
                 </div>
             </div>
@@ -363,9 +320,6 @@ const isUnpaid = computed(() => props.order && props.order.outstanding_balance >
                             <p class="text-xs sm:text-sm text-red-900/90 mt-1 leading-relaxed">
                                 {{ not_found_message }}
                             </p>
-                            <p v-if="!isRedirectCancelled" class="text-xs font-semibold text-primary-700 mt-2">
-                                Anda akan diarahkan otomatis ke beranda dalam <span class="font-bold tabular-nums">{{ redirectSeconds }}</span> detik...
-                            </p>
                         </div>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 pt-1">
@@ -373,16 +327,8 @@ const isUnpaid = computed(() => props.order && props.order.outstanding_balance >
                             href="/"
                             class="inline-flex min-h-[40px] items-center justify-center rounded-pill bg-accent-500 hover:bg-accent-600 px-4 text-xs font-bold text-navy-950 shadow-xs transition-colors"
                         >
-                            Kembali ke Beranda Sekarang
+                            Kembali ke Beranda
                         </Link>
-                        <button
-                            v-if="!isRedirectCancelled"
-                            type="button"
-                            @click="cancelAutoRedirect"
-                            class="inline-flex min-h-[40px] items-center justify-center rounded-pill border border-border bg-surface hover:bg-bg px-4 text-xs font-semibold text-text cursor-pointer transition-colors"
-                        >
-                            Cari Nota Lain di Sini
-                        </button>
                     </div>
                 </div>
                 <div class="h-14 w-14 rounded-2xl bg-primary-100 text-primary-600 flex items-center justify-center mx-auto shadow-xs">
@@ -398,7 +344,6 @@ const isUnpaid = computed(() => props.order && props.order.outstanding_balance >
                         type="text"
                         placeholder="Contoh: INV-20261212-0001"
                         class="flex-1 min-h-[44px] rounded-xl border border-border bg-surface px-4 py-2 text-sm font-semibold text-text placeholder:text-text-muted shadow-xs focus:outline-none focus:ring-2 focus:ring-primary-100 focus:border-primary-600"
-                        @focus="cancelAutoRedirect"
                         @keyup.enter="searchOrder"
                     />
                     <button
@@ -416,48 +361,56 @@ const isUnpaid = computed(() => props.order && props.order.outstanding_balance >
 
             <!-- Order Found -->
             <template v-else>
-                <!-- Order Header Card -->
-                <div class="bg-surface rounded-lg p-6 sm:p-8 border border-border shadow-sm space-y-4">
+                <!-- Order Header Card (Consistent with POS Receipt) -->
+                <div class="bg-surface rounded-2xl p-4 sm:p-7 border border-border shadow-sm space-y-4">
+                    <div class="pb-3 border-b border-dashed border-border flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs text-text-muted">
+                        <span class="font-heading font-bold text-navy-950 uppercase tracking-wide">{{ store_info.name }}</span>
+                        <span class="leading-snug">{{ store_info.address }} · WA {{ store_info.phone }}</span>
+                    </div>
+
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border">
-                        <div>
-                            <div class="flex items-center space-x-2 flex-wrap gap-2">
-                                <span class="text-xs font-bold uppercase tracking-wider bg-primary-100 text-primary-700 px-2.5 py-0.5 rounded-pill">
+                        <div class="min-w-0">
+                            <div class="flex items-center flex-wrap gap-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider bg-primary-100 text-primary-700 px-2.5 py-0.5 rounded-pill">
                                     Nota Resmi
                                 </span>
-                                <span :class="['px-2.5 py-0.5 rounded-pill text-xs font-bold uppercase tracking-wider', paymentBadge.bg]">
+                                <span :class="['px-2.5 py-0.5 rounded-pill text-[11px] font-bold uppercase tracking-wider', paymentBadge.bg]">
                                     {{ paymentBadge.text }}
                                 </span>
                             </div>
-                            <h2 class="font-mono font-extrabold text-2xl sm:text-3xl text-text mt-2 tracking-tight">
+                            <h2 class="font-heading font-extrabold text-xl sm:text-3xl text-navy-950 mt-2 tracking-tight break-all tabular-nums">
                                 {{ order.invoice_number }}
                             </h2>
                         </div>
 
-                        <div class="text-left sm:text-right">
-                            <span class="text-xs font-bold uppercase tracking-wider text-text-muted block">Total Tagihan</span>
-                            <span class="font-mono font-extrabold text-2xl sm:text-3xl text-text">
+                        <div class="text-left sm:text-right shrink-0">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-text-muted block">Total Tagihan</span>
+                            <span class="font-bold text-xl sm:text-3xl text-navy-950 tabular-nums">
                                 {{ formatRupiah(order.total_amount) }}
                             </span>
                         </div>
                     </div>
 
                     <!-- Customer & Metadata Grid -->
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 text-xs">
                         <div>
-                            <span class="text-text-muted block text-[11px] font-bold uppercase tracking-wider">Nama Pelanggan</span>
+                            <span class="text-text-muted block text-[11px] font-bold uppercase tracking-wider">Pelanggan</span>
                             <span class="font-bold text-text text-sm mt-0.5 block">{{ order.customer.name }}</span>
+                            <span v-if="order.customer.phone" class="text-[11px] text-text-muted tabular-nums">{{ order.customer.phone }}</span>
                         </div>
                         <div>
                             <span class="text-text-muted block text-[11px] font-bold uppercase tracking-wider">Waktu Masuk</span>
-                            <span class="font-semibold text-text mt-0.5 block">{{ formatDateTimeIndo(order.intake_at) }}</span>
+                            <span class="font-semibold text-text mt-0.5 block tabular-nums">{{ formatDateTimeIndo(order.intake_at) }}</span>
                         </div>
                         <div>
                             <span class="text-text-muted block text-[11px] font-bold uppercase tracking-wider">Estimasi Selesai</span>
-                            <span class="font-bold text-primary-600 mt-0.5 block">{{ formatDateTimeIndo(order.target_completion_at) }}</span>
+                            <span class="font-bold text-primary-700 mt-0.5 block tabular-nums">{{ formatDateTimeIndo(order.target_completion_at) }}</span>
                         </div>
                         <div>
-                            <span class="text-text-muted block text-[11px] font-bold uppercase tracking-wider">Rak Pengambilan</span>
-                            <span class="font-mono font-bold text-text mt-0.5 block">{{ order.staging_rack || 'Menunggu Rak' }}</span>
+                            <span class="text-text-muted block text-[11px] font-bold uppercase tracking-wider">Pengantaran & Rak</span>
+                            <span class="font-bold text-text mt-0.5 block">
+                                {{ order.delivery_option === 'delivery' ? 'Antar Jemput' : 'Ambil Sendiri' }} · {{ order.staging_rack || 'Rak Proses' }}
+                            </span>
                         </div>
                     </div>
 
@@ -485,7 +438,7 @@ const isUnpaid = computed(() => props.order && props.order.outstanding_balance >
                 </div>
 
                 <!-- LIVE PRODUCTION 3-STATE TRACKER -->
-                <div class="bg-surface rounded-lg p-6 sm:p-8 border border-border shadow-sm space-y-4">
+                <div class="bg-surface rounded-2xl p-4 sm:p-7 border border-border shadow-sm space-y-4">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center space-x-2">
                             <Clock class="h-5 w-5 text-text" />

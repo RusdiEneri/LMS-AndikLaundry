@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Production;
 
+use App\Enums\ProductionStatus;
 use App\Http\Controllers\Controller;
+use App\Jobs\SendWhatsAppOrderNotificationJob;
 use App\Models\Transaction;
 use App\Services\ProductionStatusService;
 use Illuminate\Http\JsonResponse;
@@ -71,6 +73,14 @@ class ProductionStatusController extends Controller
                 $notes,
                 $metadata
             );
+
+            $updatedStatus = $updated->production_status instanceof ProductionStatus
+                ? $updated->production_status
+                : ProductionStatus::tryFrom((string) $updated->production_status);
+
+            if (in_array($updatedStatus, [ProductionStatus::SELESAI, ProductionStatus::READY_FOR_PICKUP], true)) {
+                SendWhatsAppOrderNotificationJob::dispatch($updated->id, 'ready');
+            }
 
             return response()->json([
                 'message' => 'Status produksi berhasil diperbarui.',
