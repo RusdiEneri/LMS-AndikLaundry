@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
-import { Head, router, usePage } from '@inertiajs/vue3';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import {
     CheckCircle2,
     Clock,
@@ -164,8 +164,56 @@ watch(
     },
 );
 
+const redirectSeconds = ref(4);
+const isRedirectCancelled = ref(false);
+let redirectTimer: ReturnType<typeof setInterval> | null = null;
+
+function stopRedirectTimer() {
+    if (redirectTimer) {
+        clearInterval(redirectTimer);
+        redirectTimer = null;
+    }
+}
+
+function cancelAutoRedirect() {
+    isRedirectCancelled.value = true;
+    stopRedirectTimer();
+}
+
+function startRedirectCountdown() {
+    stopRedirectTimer();
+    if (!props.order && props.not_found_message) {
+        isRedirectCancelled.value = false;
+        redirectSeconds.value = 4;
+        redirectTimer = setInterval(() => {
+            if (redirectSeconds.value <= 1) {
+                stopRedirectTimer();
+                router.visit('/');
+                return;
+            }
+            redirectSeconds.value -= 1;
+        }, 1000);
+    }
+}
+
+onMounted(() => {
+    startRedirectCountdown();
+});
+
+onUnmounted(() => {
+    stopRedirectTimer();
+});
+
+watch(
+    () => [props.order, props.not_found_message],
+    () => {
+        startRedirectCountdown();
+    },
+);
+
 function searchOrder() {
     if (searchQuery.value.trim()) {
+        cancelAutoRedirect();
         router.get(`/nota/${encodeURIComponent(searchQuery.value.trim())}`);
     }
 }
@@ -258,19 +306,19 @@ const isUnpaid = computed(() => props.order && props.order.outstanding_balance >
 <template>
     <Head :title="order ? `Nota Digital - ${order.invoice_number} | ${store_info.name}` : `Cari Nota | ${store_info.name}`" />
 
-    <div class="min-h-screen bg-bg text-text font-sans pb-12 antialiased">
+    <div class="min-h-screen bg-bg text-text font-body pb-12 antialiased">
         <!-- Top Navbar -->
         <header class="bg-navy-950 text-white border-b border-navy-900 sticky top-0 z-30 shadow-md no-print">
             <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between">
-                <div class="flex items-center space-x-2.5">
-                    <div class="h-9 w-9 rounded-md bg-surface/10 text-white flex items-center justify-center font-bold text-sm shrink-0 border border-white/10">
+                <Link href="/" class="flex items-center space-x-2.5 group">
+                    <div class="h-9 w-9 rounded-xl bg-surface/10 text-white flex items-center justify-center font-heading font-bold text-sm shrink-0 border border-white/10 group-hover:bg-surface/20 transition-colors">
                         AL
                     </div>
                     <div>
-                        <h1 class="font-bold text-sm text-white leading-tight">{{ store_info.name }}</h1>
-                        <p class="text-[11px] font-medium text-text-muted">Nota Digital & Status Pelacakan Live</p>
+                        <h1 class="font-heading font-bold text-sm text-white leading-tight">{{ store_info.name }}</h1>
+                        <p class="text-[11px] font-medium text-text-on-dark-muted">Nota Digital & Status Pelacakan Live</p>
                     </div>
-                </div>
+                </Link>
 
                 <div v-if="order" class="flex items-center space-x-2">
                     <button
@@ -298,37 +346,65 @@ const isUnpaid = computed(() => props.order && props.order.outstanding_balance >
         <!-- Main Content Container -->
         <main class="max-w-3xl mx-auto px-4 pt-6 space-y-6">
             <!-- No Order Found: Search Section -->
-            <div v-if="!order" class="bg-surface rounded-lg p-6 sm:p-8 border border-border shadow-sm text-center space-y-4">
+            <div v-if="!order" class="bg-surface rounded-2xl p-6 sm:p-8 border border-border shadow-sm text-center space-y-5">
                 <div
                     v-if="not_found_message"
                     role="alert"
-                    class="flex items-start gap-3 rounded-lg border border-danger/30 bg-red-50 px-4 py-3 text-left text-sm text-red-900"
+                    class="rounded-2xl border border-danger/25 bg-red-50/90 p-4 sm:p-5 text-left space-y-3"
                 >
-                    <AlertCircle class="h-5 w-5 text-danger shrink-0 mt-0.5" aria-hidden="true" />
-                    <div>
-                        <p class="font-bold">Nota Tidak Ditemukan</p>
-                        <p class="text-xs text-red-800 mt-0.5">{{ not_found_message }}</p>
+                    <div class="flex items-start gap-3">
+                        <div class="h-9 w-9 rounded-xl bg-danger/10 text-danger flex items-center justify-center shrink-0">
+                            <AlertCircle class="h-5 w-5" aria-hidden="true" />
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="font-heading font-bold text-sm sm:text-base text-navy-950">
+                                Nota Salah atau Tidak Ditemukan
+                            </p>
+                            <p class="text-xs sm:text-sm text-red-900/90 mt-1 leading-relaxed">
+                                {{ not_found_message }}
+                            </p>
+                            <p v-if="!isRedirectCancelled" class="text-xs font-semibold text-primary-700 mt-2">
+                                Anda akan diarahkan otomatis ke beranda dalam <span class="font-bold tabular-nums">{{ redirectSeconds }}</span> detik...
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                        <Link
+                            href="/"
+                            class="inline-flex min-h-[40px] items-center justify-center rounded-pill bg-accent-500 hover:bg-accent-600 px-4 text-xs font-bold text-navy-950 shadow-xs transition-colors"
+                        >
+                            Kembali ke Beranda Sekarang
+                        </Link>
+                        <button
+                            v-if="!isRedirectCancelled"
+                            type="button"
+                            @click="cancelAutoRedirect"
+                            class="inline-flex min-h-[40px] items-center justify-center rounded-pill border border-border bg-surface hover:bg-bg px-4 text-xs font-semibold text-text cursor-pointer transition-colors"
+                        >
+                            Cari Nota Lain di Sini
+                        </button>
                     </div>
                 </div>
-                <div class="h-14 w-14 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center mx-auto shadow-xs">
+                <div class="h-14 w-14 rounded-2xl bg-primary-100 text-primary-600 flex items-center justify-center mx-auto shadow-xs">
                     <Search class="h-6 w-6 stroke-[2]" />
                 </div>
                 <div>
-                    <h2 class="font-extrabold text-xl text-text">Cari Nota Digital</h2>
+                    <h2 class="font-heading font-bold text-xl sm:text-2xl text-navy-950">Cari Nota Digital</h2>
                     <p class="text-sm font-medium text-text-muted mt-1">Masukkan nomor nota atau nomor WhatsApp pelanggan</p>
                 </div>
                 <div class="flex flex-col sm:flex-row gap-2 max-w-md mx-auto">
                     <input
                         v-model="searchQuery"
                         type="text"
-                        placeholder="Contoh: AL-20261115-001"
-                        class="flex-1 min-h-[44px] rounded-md border border-border bg-surface px-3.5 py-2 text-sm font-semibold text-text placeholder:text-text-muted shadow-xs focus:outline-none focus:ring-2 focus:ring-primary-100 focus:border-primary-600"
+                        placeholder="Contoh: INV-20261212-0001"
+                        class="flex-1 min-h-[44px] rounded-xl border border-border bg-surface px-4 py-2 text-sm font-semibold text-text placeholder:text-text-muted shadow-xs focus:outline-none focus:ring-2 focus:ring-primary-100 focus:border-primary-600"
+                        @focus="cancelAutoRedirect"
                         @keyup.enter="searchOrder"
                     />
                     <button
                         type="button"
                         @click="searchOrder"
-                        class="min-h-[44px] px-5 rounded-md bg-primary-600 hover:bg-primary-700 text-white font-bold text-sm shadow-xs transition-all cursor-pointer"
+                        class="min-h-[44px] px-6 rounded-pill bg-primary-700 hover:bg-navy-800 text-white font-bold text-sm shadow-xs transition-all cursor-pointer"
                     >
                         Cari
                     </button>

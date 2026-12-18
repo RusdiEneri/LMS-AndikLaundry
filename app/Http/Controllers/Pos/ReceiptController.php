@@ -10,6 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class ReceiptController extends Controller
 {
@@ -34,7 +35,7 @@ class ReceiptController extends Controller
      * Display public digital receipt and live status tracking page.
      * GET /receipts/{invoice_number} or GET /receipt/{orderNumber}
      */
-    public function show(?string $invoice_number = null, ?Request $request = null): Response|JsonResponse
+    public function show(?string $invoice_number = null, ?Request $request = null): Response|JsonResponse|SymfonyResponse
     {
         $request ??= request();
         $targetInvoice = $invoice_number ?: (string) ($request->route('orderNumber') ?? $request->route('invoice_number') ?? $request->query('q') ?? '');
@@ -91,16 +92,18 @@ class ReceiptController extends Controller
                 return response()->json(['message' => 'Nota transaksi tidak ditemukan.'], 404);
             }
 
+            $inertiaPage = Inertia::render('Receipt/Show', [
+                'order' => null,
+                'store_info' => $storeInfo,
+                'search_query' => $targetInvoice,
+                'not_found_message' => "Nota \"{$targetInvoice}\" yang Anda buka salah atau tidak ada di data Andik Laundry.",
+            ]);
+
             if ($request->header('X-Inertia') || $request->routeIs('nota.show')) {
-                return Inertia::render('Receipt/Show', [
-                    'order' => null,
-                    'store_info' => $storeInfo,
-                    'search_query' => $targetInvoice,
-                    'not_found_message' => "Nota \"{$targetInvoice}\" tidak ditemukan. Pastikan nomor nota atau nomor HP sudah benar.",
-                ]);
+                return $inertiaPage;
             }
 
-            abort(404, 'Nota transaksi tidak ditemukan.');
+            return $inertiaPage->toResponse($request)->setStatusCode(404);
         }
 
         $minWeight = (float) BusinessSetting::get('operational.default_min_weight', 2.0);

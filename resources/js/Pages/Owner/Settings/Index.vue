@@ -734,16 +734,18 @@ const submitSettings = () => {
 <template>
     <AppLayout title="Pengaturan Toko & Bisnis">
         <div class="space-y-6">
-            <!-- Header Title Banner -->
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-surface p-5 rounded-2xl border border-border shadow-xs">
-                <div>
-                    <div class="flex items-center gap-2.5">
-                        <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-navy-900">Pengaturan Toko & Bisnis</h1>
-                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-accent-100 text-accent-700 font-bold">
-                            Owner Control
-                        </span>
+            <!-- Header Title Banner (Sticky on Desktop) -->
+            <div class="lg:sticky lg:top-0 lg:z-20 lg:bg-bg/95 lg:backdrop-blur-xs lg:pt-2 lg:-mt-2 lg:pb-2">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-surface p-4 sm:p-5 rounded-2xl border border-border shadow-xs lg:shadow-sm">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h1 class="font-display text-xl sm:text-3xl font-extrabold tracking-tight text-navy-900">Pengaturan Toko & Bisnis</h1>
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-bold uppercase tracking-wider bg-accent-100 text-accent-700">
+                                Owner Control
+                            </span>
+                        </div>
+                        <p class="text-xs sm:text-sm font-medium text-text-muted mt-1">Parameter operasional, batas piutang, hardware thermal & gateway WhatsApp</p>
                     </div>
-                    <p class="text-xs sm:text-sm font-medium text-text-muted mt-1">Parameter operasional, batas piutang, hardware thermal & gateway WhatsApp</p>
                 </div>
             </div>
 
@@ -764,18 +766,18 @@ const submitSettings = () => {
                 <span class="text-sm">{{ flashError }}</span>
             </div>
 
-            <!-- Settings Layout: Sidebar Tabs + Content Panel -->
-            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            <!-- Settings Layout: Compact Horizontal Pills on Mobile, Sticky Sidebar Tabs on Desktop -->
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 lg:gap-6 lg:items-start">
                 <!-- Navigation Tabs Rail -->
-                <aside class="lg:col-span-1 space-y-4">
-                    <div class="bg-surface rounded-2xl border border-border p-3 shadow-xs space-y-1.5">
+                <aside class="lg:col-span-1 lg:sticky lg:top-[8.5rem] lg:self-start lg:pb-6 space-y-4">
+                    <div class="bg-surface rounded-2xl border border-border p-2 lg:p-3 shadow-xs flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-visible">
                         <button
                             v-for="tab in tabs"
                             :key="tab.key"
                             type="button"
                             @click="activeTab = tab.key"
                             :class="[
-                                'w-full flex items-start gap-3 p-3 rounded-xl text-left transition-all min-h-[48px] cursor-pointer',
+                                'shrink-0 lg:w-full flex items-center lg:items-start gap-2 lg:gap-3 px-3.5 py-2.5 lg:p-3 rounded-xl text-left transition-all min-h-[44px] lg:min-h-[48px] cursor-pointer whitespace-nowrap lg:whitespace-normal',
                                 activeTab === tab.key
                                     ? 'bg-primary-600 text-white font-bold shadow-xs'
                                     : 'bg-surface text-text hover:bg-bg font-medium'
@@ -783,13 +785,13 @@ const submitSettings = () => {
                         >
                             <component
                                 :is="tab.icon"
-                                :class="['w-5 h-5 mt-0.5 shrink-0 stroke-[2.2]', activeTab === tab.key ? 'text-white' : 'text-text-muted']"
+                                :class="['w-4 h-4 lg:w-5 lg:h-5 lg:mt-0.5 shrink-0 stroke-[2.2]', activeTab === tab.key ? 'text-white' : 'text-text-muted']"
                             />
                             <div>
-                                <div class="text-sm font-bold leading-tight">{{ tab.label }}</div>
+                                <div class="text-xs sm:text-sm font-bold leading-tight">{{ tab.label }}</div>
                                 <div
                                     :class="[
-                                        'text-xs mt-0.5 leading-tight font-medium',
+                                        'hidden lg:block text-xs mt-0.5 leading-tight font-medium',
                                         activeTab === tab.key ? 'text-white/80' : 'text-text-muted'
                                     ]"
                                 >
@@ -799,8 +801,8 @@ const submitSettings = () => {
                         </button>
                     </div>
 
-                    <!-- Quick Info Card -->
-                    <div class="bg-primary-50 rounded-2xl border border-primary-600/20 p-4 text-navy-900 shadow-xs space-y-2">
+                    <!-- Quick Info Card (Desktop sidebar) -->
+                    <div class="hidden lg:block bg-primary-50 rounded-2xl border border-primary-600/20 p-4 text-navy-900 shadow-xs space-y-2">
                         <div class="font-bold flex items-center gap-2 text-sm uppercase tracking-wide text-primary-600">
                             <CheckCircle2 class="w-4 h-4 stroke-[2.5]" />
                             Audit Compliance
@@ -1997,6 +1999,17 @@ const submitSettings = () => {
                         </div>
                     </form>
                 </div>
+            </div>
+
+            <!-- Quick Info Card (Mobile bottom) -->
+            <div class="lg:hidden bg-primary-50 rounded-2xl border border-primary-600/20 p-4 text-navy-900 shadow-xs space-y-1.5">
+                <div class="font-bold flex items-center gap-2 text-xs uppercase tracking-wide text-primary-600">
+                    <CheckCircle2 class="w-4 h-4 stroke-[2.5]" />
+                    Audit Compliance
+                </div>
+                <p class="text-xs font-medium leading-relaxed text-text">
+                    Setiap perubahan parameter dicatat secara otomatis dalam buku audit digital yang tidak dapat dimanipulasi.
+                </p>
             </div>
         </div>
 
