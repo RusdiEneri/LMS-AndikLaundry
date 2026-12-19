@@ -42,9 +42,9 @@
 | `--color-primary-500` | `#3F98D8` | Hover primary, gradient terang *(turunan)* |
 | `--color-primary-100` | `#D6ECFA` | Tint latar badge/info/selected *(turunan)* |
 | `--color-accent-700` | `#0F7A66` | Teks teal di atas background terang *(turunan)* |
-| `--color-accent-600` | `#2BA68C` | Hover/pressed CTA *(turunan)* |
-| `--color-accent-500` | `#39C5A8` | **Brand Teal**: CTA utama, highlight kata di heading gelap, tab samping card |
-| `--color-accent-100` | `#C9F0E6` | Tint latar card/badge teal *(turunan)* |
+| `--color-accent-600` | `#32BA9D` | Hover/pressed CTA & aksen aktif (`app.css`) |
+| `--color-accent-500` | `#48D9BB` | **Brand Teal**: CTA utama, highlight kata di heading gelap, tab samping card (`app.css`) |
+| `--color-accent-100` | `#D4F5EC` | Tint latar card/badge teal (`app.css`) |
 
 ### 2.2 Neutral
 
@@ -73,7 +73,7 @@
 --gradient-hero: linear-gradient(180deg, #F4F8FB 0%, #1F3C88 55%, #081050 100%);
 --gradient-dark-section: linear-gradient(180deg, #13276F 0%, #081050 100%);
 --gradient-primary-card: linear-gradient(135deg, #1F7FC4 0%, #1F3C88 100%);
---gradient-accent-card: linear-gradient(135deg, #39C5A8 0%, #1F7FC4 100%);
+--gradient-accent-card: linear-gradient(135deg, #48D9BB 0%, #1F7FC4 100%);
 --gradient-footer: linear-gradient(180deg, #13276F 0%, #081050 100%);
 ```
 
@@ -98,9 +98,9 @@ Minimal rasio: 4.5:1 teks biasa, 3:1 teks besar (≥ 18px bold / 24px regular) d
 
 | Peran | Font | Fallback |
 |-------|------|----------|
-| Heading / Display | **Lexend** (alternatif: Outfit, Syne) | `system-ui, sans-serif` |
-| Body / UI | **Poppins** (alternatif: Inter) | `system-ui, sans-serif` |
-| Mono (kode order, nomor nota) | **JetBrains Mono** | `ui-monospace, monospace` |
+| Heading / Display | **Surgena** (lokal `/fonts/surgena-semibold.ttf?v=2`) | `system-ui, sans-serif` |
+| Body / UI | **Poppins** | `system-ui, sans-serif` |
+| Mono / Angka | **Poppins** (`tabular-nums` untuk angka/kode) | `ui-monospace, monospace` |
 
 ### Type Scale
 

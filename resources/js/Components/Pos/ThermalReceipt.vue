@@ -221,7 +221,7 @@ function handleNewTransaction() {
                 <div
                     id="thermal-receipt-printable"
                     :class="[
-                        'h-fit bg-white text-black font-mono text-[11px] leading-relaxed p-4 shadow-md rounded-md transition-all select-text',
+                        'bg-white text-black font-mono text-[11px] leading-relaxed p-4 shadow-md rounded-md h-fit shrink-0 transition-all select-text',
                         currentPaperWidth === '58mm' ? 'w-[230px] max-w-[230px]' : 'w-[320px] max-w-[320px]',
                     ]"
                 >
@@ -347,7 +347,7 @@ function handleNewTransaction() {
                 </div>
             </div>
 
-            <div class="p-5 bg-bg space-y-2.5 no-print border-t border-border">
+            <div class="p-4 sm:p-5 bg-bg space-y-2.5 no-print border-t border-border">
                 <div class="grid grid-cols-2 gap-2.5">
                     <button
                         type="button"

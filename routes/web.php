@@ -84,7 +84,7 @@ Route::get('/', function () {
 
 Route::get('/sitemap.xml', function () {
     $baseUrl = rtrim(url('/'), '/');
-    $ogImage = asset('images/og-hero-preview.jpg').'?v=1';
+    $ogImage = asset('images/og-hero-preview.jpg').'?v=2';
     $lastmod = now()->toAtomString();
 
     $xml = <<<XML
@@ -98,7 +98,7 @@ Route::get('/sitemap.xml', function () {
         <priority>1.0</priority>
         <image:image>
             <image:loc>{$ogImage}</image:loc>
-            <image:title>Andik Laundry — Datang Kotor Pulang Kinclong</image:title>
+            <image:title>Andik Laundry | Datang Kotor Pulang Kinclong</image:title>
             <image:caption>Layanan laundry kiloan, setrika uap, dan cuci karpet di Hendrosari, Menganti, Gresik.</image:caption>
         </image:image>
     </url>

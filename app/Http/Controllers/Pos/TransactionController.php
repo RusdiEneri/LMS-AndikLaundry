@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Pos;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Pos\StoreTransactionRequest;
+use App\Jobs\SendWhatsAppOrderNotificationJob;
 use App\Models\Transaction;
 use App\Services\TransactionService;
 use Illuminate\Http\JsonResponse;
@@ -20,6 +21,8 @@ class TransactionController extends Controller
             $request->validated(),
             $request->user()
         );
+
+        SendWhatsAppOrderNotificationJob::dispatch($transaction->id, 'intake');
 
         return response()->json([
             'message' => 'Transaksi berhasil dibuat.',

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { Head, router, usePage } from '@inertiajs/vue3';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import {
     CheckCircle2,
     Clock,
@@ -444,27 +444,32 @@ const receiptFooterTerms = computed(() => {
 <template>
     <Head :title="order ? `Nota Digital - ${order.invoice_number} | ${store_info.name}` : `Cari Nota | ${store_info.name}`" />
 
-    <div class="min-h-screen bg-bg text-text font-sans pb-12 antialiased">
+    <div class="min-h-screen bg-bg text-text font-body pb-12 antialiased">
         <!-- Top Navbar -->
         <header class="bg-navy-950 text-white border-b border-navy-900 sticky top-0 z-30 shadow-md no-print">
-            <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between">
-                <div class="flex items-center space-x-2.5">
-                    <div class="h-9 w-9 rounded-md bg-surface/10 text-white flex items-center justify-center font-bold text-sm shrink-0 border border-white/10">
-                        AL
+            <div class="max-w-3xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
+                <Link href="/" class="flex items-center gap-2.5 min-w-0 group">
+                    <img
+                        src="/images/logo-a.webp?v=1.4"
+                        alt="Logo Andik Laundry"
+                        class="h-9 w-9 rounded-xl object-contain bg-white/10 p-1 border border-white/10 shrink-0 group-hover:bg-white/20 transition-colors"
+                        width="36"
+                        height="36"
+                    />
+                    <div class="min-w-0">
+                        <h1 class="font-heading font-bold text-sm text-white leading-tight truncate">{{ store_info.name }}</h1>
+                        <p class="text-[11px] font-medium text-text-on-dark-muted truncate">Nota Digital & Status Live</p>
                     </div>
-                    <div>
-                        <h1 class="font-bold text-sm text-white leading-tight">{{ store_info.name }}</h1>
-                        <p class="text-[11px] font-medium text-text-muted">Nota Digital & Status Pelacakan Live</p>
-                    </div>
-                </div>
+                </Link>
 
-                <div v-if="order" class="flex items-center space-x-2">
+                <div v-if="order" class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                     <button
                         type="button"
                         @click="printReceipt"
-                        class="min-h-[42px] px-3.5 py-1.5 rounded-md border border-white/20 bg-surface/10 hover:bg-surface/20 text-white text-xs font-bold shadow-xs flex items-center space-x-1.5 transition-all cursor-pointer"
+                        class="min-h-[40px] sm:min-h-[42px] px-3 sm:px-3.5 py-1.5 rounded-xl border border-white/20 bg-surface/10 hover:bg-surface/20 text-white text-xs font-bold shadow-xs flex items-center gap-1.5 transition-all cursor-pointer"
+                        aria-label="Cetak Nota"
                     >
-                        <Printer class="h-4 w-4 text-white" />
+                        <Printer class="h-4 w-4 text-white shrink-0" />
                         <span class="hidden sm:inline">Cetak Nota</span>
                     </button>
                 </div>
@@ -474,37 +479,53 @@ const receiptFooterTerms = computed(() => {
         <!-- Main Content Container -->
         <main class="max-w-3xl mx-auto px-4 pt-6 space-y-6">
             <!-- No Order Found: Search Section -->
-            <div v-if="!order" class="bg-surface rounded-lg p-6 sm:p-8 border border-border shadow-sm text-center space-y-4">
+            <div v-if="!order" class="bg-surface rounded-2xl p-6 sm:p-8 border border-border shadow-sm text-center space-y-5">
                 <div
                     v-if="not_found_message"
                     role="alert"
-                    class="flex items-start gap-3 rounded-lg border border-danger/30 bg-red-50 px-4 py-3 text-left text-sm text-red-900"
+                    class="rounded-2xl border border-danger/25 bg-red-50/90 p-4 sm:p-5 text-left space-y-3"
                 >
-                    <AlertCircle class="h-5 w-5 text-danger shrink-0 mt-0.5" aria-hidden="true" />
-                    <div>
-                        <p class="font-bold">Nota Tidak Ditemukan</p>
-                        <p class="text-xs text-red-800 mt-0.5">{{ not_found_message }}</p>
+                    <div class="flex items-start gap-3">
+                        <div class="h-9 w-9 rounded-xl bg-danger/10 text-danger flex items-center justify-center shrink-0">
+                            <AlertCircle class="h-5 w-5" aria-hidden="true" />
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="font-heading font-bold text-sm sm:text-base text-navy-950">
+                                Nota Salah atau Tidak Ditemukan
+                            </p>
+                            <p class="text-xs sm:text-sm text-red-900/90 mt-1 leading-relaxed">
+                                {{ not_found_message }}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                        <Link
+                            href="/"
+                            class="inline-flex min-h-[40px] items-center justify-center rounded-pill bg-accent-500 hover:bg-accent-600 px-4 text-xs font-bold text-navy-950 shadow-xs transition-colors"
+                        >
+                            Kembali ke Beranda
+                        </Link>
                     </div>
                 </div>
-                <div class="h-14 w-14 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center mx-auto shadow-xs">
+                <div class="h-14 w-14 rounded-2xl bg-primary-100 text-primary-600 flex items-center justify-center mx-auto shadow-xs">
                     <Search class="h-6 w-6 stroke-[2]" />
                 </div>
                 <div>
-                    <h2 class="font-extrabold text-xl text-text">Cari Nota Digital</h2>
+                    <h2 class="font-heading font-bold text-xl sm:text-2xl text-navy-950">Cari Nota Digital</h2>
                     <p class="text-sm font-medium text-text-muted mt-1">Masukkan nomor nota atau nomor WhatsApp pelanggan</p>
                 </div>
                 <div class="flex flex-col sm:flex-row gap-2 max-w-md mx-auto">
                     <input
                         v-model="searchQuery"
                         type="text"
-                        placeholder="Contoh: AL-20261115-001"
-                        class="flex-1 min-h-[44px] rounded-md border border-border bg-surface px-3.5 py-2 text-sm font-semibold text-text placeholder:text-text-muted shadow-xs focus:outline-none focus:ring-2 focus:ring-primary-100 focus:border-primary-600"
+                        placeholder="Contoh: INV-20261212-0001"
+                        class="flex-1 min-h-[44px] rounded-xl border border-border bg-surface px-4 py-2 text-sm font-semibold text-text placeholder:text-text-muted shadow-xs focus:outline-none focus:ring-2 focus:ring-primary-100 focus:border-primary-600"
                         @keyup.enter="searchOrder"
                     />
                     <button
                         type="button"
                         @click="searchOrder"
-                        class="min-h-[44px] px-5 rounded-md bg-primary-600 hover:bg-primary-700 text-white font-bold text-sm shadow-xs transition-all cursor-pointer"
+                        class="min-h-[44px] px-6 rounded-pill bg-primary-700 hover:bg-navy-800 text-white font-bold text-sm shadow-xs transition-all cursor-pointer"
                     >
                         Cari
                     </button>
@@ -516,44 +537,50 @@ const receiptFooterTerms = computed(() => {
 
             <!-- Order Found -->
             <template v-else>
-                <!-- Order Header Card -->
-                <div class="bg-surface rounded-lg p-6 sm:p-8 border border-border shadow-sm space-y-4">
+                <!-- Order Header Card (Consistent with POS Receipt) -->
+                <div class="bg-surface rounded-2xl p-4 sm:p-7 border border-border shadow-sm space-y-4">
+                    <div class="pb-3 border-b border-dashed border-border flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs text-text-muted">
+                        <span class="font-heading font-bold text-navy-950 uppercase tracking-wide">{{ store_info.name }}</span>
+                        <span class="leading-snug">{{ store_info.address }} · WA {{ store_info.phone }}</span>
+                    </div>
+
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border">
-                        <div>
-                            <div class="flex items-center space-x-2 flex-wrap gap-2">
-                                <span class="text-xs font-bold uppercase tracking-wider bg-primary-100 text-primary-700 px-2.5 py-0.5 rounded-pill">
+                        <div class="min-w-0">
+                            <div class="flex items-center flex-wrap gap-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider bg-primary-100 text-primary-700 px-2.5 py-0.5 rounded-pill">
                                     Nota Resmi
                                 </span>
-                                <span :class="['px-2.5 py-0.5 rounded-pill text-xs font-bold uppercase tracking-wider', paymentBadge.bg]">
+                                <span :class="['px-2.5 py-0.5 rounded-pill text-[11px] font-bold uppercase tracking-wider', paymentBadge.bg]">
                                     {{ paymentBadge.text }}
                                 </span>
                             </div>
-                            <h2 class="font-mono font-extrabold text-2xl sm:text-3xl text-text mt-2 tracking-tight">
+                            <h2 class="font-heading font-extrabold text-xl sm:text-3xl text-navy-950 mt-2 tracking-tight break-all tabular-nums">
                                 {{ order.invoice_number }}
                             </h2>
                         </div>
 
-                        <div class="text-left sm:text-right">
-                            <span class="text-xs font-bold uppercase tracking-wider text-text-muted block">Total Tagihan</span>
-                            <span class="font-mono font-extrabold text-2xl sm:text-3xl text-text">
+                        <div class="text-left sm:text-right shrink-0">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-text-muted block">Total Tagihan</span>
+                            <span class="font-bold text-xl sm:text-3xl text-navy-950 tabular-nums">
                                 {{ formatRupiah(order.total_amount) }}
                             </span>
                         </div>
                     </div>
 
                     <!-- Customer & Metadata Grid -->
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 text-xs">
                         <div>
-                            <span class="text-text-muted block text-[11px] font-bold uppercase tracking-wider">Nama Pelanggan</span>
+                            <span class="text-text-muted block text-[11px] font-bold uppercase tracking-wider">Pelanggan</span>
                             <span class="font-bold text-text text-sm mt-0.5 block">{{ order.customer.name }}</span>
+                            <span v-if="order.customer.phone" class="text-[11px] text-text-muted tabular-nums">{{ order.customer.phone }}</span>
                         </div>
                         <div>
                             <span class="text-text-muted block text-[11px] font-bold uppercase tracking-wider">Waktu Masuk</span>
-                            <span class="font-semibold text-text mt-0.5 block">{{ formatDateTimeIndo(order.intake_at) }}</span>
+                            <span class="font-semibold text-text mt-0.5 block tabular-nums">{{ formatDateTimeIndo(order.intake_at) }}</span>
                         </div>
                         <div>
                             <span class="text-text-muted block text-[11px] font-bold uppercase tracking-wider">Estimasi Selesai</span>
-                            <span class="font-bold text-primary-600 mt-0.5 block">{{ formatDateTimeIndo(order.target_completion_at) }}</span>
+                            <span class="font-bold text-primary-700 mt-0.5 block tabular-nums">{{ formatDateTimeIndo(order.target_completion_at) }}</span>
                         </div>
                     </div>
 
@@ -570,7 +597,7 @@ const receiptFooterTerms = computed(() => {
                 </div>
 
                 <!-- LIVE PRODUCTION 3-STATE TRACKER -->
-                <div class="bg-surface rounded-lg p-6 sm:p-8 border border-border shadow-sm space-y-4">
+                <div class="bg-surface rounded-2xl p-4 sm:p-7 border border-border shadow-sm space-y-4">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center space-x-2">
                             <Clock class="h-5 w-5 text-text" />

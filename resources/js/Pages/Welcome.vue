@@ -1241,7 +1241,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <Head title="Andik Laundry — Laundry Kiloan & Karpet Modern di Hendrosari, Menganti, Gresik" />
+    <Head title="Andik Laundry | Laundry Kiloan & Karpet Modern di Hendrosari, Menganti, Gresik" />
 
     <div class="min-h-screen overflow-x-clip bg-bg font-sans text-navy-950 antialiased">
         <a

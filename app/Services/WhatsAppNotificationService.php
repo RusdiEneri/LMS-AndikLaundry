@@ -1279,6 +1279,41 @@ class WhatsAppNotificationService
     }
 
     /**
+     * Send automatic WhatsApp notification for an order event ('intake' or 'ready') when gateway is in automatic mode.
+     *
+     * @return array<string, mixed>
+     */
+    public function sendOrderNotification(Transaction $transaction, string $event = 'intake'): array
+    {
+        if (! $this->isAutomaticMode()) {
+            return [
+                'success' => false,
+                'skipped' => true,
+                'message' => 'Gateway dalam mode manual.',
+            ];
+        }
+
+        $transaction->loadMissing(['customer', 'items']);
+
+        $rawPhone = (string) ($transaction->customer?->phone_normalized ?: $transaction->customer?->phone ?: '');
+        $normalizedPhone = PhoneFormatter::normalizeToE164($rawPhone);
+
+        if ($normalizedPhone === '' || in_array($normalizedPhone, ['6280000000000', '620000000000'], true)) {
+            return [
+                'success' => false,
+                'skipped' => true,
+                'message' => 'Pelanggan tidak memiliki nomor WhatsApp aktif.',
+            ];
+        }
+
+        $message = $event === 'ready'
+            ? $this->buildReadyForPickupMessage($transaction)
+            : $this->buildIntakeMessage($transaction);
+
+        return $this->sendTestMessage($normalizedPhone, $message);
+    }
+
+    /**
      * Resolve server URL with fallback.
      *
      * @param  array<string, mixed>|null  $params
