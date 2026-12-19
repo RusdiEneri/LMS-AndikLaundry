@@ -29,6 +29,7 @@ interface DebtorItem {
     total_amount: number;
     paid_amount: number;
     outstanding_balance: number;
+    payment_proof_status?: 'pending' | 'approved' | 'rejected' | null;
     aging_label: string;
     aging_badge: 'teal' | 'amber' | 'destructive';
 }
@@ -86,7 +87,7 @@ function openWhatsAppReminder(debtor: DebtorItem) {
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-surface p-5 rounded-lg border border-border shadow-sm">
                 <div>
                     <div class="flex items-center space-x-2">
-                        <h1 class="text-2xl font-heading font-bold text-text tracking-tight">Buku Piutang Pelanggan</h1>
+                        <h2 class="text-lg sm:text-xl font-heading font-bold text-navy-950 tracking-tight">Tagihan Belum Lunas & Penagihan</h2>
                         <Badge variant="teal" class="text-xs uppercase font-bold">Bayar Nanti</Badge>
                     </div>
                     <p class="text-sm font-medium text-text-muted mt-1">
@@ -204,7 +205,13 @@ function openWhatsAppReminder(debtor: DebtorItem) {
                                 </tr>
                                 <tr v-for="debtor in filteredDebtors" :key="debtor.transaction_id" class="hover:bg-bg transition-colors">
                                     <td class="px-5 py-4 font-mono font-bold text-xs text-text">
-                                        {{ debtor.invoice_number }}
+                                        <div>{{ debtor.invoice_number }}</div>
+                                        <span
+                                            v-if="debtor.payment_proof_status === 'pending'"
+                                            class="mt-1 inline-flex items-center rounded-pill border border-amber-300 bg-amber-100 px-2 py-0.5 font-sans text-[10px] font-bold text-amber-900"
+                                        >
+                                            Perlu ACC QRIS
+                                        </span>
                                     </td>
                                     <td class="px-5 py-4">
                                         <div class="font-bold text-text text-sm">{{ debtor.customer_name }}</div>

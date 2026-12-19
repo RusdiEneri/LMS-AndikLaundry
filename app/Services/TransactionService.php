@@ -138,9 +138,12 @@ class TransactionService
                 ? Carbon::parse($data['target_completion_at'])
                 : now()->addHours($maxDurationHours);
 
+            $walkInName = isset($data['walk_in_name']) ? trim((string) $data['walk_in_name']) : null;
+
             $transaction = Transaction::create([
                 'invoice_number' => $invoiceNumber,
                 'customer_id' => $customer->id,
+                'walk_in_name' => $walkInName !== '' ? $walkInName : null,
                 'cashier_id' => $cashierId,
                 'shift_id' => $data['shift_id'] ?? null,
                 'approved_by_id' => $data['approved_by_id'] ?? null,

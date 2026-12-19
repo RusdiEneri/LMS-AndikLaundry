@@ -135,7 +135,14 @@ const currentTier = computed(() => {
     return props.turnaround_tiers.find(t => t.code === selectedTierCode.value) ?? props.turnaround_tiers[0];
 });
 
-const tierSurcharge = computed(() => currentTier.value?.surcharge ?? 0);
+const tierSurcharge = computed(() => {
+    const rate = currentTier.value?.surcharge ?? 0;
+    if (rate <= 0 || cartItems.value.length === 0) return 0;
+    const totalBilledQty = cartItems.value.reduce((acc, item) => {
+        return acc + (item.calculated_area || item.billed_qty || 0);
+    }, 0);
+    return Math.round(rate * totalBilledQty);
+});
 
 const subtotal = computed(() => {
     return cartItems.value.reduce((acc, item) => {
@@ -326,11 +333,11 @@ function triggerCheckoutSuccessAnimation(isPaid: boolean) {
     container.animate(
         [
             { opacity: 0 },
-            { opacity: 1, offset: 0.14 },
-            { opacity: 1, offset: 0.78 },
+            { opacity: 1, offset: 0.12 },
+            { opacity: 1, offset: 0.82 },
             { opacity: 0 },
         ],
-        { duration: 1650, easing: 'ease', fill: 'forwards' }
+        { duration: 2400, easing: 'ease', fill: 'forwards' }
     );
 
     const cx = window.innerWidth / 2;
@@ -351,7 +358,7 @@ function triggerCheckoutSuccessAnimation(isPaid: boolean) {
                 { transform: 'scale(0.45)', opacity: 0.95 },
                 { transform: `scale(${cfg.scaleEnd})`, opacity: 0 },
             ],
-            { duration: 1250, delay: cfg.delay, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+            { duration: 1750, delay: cfg.delay, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
         );
     });
 
@@ -390,11 +397,11 @@ function triggerCheckoutSuccessAnimation(isPaid: boolean) {
     badge.animate(
         [
             { transform: 'scale(0.55) translateY(24px)', opacity: 0 },
-            { transform: 'scale(1.05) translateY(-4px)', opacity: 1, offset: 0.22 },
-            { transform: 'scale(1) translateY(0)', opacity: 1, offset: 0.78 },
+            { transform: 'scale(1.05) translateY(-4px)', opacity: 1, offset: 0.18 },
+            { transform: 'scale(1) translateY(0)', opacity: 1, offset: 0.82 },
             { transform: 'scale(0.95) translateY(-12px)', opacity: 0 },
         ],
-        { duration: 1620, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+        { duration: 2350, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
     );
 
     const checkPath = badge.querySelector('.checkout-check-path') as SVGElement | null;
@@ -404,7 +411,7 @@ function triggerCheckoutSuccessAnimation(isPaid: boolean) {
                 { strokeDashoffset: '32' },
                 { strokeDashoffset: '0' },
             ],
-            { duration: 460, delay: 180, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+            { duration: 540, delay: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
         );
     }
 
@@ -441,13 +448,13 @@ function triggerCheckoutSuccessAnimation(isPaid: boolean) {
                 { transform: `translate(calc(-50% + ${tx * 0.65}px), calc(-50% + ${ty * 0.55 - 32}px)) scale(1.15) rotate(${rot * 0.5}deg)`, opacity: 1, offset: 0.42 },
                 { transform: `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(0.45) rotate(${rot}deg)`, opacity: 0 },
             ],
-            { duration: 1320 + (i % 4) * 90, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+            { duration: 1850 + (i % 4) * 110, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
         );
     }
 
     window.setTimeout(() => {
         container.remove();
-    }, 1720);
+    }, 2460);
 }
 
 // Checkout Success Handler
@@ -460,7 +467,7 @@ function onCheckoutSuccess(transaction: any) {
 
     window.setTimeout(() => {
         isReceiptModalOpen.value = true;
-    }, 1260);
+    }, 1950);
 }
 
 // Reset POS for new transaction
@@ -538,10 +545,10 @@ onUnmounted(() => {
                             :aria-selected="selectedCategory === cat"
                             @click="selectedCategory = cat"
                             :class="[
-                                'min-h-[38px] px-4 py-1.5 rounded-full text-xs whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500',
+                                'min-h-[38px] px-4 py-1.5 rounded-full text-xs whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent-500',
                                 selectedCategory === cat
                                     ? 'bg-accent-500 text-navy-950 font-extrabold shadow-xs'
-                                    : 'border border-slate-200 bg-slate-50 text-slate-700 font-semibold hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-300',
+                                    : 'border border-slate-200 bg-slate-50 text-slate-700 font-semibold hover:bg-accent-100/45 hover:text-navy-950 hover:border-accent-500',
                             ]"
                         >
                             {{ cat }}
@@ -568,7 +575,7 @@ onUnmounted(() => {
                 <!-- CUSTOMER SELECTOR HEADER (Clean card on mobile, Navy Accent Header on desktop) -->
                 <div class="shrink-0 mb-3 rounded-xl border border-slate-200/90 bg-slate-50 px-3.5 py-2.5 text-navy-950 lg:-mx-4 lg:-mt-4 lg:rounded-t-2xl lg:rounded-b-none lg:border-0 lg:bg-gradient-to-r lg:from-navy-950 lg:via-navy-900 lg:to-navy-800 lg:px-4 lg:py-3 lg:text-white flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3 min-w-0">
-                        <div class="h-9 w-9 lg:h-10 lg:w-10 rounded-xl bg-emerald-100 text-emerald-700 lg:bg-white/15 lg:border lg:border-white/25 lg:text-white flex items-center justify-center font-bold text-xs shrink-0">
+                        <div class="h-9 w-9 lg:h-10 lg:w-10 rounded-xl bg-accent-100 text-accent-700 lg:bg-white/15 lg:border lg:border-white/25 lg:text-white flex items-center justify-center font-bold text-xs shrink-0">
                             <UserIcon class="h-4 w-4" aria-hidden="true" />
                         </div>
                         <div class="min-w-0">
@@ -583,7 +590,7 @@ onUnmounted(() => {
                                 </span>
                             </div>
                             <span class="text-[11px] font-mono text-slate-500 lg:text-slate-300 block mt-0.5 truncate">
-                                {{ currentCustomer.phone || 'Pelanggan Walk-In' }}
+                                {{ currentCustomer.phone && currentCustomer.phone !== '080000000000' ? currentCustomer.phone : 'Tanpa No. HP (Walk-in)' }}
                             </span>
                         </div>
                     </div>
@@ -591,7 +598,7 @@ onUnmounted(() => {
                     <button
                         type="button"
                         @click="openCustomerModal"
-                        class="min-h-[34px] lg:min-h-[36px] px-3 lg:px-3.5 py-1.5 rounded-full border border-slate-300 bg-white hover:bg-emerald-50 hover:border-emerald-300 text-navy-950 lg:border-white/20 lg:bg-white/10 lg:hover:bg-white/20 lg:text-white text-xs font-semibold transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500"
+                        class="min-h-[34px] lg:min-h-[36px] px-3 lg:px-3.5 py-1.5 rounded-full border border-slate-300 bg-white hover:bg-accent-100/45 hover:border-accent-500 text-navy-950 lg:border-white/20 lg:bg-white/10 lg:hover:bg-white/20 lg:text-white text-xs font-semibold transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent-500"
                     >
                         Cari / Ubah
                     </button>
@@ -622,11 +629,11 @@ onUnmounted(() => {
                             <span>Subtotal Cucian</span>
                             <span class="font-mono font-semibold text-navy-950 tabular-nums">{{ formatRupiah(subtotal) }}</span>
                         </div>
-                        <div v-if="tierSurcharge > 0" class="flex justify-between text-xs text-emerald-700">
+                        <div v-if="tierSurcharge > 0" class="flex justify-between text-xs font-medium text-accent-700">
                             <span>Kecepatan ({{ currentTier?.label.split(' ')[0] }})</span>
                             <span class="font-mono font-semibold tabular-nums">+{{ formatRupiah(tierSurcharge) }}</span>
                         </div>
-                        <div v-if="discountTotal > 0" class="flex justify-between text-xs text-emerald-700">
+                        <div v-if="discountTotal > 0" class="flex justify-between text-xs font-medium text-accent-700">
                             <span>Potongan Diskon</span>
                             <span class="font-mono font-semibold tabular-nums">-{{ formatRupiah(discountTotal) }}</span>
                         </div>
@@ -640,7 +647,7 @@ onUnmounted(() => {
                         type="button"
                         :disabled="cartItems.length === 0"
                         @click="openCheckoutModal"
-                        class="group relative overflow-hidden w-full min-h-[46px] rounded-xl bg-accent-500 hover:bg-accent-400 hover:-translate-y-0.5 hover:shadow-md text-navy-950 font-sans font-extrabold text-sm tracking-wide shadow-sm active:translate-y-0 active:scale-[0.985] disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none disabled:hover:translate-y-0 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500"
+                        class="group relative overflow-hidden w-full min-h-[46px] rounded-xl bg-accent-500 hover:bg-accent-400 hover:-translate-y-0.5 hover:shadow-md text-navy-950 font-sans font-extrabold text-sm tracking-wide shadow-sm active:translate-y-0 active:scale-[0.985] disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none disabled:hover:translate-y-0 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent-500"
                     >
                         <span
                             v-if="cartItems.length > 0"

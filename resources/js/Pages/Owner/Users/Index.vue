@@ -197,7 +197,7 @@ const getRoleLabel = (role: string) => {
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-surface p-5 rounded-lg border border-border shadow-xs">
                 <div>
                     <div class="flex items-center gap-2">
-                        <h1 class="text-xl font-bold font-heading text-text">Manajemen Pengguna & Staf</h1>
+                        <h2 class="text-lg sm:text-xl font-bold font-heading tracking-tight text-navy-950">Akun Kasir, Operator & Hak Akses</h2>
                         <span class="px-2.5 py-0.5 rounded-pill text-xs font-semibold bg-primary-100 text-primary-700 border border-primary-200">
                             RBAC Security
                         </span>

@@ -32,6 +32,7 @@ class Transaction extends Model
     protected $fillable = [
         'invoice_number',
         'customer_id',
+        'walk_in_name',
         'cashier_id',
         'shift_id',
         'approved_by_id',
@@ -56,7 +57,25 @@ class Transaction extends Model
         'debt_notes',
         'cancellation_reason',
         'delivery_option',
+        'payment_proof_path',
+        'payment_proof_status',
+        'payment_proof_notes',
+        'payment_proof_rejection_reason',
+        'payment_proof_uploaded_at',
     ];
+
+    /**
+     * Resolve customer display name, preferring per-order walk-in name when present.
+     */
+    public function displayCustomerName(): string
+    {
+        $walkIn = trim((string) ($this->walk_in_name ?? ''));
+        if ($walkIn !== '') {
+            return $walkIn;
+        }
+
+        return $this->customer?->name ?? 'Pelanggan Umum';
+    }
 
     /**
      * Get the attributes that should be cast.
@@ -69,6 +88,7 @@ class Transaction extends Model
             'production_status' => ProductionStatus::class,
             'payment_status' => PaymentStatus::class,
             'intake_at' => 'datetime',
+            'payment_proof_uploaded_at' => 'datetime',
             'target_completion_at' => 'datetime',
             'actual_completion_at' => 'datetime',
             'picked_up_at' => 'datetime',

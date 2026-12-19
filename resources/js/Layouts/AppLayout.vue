@@ -433,7 +433,8 @@ const userInitials = computed(() => {
         <!-- 2. Right Column: Compact Topbar + Scrollable Canvas -->
         <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-bg">
             <!-- Top Header Bar -->
-            <header class="relative h-15 shrink-0 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-[0_1px_10px_rgba(8,16,80,0.03)] px-4 sm:px-6 flex items-center justify-between gap-4 z-20">
+            <header class="relative h-15 shrink-0 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-[0_1px_10px_rgba(8,16,80,0.03)] px-4 sm:px-6 lg:pr-10 z-20 flex items-center">
+                <div class="mx-auto w-full max-w-[1440px] flex items-center justify-between gap-4">
                 <div class="flex items-center gap-3 min-w-0">
                     <!-- Mobile Toggle Button (< lg) -->
                     <button
@@ -463,6 +464,7 @@ const userInitials = computed(() => {
                 <!-- Right Controls: Optional Status Slot -->
                 <div class="flex items-center gap-2.5 shrink-0">
                     <slot name="topbar-status" />
+                </div>
                 </div>
             </header>
 

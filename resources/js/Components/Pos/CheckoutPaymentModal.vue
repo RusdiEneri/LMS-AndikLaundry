@@ -119,7 +119,7 @@ async function processOrderSubmit() {
         return;
     }
 
-    if (!props.customer?.id && props.customer?.name !== 'Pelanggan Umum') {
+    if (!props.customer?.id && !props.customer?.name?.trim()) {
         errorMessage.value = 'Pelanggan belum teridentifikasi. Silakan pilih pelanggan.';
         return;
     }
@@ -144,8 +144,13 @@ async function processOrderSubmit() {
     try {
         const csrfToken = (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)?.content;
 
+        const isWalkInCustomer = !props.customer?.phone || props.customer.phone === '080000000000' || Boolean(props.customer?.is_walk_in);
+
         const payload = {
             customer_id: props.customer?.id ?? null,
+            walk_in_name: isWalkInCustomer && props.customer?.name && props.customer.name !== 'Pelanggan Umum'
+                ? props.customer.name.trim()
+                : null,
             items: props.cartItems.map(item => ({
                 service_id: item.service.id,
                 actual_quantity: item.calculated_area ?? item.actual_qty,
@@ -204,7 +209,7 @@ async function processOrderSubmit() {
             @click.self="closeModal"
         >
             <div class="checkout-modal-card bg-surface rounded-xl max-w-xl w-full shadow-lg overflow-hidden flex flex-col max-h-[94vh]">
-            <div class="px-6 py-4 bg-bg border-b border-border flex items-center justify-between">
+            <div class="px-4 sm:px-6 py-4 bg-bg border-b border-border flex items-center justify-between gap-3">
                 <div>
                     <div class="flex items-center space-x-2">
                         <span
@@ -226,7 +231,7 @@ async function processOrderSubmit() {
                 </div>
             </div>
 
-            <div class="p-4 sm:p-6 flex-1 overflow-y-auto space-y-4">
+            <div class="pl-4 pr-2.5 sm:pl-6 sm:pr-[18px] py-4 sm:py-5 flex-1 overflow-y-auto space-y-4 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300/80">
                 <div class="p-3.5 bg-bg rounded-lg border border-border flex items-center justify-between">
                     <div class="flex items-center space-x-3 min-w-0">
                         <div class="h-9 w-9 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center font-bold text-xs shrink-0">
@@ -234,7 +239,9 @@ async function processOrderSubmit() {
                         </div>
                         <div class="truncate">
                             <span class="font-heading font-bold text-xs text-text block truncate">{{ customer?.name ?? 'Pelanggan Umum' }}</span>
-                            <span class="text-[11px] font-mono text-text-muted block truncate mt-0.5">{{ customer?.phone || 'Pelanggan Walk-In' }}</span>
+                            <span class="text-[11px] font-mono text-text-muted block truncate mt-0.5">
+                                {{ customer?.phone && customer.phone !== '080000000000' ? customer.phone : 'Tanpa No. HP (Walk-in)' }}
+                            </span>
                         </div>
                     </div>
                     <div
@@ -374,10 +381,10 @@ async function processOrderSubmit() {
                             type="button"
                             @click="setExactCash"
                             :class="[
-                                'min-h-[40px] px-2 py-1 rounded-pill border text-xs font-bold active:scale-[0.98] cursor-pointer transition-all duration-[120ms] ease-standard focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500',
+                                'min-h-[40px] px-2 py-1 rounded-pill border text-xs font-bold active:scale-[0.98] cursor-pointer transition-all duration-[120ms] ease-standard focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent-500',
                                 tenderNumber === grandTotal && grandTotal > 0
-                                    ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
-                                    : 'border-border bg-surface text-text hover:bg-emerald-50 hover:border-emerald-400 hover:text-emerald-700',
+                                    ? 'border-accent-500 bg-accent-100/65 text-navy-950'
+                                    : 'border-border bg-surface text-text hover:bg-accent-100/45 hover:border-accent-500 hover:text-navy-950',
                             ]"
                         >
                             Uang Pas
@@ -388,10 +395,10 @@ async function processOrderSubmit() {
                             type="button"
                             @click="setPresetTender(preset)"
                             :class="[
-                                'min-h-[40px] px-2 py-1 rounded-pill border text-xs font-mono font-bold active:scale-[0.98] cursor-pointer transition-all duration-[120ms] ease-standard focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500 tabular-nums',
+                                'min-h-[40px] px-2 py-1 rounded-pill border text-xs font-mono font-bold active:scale-[0.98] cursor-pointer transition-all duration-[120ms] ease-standard focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent-500 tabular-nums',
                                 tenderNumber === preset
-                                    ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
-                                    : 'border-border bg-surface text-text hover:bg-emerald-50 hover:border-emerald-400 hover:text-emerald-700',
+                                    ? 'border-accent-500 bg-accent-100/65 text-navy-950'
+                                    : 'border-border bg-surface text-text hover:bg-accent-100/45 hover:border-accent-500 hover:text-navy-950',
                             ]"
                         >
                             {{ preset >= 1000 ? `${preset / 1000}k` : preset }}
@@ -404,7 +411,7 @@ async function processOrderSubmit() {
                             v-model="orderNotes"
                             type="text"
                             placeholder="Contoh: Titip hanger 2 buah / pakaian wangi ekstra"
-                            class="min-h-[42px] w-full rounded-md border border-border bg-surface px-3.5 py-2 text-xs font-medium text-text placeholder:text-text-muted focus-visible:outline-none focus-visible:border-emerald-600 focus-visible:ring-3 focus-visible:ring-emerald-100 transition-all duration-[120ms] ease-standard"
+                            class="min-h-[42px] w-full rounded-md border border-border bg-surface px-3.5 py-2 text-xs font-medium text-text placeholder:text-text-muted focus-visible:outline-none focus-visible:border-accent-600 focus-visible:ring-3 focus-visible:ring-accent-100 transition-all duration-[120ms] ease-standard"
                         />
                     </div>
 
@@ -426,7 +433,7 @@ async function processOrderSubmit() {
                         <button
                             type="button"
                             @click="isQrisZoomed = true"
-                            class="group relative flex justify-center rounded-xl p-2 bg-surface border border-border shadow-sm hover:border-emerald-400 hover:shadow-md transition-all duration-200 cursor-zoom-in focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500"
+                            class="group relative flex justify-center rounded-xl p-2 bg-surface border border-border shadow-sm hover:border-accent-500 hover:shadow-md transition-all duration-200 cursor-zoom-in focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent-500"
                             title="Klik untuk memperbesar QRIS"
                         >
                             <img
@@ -440,7 +447,7 @@ async function processOrderSubmit() {
                             <button
                                 type="button"
                                 @click="isQrisZoomed = true"
-                                class="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-bold rounded-pill border border-slate-300 bg-surface hover:bg-emerald-50 hover:border-emerald-400 hover:text-emerald-700 text-navy-950 transition-all duration-[150ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500"
+                                class="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-bold rounded-pill border border-slate-300 bg-surface hover:bg-accent-100/45 hover:border-accent-500 hover:text-navy-950 text-navy-950 transition-all duration-[150ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent-500"
                             >
                                 <Maximize2 class="h-3.5 w-3.5" aria-hidden="true" />
                                 <span>Tampilan Penuh</span>
@@ -455,23 +462,29 @@ async function processOrderSubmit() {
                                     <span class="text-text-muted font-medium">E-Wallet DANA:</span>
                                     <span class="font-mono font-semibold text-text">Scan QRIS / Akun Toko</span>
                                 </div>
-                                <div class="flex items-center justify-between">
-                                    <span class="text-text-muted font-medium">Bank Mandiri:</span>
-                                    <span class="font-mono font-semibold text-text">Tersedia Transfer Mandiri</span>
-                                </div>
                             </div>
                             <span class="text-[11px] text-text-muted block mt-1.5">Dukung Semua E-Wallet (DANA, GoPay, OVO, ShopeePay) & M-Banking GPN</span>
                         </div>
                     </div>
 
+                    <div>
+                        <label class="overline-label text-text-muted mb-1 block">Catatan Struk (Opsional)</label>
+                        <input
+                            v-model="orderNotes"
+                            type="text"
+                            placeholder="Contoh: Titip hanger 2 buah / pakaian wangi ekstra"
+                            class="min-h-[42px] w-full rounded-md border border-border bg-surface px-3.5 py-2 text-xs font-medium text-text placeholder:text-text-muted focus-visible:outline-none focus-visible:border-emerald-600 focus-visible:ring-3 focus-visible:ring-emerald-100 transition-all duration-[120ms] ease-standard"
+                        />
+                    </div>
+
                     <label
-                        class="flex items-start space-x-3 p-3.5 rounded-lg border cursor-pointer transition-all duration-[120ms] ease-standard select-none focus-within:ring-3 focus-within:ring-emerald-500"
-                        :class="isQrisVerified ? 'bg-emerald-50 border-emerald-500 text-emerald-950' : 'bg-surface border-border text-navy-950 hover:bg-emerald-50/50 hover:border-emerald-300'"
+                        class="flex items-start space-x-3 p-3.5 rounded-lg border cursor-pointer transition-all duration-[120ms] ease-standard select-none"
+                        :class="isQrisVerified ? 'bg-accent-100/65 border-accent-500 text-navy-950' : 'bg-surface border-border text-navy-950 hover:bg-accent-100/40 hover:border-accent-500'"
                     >
                         <input
                             v-model="isQrisVerified"
                             type="checkbox"
-                            class="h-4 w-4 mt-0.5 rounded border-border accent-emerald-600 cursor-pointer"
+                            class="h-4 w-4 mt-0.5 rounded border-border accent-accent-600 cursor-pointer"
                         />
                         <div class="text-xs leading-snug">
                             <span class="font-bold block">Verifikasi Pembayaran QRIS Masuk</span>
@@ -485,18 +498,18 @@ async function processOrderSubmit() {
 
                 <div v-else class="space-y-3.5 p-4 bg-bg rounded-lg border border-border">
                     <div class="p-4 bg-surface rounded-lg border border-border shadow-sm space-y-1.5">
-                        <div class="flex items-center justify-between">
-                            <span class="overline-label text-text flex items-center space-x-1.5">
-                                <Clock class="h-3.5 w-3.5 text-primary-600" />
-                                <span>Status: Belum Lunas (Bayar Nanti)</span>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="overline-label text-text flex items-center gap-1.5 min-w-0">
+                                <Clock class="h-3.5 w-3.5 shrink-0 text-primary-600" />
+                                <span>Status: Belum Lunas</span>
                             </span>
-                            <span class="overline-label bg-primary-100 text-primary-700 px-2.5 py-0.5 rounded-pill">
+                            <span class="overline-label shrink-0 whitespace-nowrap bg-primary-100 text-primary-700 px-2.5 py-1 rounded-pill">
                                 Bayar Pas Ambil
                             </span>
                         </div>
-                        <div class="flex items-baseline justify-between pt-2 border-t border-border">
+                        <div class="flex items-baseline justify-between gap-3 pt-2 border-t border-border">
                             <span class="text-xs text-text-muted font-medium">Total Tagihan Saat Pengambilan:</span>
-                            <span class="text-2xl font-mono font-bold text-navy-950 tabular-nums">{{ formatRupiah(grandTotal) }}</span>
+                            <span class="text-2xl font-mono font-bold text-navy-950 tabular-nums shrink-0 whitespace-nowrap">{{ formatRupiah(grandTotal) }}</span>
                         </div>
                     </div>
 
@@ -519,7 +532,7 @@ async function processOrderSubmit() {
                     </div>
                 </div>
 
-                <div v-if="paymentMethod !== 'cash' || paymentTiming === 'unpaid'">
+                <div v-if="paymentTiming === 'unpaid'">
                     <label class="overline-label text-text-muted mb-1 block">Catatan Struk (Opsional)</label>
                     <input
                         v-model="orderNotes"
@@ -530,7 +543,7 @@ async function processOrderSubmit() {
                 </div>
             </div>
 
-            <div class="p-4 sm:p-5 bg-bg border-t border-border flex items-center space-x-3">
+            <div class="px-4 sm:px-6 py-4 bg-bg border-t border-border flex items-center space-x-3">
                 <button
                     type="button"
                     @click="closeModal"
@@ -542,21 +555,10 @@ async function processOrderSubmit() {
                     type="button"
                     :disabled="isSubmitting || (paymentTiming === 'paid' && (isCashUnderpaid || (paymentMethod === 'qris' && !isQrisVerified)))"
                     @click="processOrderSubmit"
-                    :class="[
-                        'min-h-[44px] flex-1 px-5 py-2 rounded-pill text-sm font-bold uppercase tracking-wider shadow-sm active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center space-x-2 cursor-pointer transition-all duration-[120ms] ease-standard focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500',
-                        paymentTiming === 'unpaid'
-                            ? 'bg-accent-500 hover:bg-accent-600 text-navy-950'
-                            : 'bg-success hover:bg-success/90 text-white'
-                    ]"
+                    class="min-h-[44px] flex-1 px-5 py-2 rounded-pill bg-accent-500 hover:bg-accent-400 text-navy-950 text-sm font-extrabold uppercase tracking-wider shadow-sm active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center space-x-2 cursor-pointer transition-all duration-[120ms] ease-standard focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent-500"
                 >
                     <Loader2 v-if="isSubmitting" class="h-4 w-4 animate-spin" />
-                    <span v-else>
-                        {{
-                            paymentTiming === 'unpaid'
-                                ? 'SIMPAN ORDER (BAYAR PAS AMBIL) & CETAK STRUK'
-                                : (paymentMethod === 'qris' ? 'KONFIRMASI QRIS & CETAK STRUK' : 'LUNAS TUNAI & CETAK STRUK')
-                        }}
-                    </span>
+                    <span v-else>CETAK STRUK</span>
                 </button>
             </div>
         </div>
@@ -581,7 +583,7 @@ async function processOrderSubmit() {
                 </button>
 
                 <div class="text-center mb-3 pr-6">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-accent-700 bg-accent-100 border border-accent-500/40 px-2.5 py-0.5 rounded-full">
                         Scan QRIS Pembayaran
                     </span>
                     <div class="font-sans font-extrabold text-xl text-navy-950 mt-1.5 tabular-nums">

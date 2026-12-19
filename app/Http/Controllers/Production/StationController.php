@@ -64,8 +64,10 @@ class StationController extends Controller
             return [
                 'id' => $order->id,
                 'invoice_number' => $order->invoice_number,
-                'customer_name' => $order->customer?->name ?? 'Pelanggan Walk-In',
-                'customer_phone' => $order->customer?->phone,
+                'customer_name' => $order->displayCustomerName(),
+                'customer_phone' => ($order->customer?->phone === '080000000000' || ! empty($order->walk_in_name))
+                    ? null
+                    : $order->customer?->phone,
                 'items_summary' => $itemsSummary,
                 'stage' => $stage,
                 'status_label' => match ($stage) {
@@ -75,6 +77,7 @@ class StationController extends Controller
                 },
                 'delivery_option' => $order->delivery_option ?? 'pickup',
                 'payment_status' => $payStatus,
+                'payment_proof_status' => $order->payment_proof_status,
                 'outstanding_balance' => (float) $order->outstanding_balance,
                 'can_release' => $this->productionStatusService->canRelease($order),
                 'intake_label' => $order->intake_at?->format('d M · H:i') ?? '-',

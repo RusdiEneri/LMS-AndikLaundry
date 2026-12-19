@@ -8,8 +8,10 @@ use App\Models\Transaction;
 use App\Support\PhoneFormatter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReceiptController extends Controller
 {
@@ -137,12 +139,21 @@ class ReceiptController extends Controller
             'staging_rack' => $transaction->staging_rack,
             'notes' => $transaction->notes,
             'delivery_option' => $transaction->delivery_option,
+            'payment_proof_status' => $transaction->payment_proof_status,
+            'payment_proof_url' => $transaction->payment_proof_path
+                ? "/receipts/{$transaction->invoice_number}/payment-proof?v=".($transaction->payment_proof_uploaded_at?->timestamp ?? time())
+                : null,
+            'payment_proof_notes' => $transaction->payment_proof_notes,
+            'payment_proof_rejection_reason' => $transaction->payment_proof_rejection_reason,
+            'payment_proof_uploaded_at' => $transaction->payment_proof_uploaded_at?->toISOString(),
             'customer' => [
                 'id' => $isStaffViewer ? $transaction->customer?->id : null,
-                'name' => $transaction->customer?->name ?? 'Pelanggan Umum',
-                'phone' => $isStaffViewer
-                    ? ($transaction->customer?->phone ?? '')
-                    : $this->maskPhone($transaction->customer?->phone),
+                'name' => $transaction->displayCustomerName(),
+                'phone' => ($transaction->customer?->phone === '080000000000' || ! empty($transaction->walk_in_name))
+                    ? ''
+                    : ($isStaffViewer
+                        ? ($transaction->customer?->phone ?? '')
+                        : $this->maskPhone($transaction->customer?->phone)),
                 'phone_normalized' => $isStaffViewer ? ($transaction->customer?->phone_normalized ?? '') : '',
                 'address' => $isStaffViewer ? ($transaction->customer?->address ?? '') : '',
             ],
@@ -204,6 +215,67 @@ class ReceiptController extends Controller
         return Inertia::render('Receipt/Show', [
             'order' => $orderData,
             'store_info' => $storeInfo,
+            'is_admin_view' => $isStaffViewer && $request->routeIs('nota.show'),
         ]);
+    }
+
+    /**
+     * Public endpoint for customer to upload QRIS payment proof on unpaid receipt.
+     */
+    public function uploadPaymentProof(Request $request, string $invoice_number): JsonResponse
+    {
+        $transaction = Transaction::where('invoice_number', $invoice_number)->firstOrFail();
+
+        if ((float) $transaction->outstanding_balance <= 0) {
+            return response()->json([
+                'message' => 'Tagihan nota ini sudah lunas.',
+            ], 422);
+        }
+
+        $validated = $request->validate([
+            'proof_image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'notes' => ['nullable', 'string', 'max:255'],
+        ], [
+            'proof_image.required' => 'Foto/screenshot bukti transfer wajib dipilih.',
+            'proof_image.image' => 'File harus berupa gambar.',
+            'proof_image.mimes' => 'Format gambar yang didukung: JPG, JPEG, PNG, atau WEBP.',
+            'proof_image.max' => 'Ukuran gambar maksimal 4 MB.',
+        ]);
+
+        if ($transaction->payment_proof_path && Storage::disk('public')->exists($transaction->payment_proof_path)) {
+            Storage::disk('public')->delete($transaction->payment_proof_path);
+        }
+
+        $path = $request->file('proof_image')->store('payment-proofs', 'public');
+
+        $transaction->update([
+            'payment_proof_path' => $path,
+            'payment_proof_status' => 'pending',
+            'payment_proof_notes' => isset($validated['notes']) ? trim((string) $validated['notes']) ?: null : null,
+            'payment_proof_rejection_reason' => null,
+            'payment_proof_uploaded_at' => now(),
+        ]);
+
+        return response()->json([
+            'message' => 'Bukti pembayaran berhasil dikirim. Menunggu verifikasi admin.',
+            'data' => [
+                'payment_proof_status' => $transaction->payment_proof_status,
+                'payment_proof_url' => "/receipts/{$transaction->invoice_number}/payment-proof?v=".$transaction->payment_proof_uploaded_at->timestamp,
+            ],
+        ], 201);
+    }
+
+    /**
+     * Stream stored payment proof image safely without relying on storage symlink.
+     */
+    public function showPaymentProof(string $invoice_number): StreamedResponse
+    {
+        $transaction = Transaction::where('invoice_number', $invoice_number)->firstOrFail();
+
+        if (! $transaction->payment_proof_path || ! Storage::disk('public')->exists($transaction->payment_proof_path)) {
+            abort(404, 'Bukti pembayaran tidak ditemukan.');
+        }
+
+        return Storage::disk('public')->response($transaction->payment_proof_path);
     }
 }

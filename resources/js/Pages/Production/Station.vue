@@ -28,6 +28,7 @@ interface StationOrder {
     status_label: string;
     delivery_option: 'pickup' | 'delivery' | string;
     payment_status: string;
+    payment_proof_status?: 'pending' | 'approved' | 'rejected' | null;
     outstanding_balance: number;
     can_release: boolean;
     intake_label: string;
@@ -148,40 +149,43 @@ async function transitionOrder(order: StationOrder, toStatus: 'selesai' | 'sudah
 function stageBadgeClass(stage: StationOrder['stage']): string {
     switch (stage) {
         case 'selesai':
-            return 'bg-accent-100 text-navy-950 border-accent-500/35';
+            return 'bg-accent-100 text-accent-700 border-accent-500/45';
         case 'sudah_diambil':
-            return 'bg-bg text-text-muted border-border';
+            return 'bg-slate-200/80 text-navy-950 border-slate-300';
         default:
-            return 'bg-primary-100 text-navy-900 border-primary-500/25';
+            return 'bg-primary-100 text-primary-700 border-primary-500/35';
     }
+}
+
+function stageCardClass(stage: StationOrder['stage']): string {
+    switch (stage) {
+        case 'selesai':
+            return 'border-accent-500/45 bg-accent-100/20';
+        case 'sudah_diambil':
+            return 'border-slate-200 bg-slate-50/70';
+        default:
+            return 'border-primary-500/40 bg-primary-100/20';
+    }
+}
+
+function filterTabClass(isActive: boolean): string {
+    return isActive
+        ? 'bg-accent-500 text-navy-950 font-extrabold shadow-xs hover:bg-accent-400'
+        : 'border border-slate-200 bg-slate-50 text-slate-700 font-semibold hover:bg-accent-100/45 hover:text-navy-950 hover:border-accent-500';
 }
 </script>
 
 <template>
     <AppLayout title="Progres Cucian">
         <div class="space-y-5">
-            <!-- Header Band (Consistent with Dashboard Band 1) -->
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                    <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-primary-700">
-                        Operasional
-                    </p>
-                    <h1 class="mt-1 font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-navy-950">
-                        Progres Cucian
-                    </h1>
-                    <p class="mt-1 text-sm text-text-muted">
-                        Pantau cucian masuk, tandai selesai, dan konfirmasi pengambilan pelanggan.
-                    </p>
-                </div>
-
-                <Link
-                    v-if="canAccessPos"
-                    href="/pos"
-                    class="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-accent-500 hover:bg-accent-400 px-4 text-xs font-sans font-extrabold text-navy-950 shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500 self-start sm:self-auto"
-                >
-                    <Store class="h-4 w-4" aria-hidden="true" />
-                    <span>Buka Kasir POS</span>
-                </Link>
+            <!-- Compact Page Context (no duplicate title or Operasional label) -->
+            <div>
+                <h2 class="font-heading text-lg sm:text-xl font-bold tracking-tight text-navy-950">
+                    Antrean & Status Cucian
+                </h2>
+                <p class="mt-0.5 text-xs sm:text-sm text-text-muted">
+                    Pantau cucian masuk, tandai selesai, dan konfirmasi pengambilan pelanggan.
+                </p>
             </div>
 
             <!-- 3-Column Summary Strip (Consistent with Dashboard Band 3) -->
@@ -278,10 +282,8 @@ function stageBadgeClass(stage: StationOrder['stage']): string {
                         :aria-selected="activeFilter === tab.key"
                         @click="activeFilter = tab.key"
                         :class="[
-                            'min-h-[38px] rounded-full px-4 py-1.5 text-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500',
-                            activeFilter === tab.key
-                                ? 'bg-accent-500 text-navy-950 font-extrabold shadow-xs'
-                                : 'border border-slate-200 bg-slate-50 text-slate-700 font-semibold hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-300',
+                            'min-h-[38px] rounded-full px-4 py-1.5 text-xs transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent-500',
+                            filterTabClass(activeFilter === tab.key),
                         ]"
                     >
                         {{ tab.label }}
@@ -310,7 +312,10 @@ function stageBadgeClass(stage: StationOrder['stage']): string {
                 <article
                     v-for="order in filteredOrders"
                     :key="order.id"
-                    class="flex flex-col justify-between rounded-lg border border-border bg-surface p-4 shadow-xs space-y-3.5"
+                    :class="[
+                        'flex flex-col justify-between rounded-lg border p-4 shadow-xs space-y-3.5 transition-colors',
+                        stageCardClass(order.stage),
+                    ]"
                 >
                     <div class="space-y-2.5">
                         <div class="flex items-start justify-between gap-2">
@@ -351,6 +356,13 @@ function stageBadgeClass(stage: StationOrder['stage']): string {
                             </span>
 
                             <span
+                                v-if="order.outstanding_balance > 0 && order.payment_proof_status === 'pending'"
+                                class="inline-flex items-center gap-1 rounded-pill border border-amber-300 bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900"
+                            >
+                                Perlu ACC QRIS
+                            </span>
+
+                            <span
                                 class="font-semibold"
                                 :class="order.outstanding_balance > 0 ? 'text-danger' : 'text-accent-700'"
                             >
@@ -373,7 +385,7 @@ function stageBadgeClass(stage: StationOrder['stage']): string {
                     <div class="pt-3 border-t border-border flex items-center justify-between gap-2.5">
                         <Link
                             :href="`/nota/${order.invoice_number}`"
-                            class="inline-flex min-h-[42px] items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-xs font-semibold text-navy-950 transition-colors hover:bg-emerald-50 hover:border-emerald-300 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500"
+                            class="inline-flex min-h-[42px] items-center justify-center rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-navy-950 transition-all duration-200 hover:-translate-y-0.5 hover:bg-accent-100/40 hover:border-accent-500 hover:shadow-xs active:translate-y-0 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent-500"
                         >
                             Detail Nota
                         </Link>
@@ -383,10 +395,14 @@ function stageBadgeClass(stage: StationOrder['stage']): string {
                             type="button"
                             :disabled="updatingOrderId === order.id"
                             @click="transitionOrder(order, 'selesai')"
-                            class="flex-1 inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-accent-500 hover:bg-accent-400 px-4 text-xs font-sans font-extrabold text-navy-950 shadow-xs transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500"
+                            class="group relative overflow-hidden flex-1 inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-primary-500/60 bg-primary-100 hover:bg-primary-500/25 px-4 text-xs font-sans font-extrabold text-navy-950 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.985] cursor-pointer disabled:opacity-60 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
                         >
-                            <CheckCircle2 class="h-4 w-4 shrink-0" aria-hidden="true" />
-                            <span>{{ updatingOrderId === order.id ? 'Menyimpan...' : 'Tandai Selesai' }}</span>
+                            <span
+                                class="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-white/45 opacity-0 transition-all duration-500 group-hover:left-[120%] group-hover:opacity-100"
+                                aria-hidden="true"
+                            />
+                            <CheckCircle2 class="relative h-4 w-4 shrink-0 transition-transform duration-200 group-hover:scale-110" aria-hidden="true" />
+                            <span class="relative">{{ updatingOrderId === order.id ? 'Menyimpan...' : 'Tandai Selesai' }}</span>
                         </button>
 
                         <button
@@ -394,10 +410,14 @@ function stageBadgeClass(stage: StationOrder['stage']): string {
                             type="button"
                             :disabled="updatingOrderId === order.id"
                             @click="transitionOrder(order, 'sudah_diambil')"
-                            class="flex-1 inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-accent-500 hover:bg-accent-400 px-4 text-xs font-sans font-extrabold text-navy-950 shadow-xs transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500"
+                            class="group relative overflow-hidden flex-1 inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-accent-500 hover:bg-accent-400 px-4 text-xs font-sans font-extrabold text-navy-950 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.985] cursor-pointer disabled:opacity-60 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent-500"
                         >
-                            <PackageCheck class="h-4 w-4 shrink-0" aria-hidden="true" />
-                            <span>{{ updatingOrderId === order.id ? 'Menyimpan...' : 'Sudah Diambil' }}</span>
+                            <span
+                                class="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-white/35 opacity-0 transition-all duration-500 group-hover:left-[120%] group-hover:opacity-100"
+                                aria-hidden="true"
+                            />
+                            <PackageCheck class="relative h-4 w-4 shrink-0 transition-transform duration-200 group-hover:scale-110" aria-hidden="true" />
+                            <span class="relative">{{ updatingOrderId === order.id ? 'Menyimpan...' : 'Sudah Diambil' }}</span>
                         </button>
 
                         <Link

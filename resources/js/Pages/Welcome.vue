@@ -704,6 +704,13 @@ function renderBodyPatternFrame() {
     if (!canvas || !container || typeof window === 'undefined') {
         return;
     }
+    if (window.innerWidth < 1024 || window.matchMedia('(hover: none)').matches) {
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        return;
+    }
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const width = canvas.clientWidth;
@@ -790,16 +797,10 @@ function renderBodyPatternFrame() {
                 const rotation = energy * (kind % 2 === 0 ? 0.785 : -0.65);
 
                 const alpha = Math.min(1, energy * 0.95);
-                const hoverGradient = ctx.createLinearGradient(-5, -5, 5, 5);
-                const t = Math.min(1, Math.max(0, energy));
-                // Spatial Navy -> Mint gradient across the hover radius + per-icon diagonal gradient
-                const rStart = Math.round(8 + t * 18);
-                const gStart = Math.round(16 + t * 44);
-                const bStart = Math.round(80 + t * 56);
-                hoverGradient.addColorStop(0, `rgba(${rStart}, ${gStart}, ${bStart}, ${alpha.toFixed(3)})`);
-                hoverGradient.addColorStop(0.45, `rgba(31, 60, 136, ${alpha.toFixed(3)})`);
-                hoverGradient.addColorStop(0.65, `rgba(50, 186, 157, ${alpha.toFixed(3)})`);
-                hoverGradient.addColorStop(1, `rgba(72, 217, 187, ${alpha.toFixed(3)})`);
+                const hoverGradient = ctx.createRadialGradient(0, 0, 0.4, 0, 0, 6.5);
+                hoverGradient.addColorStop(0, `rgba(72, 217, 187, ${alpha.toFixed(3)})`);
+                hoverGradient.addColorStop(0.5, `rgba(50, 186, 157, ${alpha.toFixed(3)})`);
+                hoverGradient.addColorStop(1, `rgba(8, 16, 80, ${alpha.toFixed(3)})`);
 
                 drawLaundrySymbol(
                     ctx,
@@ -869,6 +870,9 @@ function scheduleBodyPatternDraw() {
 }
 
 function handleBodyBgMove(event: MouseEvent) {
+    if (typeof window === 'undefined' || window.innerWidth < 1024 || window.matchMedia('(hover: none)').matches) {
+        return;
+    }
     const canvas = bodyPatternCanvasRef.value;
     if (canvas) {
         const canvasRect = canvas.getBoundingClientRect();
@@ -1256,7 +1260,7 @@ onBeforeUnmount(() => {
             <button
                 ref="menuButtonRef"
                 type="button"
-                class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/80 bg-white/90 text-navy-950 shadow-[0_6px_20px_rgba(8,16,80,0.10)] backdrop-blur-md transition-all hover:bg-white active:scale-95 focus-visible:outline-none lg:hidden"
+                class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/55 bg-white/45 text-navy-950 shadow-[0_6px_24px_rgba(8,16,80,0.12),inset_0_1px_0_rgba(255,255,255,0.65)] backdrop-blur-xl backdrop-saturate-150 transition-all hover:bg-white/65 active:scale-95 focus-visible:outline-none lg:hidden"
                 :aria-expanded="menuOpen"
                 aria-controls="mobile-menu"
                 :aria-label="menuOpen ? 'Tutup menu' : 'Buka menu navigasi'"
@@ -1268,11 +1272,11 @@ onBeforeUnmount(() => {
 
             <!-- Desktop Floating Pill Navbar -->
             <div
-                class="hidden h-14 items-center justify-between gap-6 rounded-full border py-2 pl-5 pr-2.5 shadow-[0_8px_30px_rgba(8,16,80,0.08)] backdrop-blur-md transition-all duration-300 lg:flex xl:gap-8"
+                class="hidden h-14 items-center justify-between gap-6 rounded-full border py-2 pl-5 pr-2.5 backdrop-blur-xl backdrop-saturate-150 transition-all duration-300 lg:flex xl:gap-8"
                 :class="
                     isScrolled
-                        ? 'border-border/90 bg-white/95 shadow-[0_12px_36px_rgba(8,16,80,0.12)]'
-                        : 'border-white/80 bg-white/90'
+                        ? 'border-white/65 bg-white/65 shadow-[0_12px_36px_rgba(8,16,80,0.14),inset_0_1px_0_rgba(255,255,255,0.75)]'
+                        : 'border-white/55 bg-white/40 shadow-[0_8px_32px_rgba(8,16,80,0.12),inset_0_1px_0_rgba(255,255,255,0.65)]'
                 "
             >
                 <!-- Logo didalam navbar -->
@@ -1299,7 +1303,7 @@ onBeforeUnmount(() => {
                         v-for="link in navLinks"
                         :key="link.href"
                         :href="link.href"
-                        class="relative whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-semibold text-slate-600 transition-all duration-200 ease-out group-hover/nav:text-slate-400 hover:bg-accent-100/60 hover:text-navy-950! active:scale-[0.97] focus-visible:outline-none after:pointer-events-none after:absolute after:bottom-1 after:left-1/2 after:h-[2px] after:w-0 after:-translate-x-1/2 after:rounded-full after:bg-accent-600 after:transition-all after:duration-200 after:ease-out hover:after:w-5"
+                        class="relative whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-semibold text-navy-950/80 transition-all duration-200 ease-out group-hover/nav:text-navy-950/45 hover:bg-white/55 hover:text-navy-950! active:scale-[0.97] focus-visible:outline-none after:pointer-events-none after:absolute after:bottom-1 after:left-1/2 after:h-[2px] after:w-0 after:-translate-x-1/2 after:rounded-full after:bg-accent-600 after:transition-all after:duration-200 after:ease-out hover:after:w-5"
                         @click.prevent="smoothScrollTo(link.href)"
                     >
                         {{ link.label }}

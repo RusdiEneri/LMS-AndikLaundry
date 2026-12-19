@@ -48,7 +48,7 @@ class CustomerReceivablesService
                 $agingBadge = 'destructive';
             }
 
-            $customerName = $txn->customer?->name ?? 'Pelanggan Walk-In';
+            $customerName = $txn->displayCustomerName();
             $customerPhone = $txn->customer?->phone ?? '';
 
             $debtors[] = [
@@ -62,6 +62,7 @@ class CustomerReceivablesService
                 'total_amount' => (float) $txn->total_amount,
                 'paid_amount' => (float) $txn->paid_amount,
                 'outstanding_balance' => $balance,
+                'payment_proof_status' => $txn->payment_proof_status,
                 'aging_label' => $agingLabel,
                 'aging_badge' => $agingBadge,
             ];

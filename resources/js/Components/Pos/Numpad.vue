@@ -49,7 +49,7 @@ function onKeyClick(key: string) {
             v-for="key in ['7', '8', '9', '4', '5', '6', '1', '2', '3']"
             :key="key"
             type="button"
-            class="inline-flex h-12 items-center justify-center rounded-md border border-border bg-surface font-heading text-base font-bold text-text hover:bg-emerald-50 hover:border-emerald-500 hover:text-emerald-800 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500 transition-all duration-[120ms] ease-standard cursor-pointer shadow-sm"
+            class="inline-flex h-12 items-center justify-center rounded-md border border-border bg-surface font-heading text-base font-bold text-text hover:bg-accent-100/50 hover:border-accent-500 hover:text-navy-950 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent-500 transition-all duration-[120ms] ease-standard cursor-pointer shadow-sm"
             @click="onKeyClick(key)"
         >
             {{ key }}
@@ -57,7 +57,7 @@ function onKeyClick(key: string) {
 
         <button
             type="button"
-            class="inline-flex h-12 items-center justify-center rounded-md border border-border bg-surface font-heading text-base font-bold text-text hover:bg-emerald-50 hover:border-emerald-500 hover:text-emerald-800 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500 transition-all duration-[120ms] ease-standard cursor-pointer shadow-sm"
+            class="inline-flex h-12 items-center justify-center rounded-md border border-border bg-surface font-heading text-base font-bold text-text hover:bg-accent-100/50 hover:border-accent-500 hover:text-navy-950 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent-500 transition-all duration-[120ms] ease-standard cursor-pointer shadow-sm"
             @click="onKeyClick('0')"
         >
             0
@@ -65,7 +65,7 @@ function onKeyClick(key: string) {
         <button
             type="button"
             :disabled="!allowDecimal"
-            class="inline-flex h-12 items-center justify-center rounded-md border border-border bg-surface text-xl text-text hover:bg-emerald-50 hover:border-emerald-500 hover:text-emerald-800 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500 disabled:pointer-events-none disabled:opacity-30 transition-all duration-[120ms] ease-standard cursor-pointer shadow-sm"
+            class="inline-flex h-12 items-center justify-center rounded-md border border-border bg-surface text-xl text-text hover:bg-accent-100/50 hover:border-accent-500 hover:text-navy-950 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent-500 disabled:pointer-events-none disabled:opacity-30 transition-all duration-[120ms] ease-standard cursor-pointer shadow-sm"
             @click="onKeyClick('.')"
             aria-label="Titik desimal"
         >

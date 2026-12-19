@@ -168,12 +168,12 @@ function deleteSelectedItems() {
             <button
                 type="button"
                 @click="toggleSelectAll"
-                class="inline-flex items-center gap-2 text-xs font-semibold text-navy-950 hover:text-emerald-700 transition-colors cursor-pointer"
+                class="inline-flex items-center gap-2 text-xs font-semibold text-navy-950 hover:text-accent-700 transition-colors cursor-pointer"
             >
                 <span
                     :class="[
                         'h-4 w-4 rounded flex items-center justify-center border transition-colors',
-                        allSelected ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-slate-300',
+                        allSelected ? 'bg-accent-500 border-accent-500 text-navy-950' : 'bg-white border-slate-300',
                     ]"
                 >
                     <Check v-if="allSelected" class="h-3 w-3 stroke-[3]" />
@@ -197,7 +197,7 @@ function deleteSelectedItems() {
                 v-if="items.length === 0"
                 class="py-3.5 px-4 flex flex-col items-center justify-center text-text-muted text-xs text-center border border-dashed border-border rounded-md bg-bg"
             >
-                <div class="h-8 w-8 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/70 flex items-center justify-center mb-1.5">
+                <div class="h-8 w-8 rounded-lg bg-accent-100 text-accent-700 border border-accent-500/30 flex items-center justify-center mb-1.5">
                     <Scale class="h-4 w-4" aria-hidden="true" />
                 </div>
                 <span class="font-semibold text-navy-950 text-xs">Keranjang cucian masih kosong</span>
@@ -253,7 +253,7 @@ function deleteSelectedItems() {
                         <button
                             type="button"
                             @click="handleQtyStep(idx, -1)"
-                            class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-bg text-text hover:bg-emerald-50 hover:border-emerald-400 hover:text-emerald-700 transition-all duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500"
+                            class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-bg text-text hover:bg-accent-100/50 hover:border-accent-500 hover:text-accent-700 transition-all duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent-500"
                             aria-label="Kurangi berat / jumlah"
                         >
                             <Minus class="h-3.5 w-3.5" />
@@ -274,7 +274,7 @@ function deleteSelectedItems() {
                         <button
                             type="button"
                             @click="handleQtyStep(idx, 1)"
-                            class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-bg text-text hover:bg-emerald-50 hover:border-emerald-400 hover:text-emerald-700 transition-all duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500"
+                            class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-bg text-text hover:bg-accent-100/50 hover:border-accent-500 hover:text-accent-700 transition-all duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent-500"
                             aria-label="Tambah berat / jumlah"
                         >
                             <Plus class="h-3.5 w-3.5" />
@@ -322,7 +322,7 @@ function deleteSelectedItems() {
                 >
                     <span class="block text-xs leading-snug">{{ tier.label }}</span>
                     <span class="block text-[11px] text-text-muted font-mono mt-0.5 tabular-nums">
-                        {{ tier.surcharge > 0 ? `+${formatRupiah(tier.surcharge)}` : 'Tarif Standar' }}
+                        {{ tier.surcharge > 0 ? `+${formatRupiah(tier.surcharge)}/kg` : 'Tarif Standar' }}
                     </span>
                 </button>
             </div>
