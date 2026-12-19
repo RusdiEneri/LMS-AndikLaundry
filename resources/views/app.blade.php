@@ -142,9 +142,10 @@
                         ],
                         [
                             '@type' => 'WebSite',
-                            '@id' => $canonicalUrl . '#website',
-                            'url' => $canonicalUrl,
+                            '@id' => rtrim($canonicalUrl, '/') . '/#website',
+                            'url' => rtrim($canonicalUrl, '/') . '/',
                             'name' => $storeNameVal,
+                            'alternateName' => ['andiklaundry.web.id', 'Andik Laundry Hendrosari'],
                             'inLanguage' => 'id-ID',
                             'potentialAction' => [
                                 '@type' => 'SearchAction',
