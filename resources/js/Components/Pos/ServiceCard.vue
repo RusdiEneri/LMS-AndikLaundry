@@ -68,12 +68,12 @@ const innerShapeClass = computed(() => {
         return 'bg-navy-900/[0.06] border border-navy-900/10';
     }
     if (name.includes('setrika')) {
-        return 'bg-emerald-500/[0.09] border border-emerald-500/15';
+        return 'bg-accent-500/[0.09] border border-accent-500/20';
     }
     if (name.includes('kering')) {
         return 'bg-sky-500/[0.09] border border-sky-500/15';
     }
-    return 'bg-teal-500/[0.09] border border-teal-500/15';
+    return 'bg-accent-500/[0.09] border border-accent-500/20';
 });
 
 function handleClick(event: MouseEvent) {

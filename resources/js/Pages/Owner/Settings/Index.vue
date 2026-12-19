@@ -124,7 +124,6 @@ const defaultReadyTemplate = `*{{store_name}}*
 Kabar gembira Kak *{{customer_name}}*! Cucian Anda telah *SELESAI* dan siap diambil. ✨
 
 📄 *No. Nota:* {{invoice_number}}
-🏷️ *Lokasi Rak:* *{{rack_location}}*
 📌 *Status Pembayaran:* {{status_text}}
 
 🔗 *Lihat Nota Digital:*
@@ -739,7 +738,7 @@ const submitSettings = () => {
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-surface p-4 sm:p-5 rounded-2xl border border-border shadow-xs lg:shadow-sm">
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <h1 class="font-display text-xl sm:text-3xl font-extrabold tracking-tight text-navy-900">Pengaturan Toko & Bisnis</h1>
+                            <h2 class="font-heading text-lg sm:text-xl font-bold tracking-tight text-navy-950">Konfigurasi Operasional, Harga & Perangkat</h2>
                             <span class="px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-bold uppercase tracking-wider bg-accent-100 text-accent-700">
                                 Owner Control
                             </span>

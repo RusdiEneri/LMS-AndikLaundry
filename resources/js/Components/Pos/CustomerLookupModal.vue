@@ -13,6 +13,7 @@ export interface CustomerData {
     total_orders_count?: number;
     total_spend?: number | string;
     outstanding_receivables?: number | string;
+    is_walk_in?: boolean;
 }
 
 interface Props {
@@ -46,8 +47,21 @@ const newAddress = ref('');
 const newNotes = ref('');
 const isSubmitting = ref(false);
 const formError = ref('');
+const showWalkInNameInput = ref(false);
+const walkInName = ref('');
+const walkInError = ref('');
 
 let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+
+watch(() => props.isOpen, (open) => {
+    if (open) {
+        showWalkInNameInput.value = false;
+        walkInError.value = '';
+        walkInName.value = props.currentCustomer?.is_walk_in && props.currentCustomer.name !== 'Pelanggan Umum'
+            ? props.currentCustomer.name
+            : '';
+    }
+});
 
 watch(searchQuery, (newVal) => {
     if (debounceTimer) clearTimeout(debounceTimer);
@@ -87,16 +101,25 @@ function selectCustomer(cust: CustomerData) {
 }
 
 function selectWalkIn() {
-    if (props.defaultCustomer && props.defaultCustomer.id) {
-        emits('select', { ...props.defaultCustomer });
-    } else {
-        emits('select', {
-            id: props.defaultCustomer?.id ?? null,
-            name: props.defaultCustomer?.name ?? 'Pelanggan Umum',
-            phone: props.defaultCustomer?.phone ?? '',
-            outstanding_receivables: props.defaultCustomer?.outstanding_receivables ?? 0,
-        });
+    walkInError.value = '';
+    showWalkInNameInput.value = true;
+}
+
+function confirmWalkIn() {
+    const trimmedName = walkInName.value.trim();
+    if (!trimmedName) {
+        walkInError.value = 'Nama pelanggan wajib diisi agar mudah dikenali di nota.';
+        return;
     }
+
+    emits('select', {
+        id: props.defaultCustomer?.id ?? null,
+        name: trimmedName,
+        phone: '',
+        is_walk_in: true,
+        outstanding_receivables: 0,
+    });
+    showWalkInNameInput.value = false;
     closeModal();
 }
 
@@ -225,24 +248,51 @@ function closeModal() {
                     </div>
                 </div>
 
-                <button
-                    type="button"
-                    @click="selectWalkIn"
-                    class="w-full text-left p-3.5 rounded-lg border border-border bg-bg hover:bg-primary-100/40 transition-all duration-[120ms] ease-standard flex items-center justify-between cursor-pointer group focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
-                >
-                    <div class="flex items-center space-x-3">
-                        <div class="h-10 w-10 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center font-bold">
-                            <UserIcon class="h-5 w-5" />
+                <div class="w-full rounded-lg border border-border bg-bg transition-all duration-[120ms] ease-standard overflow-hidden">
+                    <button
+                        type="button"
+                        @click="selectWalkIn"
+                        class="w-full text-left p-3.5 hover:bg-primary-100/40 transition-all duration-[120ms] ease-standard flex items-center justify-between cursor-pointer group focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
+                    >
+                        <div class="flex items-center space-x-3">
+                            <div class="h-10 w-10 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center font-bold">
+                                <UserIcon class="h-5 w-5" />
+                            </div>
+                            <div>
+                                <span class="font-bold text-sm text-text block group-hover:text-primary-700 transition-colors">Pelanggan Umum (Walk-in)</span>
+                                <span class="text-xs text-text-muted font-medium">Tanpa simpan nomor HP, wajib isi nama</span>
+                            </div>
                         </div>
-                        <div>
-                            <span class="font-bold text-sm text-text block group-hover:text-primary-700 transition-colors">Pelanggan Umum (Walk-in)</span>
-                            <span class="text-xs text-text-muted font-medium">Pelanggan langsung / tanpa simpan kontak</span>
+                        <span class="text-xs font-semibold text-primary-700 px-3 py-1.5 rounded-pill bg-surface border border-border group-hover:bg-primary-600 group-hover:text-white group-hover:border-primary-600 transition-all duration-[120ms] ease-standard">
+                            Pilih
+                        </span>
+                    </button>
+
+                    <div v-if="showWalkInNameInput" class="px-3.5 pb-3.5 pt-2 border-t border-border bg-surface space-y-2">
+                        <label class="text-[11px] font-bold uppercase tracking-wider text-text block">
+                            Nama Pelanggan <span class="text-danger">*</span>
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <input
+                                v-model="walkInName"
+                                type="text"
+                                placeholder="Contoh: Pak Budi / Ibu Sari"
+                                class="min-h-[40px] flex-1 rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text placeholder:text-text-muted focus-visible:outline-none focus-visible:border-accent-500 focus-visible:ring-3 focus-visible:ring-accent-100"
+                                @keyup.enter="confirmWalkIn"
+                            />
+                            <button
+                                type="button"
+                                @click="confirmWalkIn"
+                                class="min-h-[40px] px-4 rounded-pill bg-accent-500 hover:bg-accent-400 text-navy-950 text-xs font-extrabold cursor-pointer transition-all"
+                            >
+                                Gunakan
+                            </button>
                         </div>
+                        <p v-if="walkInError" class="text-[11px] font-semibold text-danger">
+                            {{ walkInError }}
+                        </p>
                     </div>
-                    <span class="text-xs font-semibold text-primary-700 px-3 py-1.5 rounded-pill bg-surface border border-border group-hover:bg-primary-600 group-hover:text-white group-hover:border-primary-600 transition-all duration-[120ms] ease-standard">
-                        Pilih
-                    </span>
-                </button>
+                </div>
 
                 <div class="space-y-2">
                     <div v-if="searchQuery.trim().length > 0 && !isSearching && searchResults.length === 0" class="text-center py-8 text-text-muted font-medium text-xs bg-bg rounded-lg border border-dashed border-border p-5">

@@ -66,7 +66,7 @@ class DashboardController extends Controller
                 return [
                     'id' => $txn->id,
                     'invoice_number' => $txn->invoice_number,
-                    'customer_name' => $txn->customer?->name ?? 'Pelanggan Umum',
+                    'customer_name' => $txn->displayCustomerName(),
                     'status' => $statusEnum->value,
                     'status_label' => $statusEnum->label(),
                     'total_amount' => (float) $txn->total_amount,

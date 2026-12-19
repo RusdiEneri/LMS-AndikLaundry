@@ -91,7 +91,7 @@ function closeModal() {
             <div class="inspection-modal-card bg-surface rounded-2xl max-w-md w-full shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
                 <div class="px-5 py-3.5 bg-gradient-to-r from-navy-950 via-navy-900 to-navy-800 text-white flex items-center justify-between gap-3">
                     <div class="min-w-0">
-                        <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-emerald-300 bg-white/10 px-2 py-0.5 rounded-full border border-white/15">
+                        <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-accent-500 bg-white/10 px-2 py-0.5 rounded-full border border-white/15">
                             Inspeksi Awal
                         </span>
                         <h3 class="font-heading font-extrabold text-lg text-white tracking-tight mt-1 truncate">
@@ -127,7 +127,7 @@ function closeModal() {
                                 type="button"
                                 @click="decrementQty"
                                 :disabled="quantity <= 1"
-                                class="h-9 w-9 rounded-lg border border-border bg-bg hover:bg-emerald-50 hover:border-emerald-400 hover:text-emerald-700 text-text font-bold flex items-center justify-center disabled:opacity-40 cursor-pointer transition-colors duration-[120ms] ease-standard focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500"
+                                class="h-9 w-9 rounded-lg border border-border bg-bg hover:bg-accent-100/50 hover:border-accent-500 hover:text-accent-700 text-text font-bold flex items-center justify-center disabled:opacity-40 cursor-pointer transition-colors duration-[120ms] ease-standard focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent-500"
                             >
                                 <Minus class="h-4 w-4" />
                             </button>
@@ -157,7 +157,7 @@ function closeModal() {
                                 :key="chip"
                                 type="button"
                                 @click="appendDefect(chip)"
-                                class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-bg hover:bg-emerald-50 hover:border-emerald-400 hover:text-emerald-700 text-text-muted transition-all duration-[120ms] ease-standard cursor-pointer border border-border focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500"
+                                class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-bg hover:bg-accent-100/50 hover:border-accent-500 hover:text-accent-700 text-text-muted transition-all duration-[120ms] ease-standard cursor-pointer border border-border focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent-500"
                             >
                                 + {{ chip }}
                             </button>
@@ -167,7 +167,7 @@ function closeModal() {
                             v-model="conditionNotes"
                             rows="2"
                             placeholder="Contoh: Kancing copot, ada noda luntur..."
-                            class="w-full rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-medium text-text placeholder:text-text-muted focus:outline-none focus:border-emerald-600 focus:ring-3 focus:ring-emerald-100"
+                            class="w-full rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-medium text-text placeholder:text-text-muted focus:outline-none focus:border-accent-600 focus:ring-3 focus:ring-accent-100"
                         ></textarea>
                     </div>
 
@@ -177,7 +177,7 @@ function closeModal() {
                             v-model="specialInstructions"
                             type="text"
                             placeholder="Misal: Jangan diperas terlalu kencang"
-                            class="min-h-[42px] w-full rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-medium text-text placeholder:text-text-muted focus:outline-none focus:border-emerald-600 focus:ring-3 focus:ring-emerald-100"
+                            class="min-h-[42px] w-full rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-medium text-text placeholder:text-text-muted focus:outline-none focus:border-accent-600 focus:ring-3 focus:ring-accent-100"
                         />
                     </div>
                 </div>

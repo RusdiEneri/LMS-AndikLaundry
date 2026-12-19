@@ -173,7 +173,6 @@ class WhatsAppNotificationService
     {
         return "*{{store_name}} — CUCIAN SELESAI*\n\n"
             .'Halo Kak *{{customer_name}}*, cucian Anda dengan nomor nota *{{invoice_number}}* telah *SELESAI* diproses dan siap diambil/diantar.'."\n\n"
-            .'• Lokasi Rak : {{rack_location}}'."\n"
             .'• Total Tagihan : {{total_amount}}'."\n"
             .'• Status Bayar : {{payment_status}}'."\n\n"
             .'Lihat detail nota & pembayaran QRIS di sini:'."\n"
@@ -202,7 +201,6 @@ class WhatsAppNotificationService
         return "*{{store_name}} — PENGINGAT TAGIHAN*\n\n"
             .'Halo Kak *{{customer_name}}*, nota *{{invoice_number}}* memiliki sisa tagihan sebesar *{{debt_amount}}*.'."\n\n"
             .'{{paid_info}}'
-            .'Lokasi Rak: {{rack_location}}'."\n\n"
             .'Lihat detail nota digital & QRIS di sini:'."\n"
             .'{{receipt_url}}'."\n\n"
             .'Terima kasih!';

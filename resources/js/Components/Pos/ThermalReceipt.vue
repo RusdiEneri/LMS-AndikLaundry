@@ -54,8 +54,14 @@ const currentPaperWidth = ref<'58mm' | '80mm'>(
 const isCopied = ref(false);
 
 const invoiceNumber = computed(() => props.transaction?.invoice_number ?? '-');
-const customerName = computed(() => props.transaction?.customer?.name ?? 'Pelanggan Umum');
-const customerPhone = computed(() => props.transaction?.customer?.phone ?? '');
+const customerName = computed(() => props.transaction?.walk_in_name || props.transaction?.customer?.name || 'Pelanggan Umum');
+const customerPhone = computed(() => {
+    const phone = props.transaction?.customer?.phone ?? '';
+    if (!phone || phone === '080000000000' || Boolean(props.transaction?.walk_in_name)) {
+        return '';
+    }
+    return phone;
+});
 const cashierName = computed(() => props.transaction?.cashier?.name ?? 'Kasir');
 const intakeDate = computed(() => formatDateTimeIndo(props.transaction?.intake_at ?? props.transaction?.created_at));
 const targetCompletion = computed(() => formatDateTimeIndo(props.transaction?.target_completion_at));
@@ -91,12 +97,19 @@ const whatsappUrl = computed(() => {
         customerName: customerName.value,
         invoiceNumber: invoiceNumber.value,
         storeName: props.storeInfo.name,
+        intakeDate: intakeDate.value,
+        targetCompletion: targetCompletion.value,
+        deliveryLabel: deliveryOption.value === 'delivery' ? 'Antar Jemput' : 'Ambil Sendiri',
         items: items.value.map((i: any) => ({
             name: i.item_name_snapshot ?? i.name ?? 'Item Cucian',
             qty: i.actual_quantity ?? i.billed_quantity ?? 1,
             unit: i.pricing_unit_snapshot ?? i.unit ?? 'kg',
             subtotal: Number(i.subtotal_snapshot ?? 0),
         })),
+        subtotal: subtotal.value,
+        surchargeAmount: surcharge.value,
+        discountAmount: discount.value,
+        notes: props.transaction?.notes ?? undefined,
         grandTotal: grandTotal.value,
         paidAmount: paidAmount.value,
         outstandingBalance: outstandingBalance.value,
@@ -342,7 +355,7 @@ function handleNewTransaction() {
                         class="min-h-[44px] flex items-center justify-center space-x-2 rounded-pill bg-navy-800 hover:bg-navy-700 text-white font-bold text-xs uppercase tracking-wider transition-all duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
                     >
                         <Printer class="h-4 w-4" />
-                        <span>Cetak Struk [P]</span>
+                        <span>Cetak Struk </span>
                     </button>
 
                     <a

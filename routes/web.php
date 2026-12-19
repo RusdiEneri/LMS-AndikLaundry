@@ -120,6 +120,14 @@ Route::get('/receipts/{invoice_number?}', [ReceiptController::class, 'show'])
     ->middleware('throttle:receipts')
     ->name('receipts.show');
 
+Route::post('/receipts/{invoice_number}/payment-proof', [ReceiptController::class, 'uploadPaymentProof'])
+    ->middleware('throttle:receipts')
+    ->name('receipts.payment-proof.upload');
+
+Route::get('/receipts/{invoice_number}/payment-proof', [ReceiptController::class, 'showPaymentProof'])
+    ->middleware('throttle:receipts')
+    ->name('receipts.payment-proof.show');
+
 Route::get('/receipt/{orderNumber?}', [ReceiptController::class, 'show'])
     ->middleware('throttle:receipts')
     ->name('receipt.show');
@@ -180,6 +188,8 @@ Route::middleware(['auth', 'role:owner'])->group(function () {
     Route::get('/pos/orders/{id}', [TransactionController::class, 'show']);
 
     Route::post('/pos/orders/{id}/payments', [PaymentController::class, 'store'])->name('pos.payments.store');
+    Route::post('/pos/orders/{id}/payment-proof/approve', [PaymentController::class, 'approveProof'])->name('pos.payment-proof.approve');
+    Route::post('/pos/orders/{id}/payment-proof/reject', [PaymentController::class, 'rejectProof'])->name('pos.payment-proof.reject');
     Route::post('/api/pos/orders/{id}/payments', [PaymentController::class, 'store']);
     Route::post('/api/pos/transactions/{id}/payments', [PaymentController::class, 'store']);
 

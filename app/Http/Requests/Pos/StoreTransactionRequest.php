@@ -47,6 +47,7 @@ class StoreTransactionRequest extends FormRequest
     {
         return [
             'customer_id' => ['required', 'integer', 'exists:customers,id'],
+            'walk_in_name' => ['nullable', 'string', 'max:100'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.service_id' => ['required', 'integer', 'exists:services,id'],
             'items.*.service_tier_id' => ['nullable', 'integer', 'exists:service_tiers,id'],

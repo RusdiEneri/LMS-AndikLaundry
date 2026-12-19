@@ -101,7 +101,7 @@ function printDailySlip() {
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-surface p-5 rounded-lg border border-border shadow-sm print:hidden">
                 <div>
                     <div class="flex items-center space-x-2">
-                        <h1 class="text-2xl font-heading font-bold text-text tracking-tight">Rekap Kas Harian</h1>
+                        <h2 class="text-lg sm:text-xl font-heading font-bold text-navy-950 tracking-tight">Arus Kas & Laci Harian</h2>
                         <Badge variant="teal" class="text-xs">Usaha Rumahan</Badge>
                     </div>
                     <p class="text-sm text-text-muted mt-1">
