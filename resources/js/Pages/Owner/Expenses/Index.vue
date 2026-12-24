@@ -5,6 +5,7 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/Components/ui/card';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
+import SelectDropdown from '@/Components/ui/SelectDropdown.vue';
 import {
     Wallet,
     PlusCircle,
@@ -78,6 +79,20 @@ const search = ref(props.filters?.search ?? '');
 const selectedCategory = ref(props.filters?.category ?? '');
 const startDate = ref(props.filters?.start_date ?? '');
 const endDate = ref(props.filters?.end_date ?? '');
+
+const filterCategoryOptions = computed(() => [
+    { value: '', label: 'Semua Kategori' },
+    ...props.categories.map((cat) => ({ value: cat.value, label: cat.label })),
+]);
+
+const categoryOptions = computed(() =>
+    props.categories.map((cat) => ({ value: cat.value, label: cat.label })),
+);
+
+const paymentMethodOptions = [
+    { value: 'cash', label: 'Kas Tunai (Laci)' },
+    { value: 'bank_transfer', label: 'Transfer Bank' },
+];
 
 function applyFilter() {
     router.get(
@@ -197,7 +212,7 @@ function getCategoryColor(cat: string) {
                         type="button"
                         variant="default"
                         @click="isAddModalOpen = true"
-                        class="min-h-[44px] gap-2 font-bold shadow-sm"
+                        class="min-h-[44px] gap-2 font-bold shadow-sm bg-primary-600 hover:bg-primary-700 text-white"
                     >
                         <PlusCircle class="h-4 w-4" />
                         <span>Catat Pengeluaran Baru</span>
@@ -270,16 +285,13 @@ function getCategoryColor(cat: string) {
                     />
                 </div>
 
-                <select
-                    v-model="selectedCategory"
-                    @change="applyFilter"
-                    class="border border-border rounded-md px-3 py-2 text-sm font-medium text-text min-h-[44px] bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-600"
-                >
-                    <option value="">Semua Kategori</option>
-                    <option v-for="cat in categories" :key="cat.value" :value="cat.value">
-                        {{ cat.label }}
-                    </option>
-                </select>
+                <div class="w-full sm:w-52 shrink-0">
+                    <SelectDropdown
+                        v-model="selectedCategory"
+                        :options="filterCategoryOptions"
+                        @change="applyFilter"
+                    />
+                </div>
 
                 <div class="flex items-center gap-2">
                     <input
@@ -447,14 +459,10 @@ function getCategoryColor(cat: string) {
                             <label class="block text-xs font-bold text-text uppercase mb-1">
                                 Kategori *
                             </label>
-                            <select
+                            <SelectDropdown
                                 v-model="form.category"
-                                class="w-full px-4 py-2.5 rounded-md border border-border text-sm text-text min-h-[44px] bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-600"
-                            >
-                                <option v-for="cat in categories" :key="cat.value" :value="cat.value">
-                                    {{ cat.label }}
-                                </option>
-                            </select>
+                                :options="categoryOptions"
+                            />
                         </div>
 
                         <!-- Description -->
@@ -480,13 +488,10 @@ function getCategoryColor(cat: string) {
                                 <label class="block text-xs font-bold text-text uppercase mb-1">
                                     Metode Pembayaran
                                 </label>
-                                <select
+                                <SelectDropdown
                                     v-model="form.payment_method"
-                                    class="w-full px-3 py-2.5 rounded-md border border-border text-sm text-text min-h-[44px] bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-600"
-                                >
-                                    <option value="cash">Kas Tunai (Laci)</option>
-                                    <option value="bank_transfer">Transfer Bank</option>
-                                </select>
+                                    :options="paymentMethodOptions"
+                                />
                             </div>
 
                             <div>
@@ -514,7 +519,7 @@ function getCategoryColor(cat: string) {
                                 type="submit"
                                 variant="default"
                                 :disabled="form.processing"
-                                class="min-h-[44px] font-bold"
+                                class="min-h-[44px] font-bold bg-primary-600 hover:bg-primary-700 text-white"
                             >
                                 {{ form.processing ? 'Menyimpan...' : 'Simpan Pengeluaran' }}
                             </Button>

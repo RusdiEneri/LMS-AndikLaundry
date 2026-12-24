@@ -251,7 +251,7 @@ function barHeight(value: number): string {
                     </a>
                     <button
                         type="button"
-                        class="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-accent-500 hover:bg-accent-400 px-4 text-xs font-sans font-extrabold text-navy-950 shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500"
+                        class="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary-600 hover:bg-primary-700 px-4 text-xs font-sans font-extrabold text-white shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
                         @click="printSummary"
                     >
                         <Printer class="h-4 w-4" aria-hidden="true" />
@@ -273,7 +273,7 @@ function barHeight(value: number): string {
                             class="min-h-[38px] rounded-full px-4 text-xs transition-colors disabled:opacity-60 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500"
                             :class="
                                 activePreset === p.key
-                                    ? 'bg-accent-500 text-navy-950 font-extrabold shadow-xs'
+                                    ? 'bg-primary-600 text-white font-extrabold shadow-xs'
                                     : 'border border-slate-200 bg-slate-50 text-slate-700 font-semibold hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-300'
                             "
                             @click="selectPreset(p.key)"
@@ -288,7 +288,7 @@ function barHeight(value: number): string {
                             class="min-h-[38px] rounded-full px-4 text-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500"
                             :class="
                                 activePreset === 'custom'
-                                    ? 'bg-accent-500 text-navy-950 font-extrabold shadow-xs'
+                                    ? 'bg-primary-600 text-white font-extrabold shadow-xs'
                                     : 'border border-slate-200 bg-slate-50 text-slate-700 font-semibold hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-300'
                             "
                             @click="selectPreset('custom')"
@@ -333,7 +333,7 @@ function barHeight(value: number): string {
                     <button
                         type="submit"
                         :disabled="customInvalid || loading"
-                        class="min-h-[42px] cursor-pointer rounded-xl bg-accent-500 hover:bg-accent-400 px-5 text-xs font-sans font-extrabold text-navy-950 transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                        class="min-h-[42px] cursor-pointer rounded-xl bg-primary-600 hover:bg-primary-700 px-5 text-xs font-sans font-extrabold text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         Terapkan
                     </button>

@@ -103,7 +103,7 @@ function handleClick(event: MouseEvent) {
             <Transition name="qty-pop">
                 <span
                     v-if="hasQty"
-                    class="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-accent-500 border-2 border-white px-2.5 py-0.5 font-sans text-xs font-extrabold text-navy-950 shadow-md tabular-nums"
+                    class="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-primary-600 border-2 border-white px-2.5 py-0.5 font-sans text-xs font-extrabold text-white shadow-md tabular-nums"
                 >
                     <span>{{ formattedQty }} {{ service.unit }}</span>
                 </span>

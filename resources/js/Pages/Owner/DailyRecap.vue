@@ -124,7 +124,7 @@ function printDailySlip() {
                         type="button"
                         variant="default"
                         @click="printDailySlip"
-                        class="min-h-[44px] gap-2 font-bold shadow-sm"
+                        class="min-h-[44px] gap-2 font-bold shadow-sm bg-primary-600 hover:bg-primary-700 text-white"
                     >
                         <Printer class="h-4 w-4" />
                         <span>Cetak Struk Rekap</span>

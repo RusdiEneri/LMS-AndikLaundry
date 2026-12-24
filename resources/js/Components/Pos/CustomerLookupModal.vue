@@ -283,7 +283,7 @@ function closeModal() {
                             <button
                                 type="button"
                                 @click="confirmWalkIn"
-                                class="min-h-[40px] px-4 rounded-pill bg-accent-500 hover:bg-accent-400 text-navy-950 text-xs font-extrabold cursor-pointer transition-all"
+                                class="min-h-[40px] px-4 rounded-pill bg-primary-600 hover:bg-primary-700 text-white text-xs font-extrabold cursor-pointer transition-all"
                             >
                                 Gunakan
                             </button>
@@ -301,7 +301,7 @@ function closeModal() {
                             <button
                                 type="button"
                                 @click="activeTab = 'create'; newName = searchQuery"
-                                class="bg-accent-500 hover:bg-accent-600 text-navy-950 font-bold text-xs px-4 py-2 rounded-pill shadow-sm transition-all duration-[120ms] ease-standard inline-block cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
+                                class="bg-primary-600 hover:bg-primary-700 text-white font-bold text-xs px-4 py-2 rounded-pill shadow-sm transition-all duration-[120ms] ease-standard inline-block cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
                             >
                                 + Daftarkan Sekarang
                             </button>
@@ -409,7 +409,7 @@ function closeModal() {
                         type="button"
                         :disabled="isSubmitting"
                         @click="handleCreateCustomer"
-                        class="min-h-[44px] flex-1 px-5 py-2 rounded-pill bg-accent-500 hover:bg-accent-600 text-navy-950 text-xs font-bold uppercase tracking-wider shadow-sm disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center space-x-2 cursor-pointer transition-all duration-[120ms] ease-standard focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
+                        class="min-h-[44px] flex-1 px-5 py-2 rounded-pill bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold uppercase tracking-wider shadow-sm disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center space-x-2 cursor-pointer transition-all duration-[120ms] ease-standard focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
                     >
                         <Loader2 v-if="isSubmitting" class="h-4 w-4 animate-spin text-navy-950" />
                         <span>Simpan & Pilih Pelanggan</span>

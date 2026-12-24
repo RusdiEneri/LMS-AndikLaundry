@@ -547,7 +547,7 @@ onUnmounted(() => {
                             :class="[
                                 'min-h-[38px] px-4 py-1.5 rounded-full text-xs whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent-500',
                                 selectedCategory === cat
-                                    ? 'bg-accent-500 text-navy-950 font-extrabold shadow-xs'
+                                    ? 'bg-primary-600 text-white font-extrabold shadow-xs'
                                     : 'border border-slate-200 bg-slate-50 text-slate-700 font-semibold hover:bg-accent-100/45 hover:text-navy-950 hover:border-accent-500',
                             ]"
                         >
@@ -647,7 +647,7 @@ onUnmounted(() => {
                         type="button"
                         :disabled="cartItems.length === 0"
                         @click="openCheckoutModal"
-                        class="group relative overflow-hidden w-full min-h-[46px] rounded-xl bg-accent-500 hover:bg-accent-400 hover:-translate-y-0.5 hover:shadow-md text-navy-950 font-sans font-extrabold text-sm tracking-wide shadow-sm active:translate-y-0 active:scale-[0.985] disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none disabled:hover:translate-y-0 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent-500"
+                        class="group relative overflow-hidden w-full min-h-[46px] rounded-xl bg-primary-600 hover:bg-primary-700 hover:-translate-y-0.5 hover:shadow-md text-white font-sans font-extrabold text-sm tracking-wide shadow-sm active:translate-y-0 active:scale-[0.985] disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none disabled:hover:translate-y-0 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
                     >
                         <span
                             v-if="cartItems.length > 0"

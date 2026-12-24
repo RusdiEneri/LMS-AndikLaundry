@@ -374,7 +374,7 @@ const userInitials = computed(() => {
                                 :class="[
                                     'flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105',
                                     isCurrentRoute(item.href)
-                                        ? 'bg-accent-500 text-navy-950 shadow-xs'
+                                        ? 'bg-primary-600 text-white shadow-xs'
                                         : 'bg-transparent text-current',
                                 ]"
                             >
@@ -541,7 +541,7 @@ const userInitials = computed(() => {
                                     :class="[
                                         'flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105',
                                         isCurrentRoute(item.href)
-                                            ? 'bg-accent-500 text-navy-950 shadow-xs'
+                                            ? 'bg-primary-600 text-white shadow-xs'
                                             : 'bg-transparent text-current',
                                     ]"
                                 >

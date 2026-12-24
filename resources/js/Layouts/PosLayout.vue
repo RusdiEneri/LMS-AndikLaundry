@@ -141,7 +141,7 @@ onUnmounted(() => {
                         <ShoppingBag class="h-5 w-5" aria-hidden="true" />
                         <span
                             v-if="cartCount > 0"
-                            class="absolute -top-1.5 -right-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-pill bg-accent-500 px-1 text-[11px] font-bold text-navy-950 tabular-nums"
+                            class="absolute -top-1.5 -right-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-pill bg-primary-600 px-1 text-[11px] font-bold text-white tabular-nums"
                         >
                             {{ cartCount }}
                         </span>
@@ -161,7 +161,7 @@ onUnmounted(() => {
                     type="button"
                     data-cart-target="mobile"
                     @click="isMobileCartOpen = true"
-                    class="inline-flex min-h-[44px] items-center gap-2 px-4 rounded-md bg-accent-500 hover:bg-accent-600 text-navy-950 font-sans font-extrabold text-xs tracking-wide transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
+                    class="inline-flex min-h-[44px] items-center gap-2 px-4 rounded-md bg-primary-600 hover:bg-primary-700 text-white font-sans font-extrabold text-xs tracking-wide transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
                 >
                     <span class="font-extrabold">Checkout</span>
                     <ChevronUp class="h-4 w-4 shrink-0 stroke-[2.5]" aria-hidden="true" />

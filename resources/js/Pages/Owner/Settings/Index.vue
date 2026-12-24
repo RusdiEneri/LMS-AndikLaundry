@@ -835,7 +835,7 @@ const submitSettings = () => {
                                 <button
                                     type="button"
                                     @click="openCreateServiceModal"
-                                    class="bg-accent-500 hover:bg-accent-600 text-navy-950 font-bold rounded-xl min-h-[44px] px-4 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer shadow-xs transition-colors shrink-0"
+                                    class="bg-primary-600 hover:bg-primary-700 text-white font-bold rounded-xl min-h-[44px] px-4 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer shadow-xs transition-colors shrink-0"
                                 >
                                     <Plus class="w-4 h-4 stroke-[2.5]" />
                                     <span>+ Tambah Layanan</span>
@@ -900,7 +900,7 @@ const submitSettings = () => {
                             <button
                                 type="button"
                                 @click="openCreateServiceModal"
-                                class="inline-flex items-center gap-2 px-4 py-2 bg-accent-500 hover:bg-accent-600 text-navy-950 font-bold rounded-xl font-bold text-xs shadow-xs transition-colors"
+                                class="inline-flex items-center gap-2 px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white font-bold rounded-xl font-bold text-xs shadow-xs transition-colors"
                             >
                                 <Plus class="w-4 h-4 stroke-[2.5]" />
                                 Tambah Layanan Baru Sekarang
@@ -1525,7 +1525,7 @@ const submitSettings = () => {
                                                     type="button"
                                                     @click="connectWhatsAppSession"
                                                     :disabled="isConnectingSession"
-                                                    class="bg-accent-500 hover:bg-accent-600 text-navy-950 font-bold rounded-xl text-xs font-bold uppercase tracking-wider px-4 min-h-[40px] flex items-center gap-2 w-full justify-center shadow-xs transition-colors cursor-pointer"
+                                                    class="bg-primary-600 hover:bg-primary-700 text-white font-bold rounded-xl text-xs font-bold uppercase tracking-wider px-4 min-h-[40px] flex items-center gap-2 w-full justify-center shadow-xs transition-colors cursor-pointer"
                                                 >
                                                     <RefreshCw :class="['w-3.5 h-3.5 stroke-[2]', isConnectingSession ? 'animate-spin' : '']" />
                                                     <span>{{ sessionState.qr_image ? 'Perbarui QR Code' : 'Sambungkan & Tampilkan QR' }}</span>
@@ -1572,7 +1572,7 @@ const submitSettings = () => {
                                                             type="button"
                                                             @click="connectWhatsAppSession"
                                                             :disabled="isConnectingSession || !pairingPhone"
-                                                            class="bg-accent-500 hover:bg-accent-600 text-navy-950 font-bold rounded-xl text-xs font-bold uppercase tracking-wider px-4 min-h-[42px] shrink-0 flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                                                            class="bg-primary-600 hover:bg-primary-700 text-white font-bold rounded-xl text-xs font-bold uppercase tracking-wider px-4 min-h-[42px] shrink-0 flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
                                                         >
                                                             <RefreshCw :class="['w-3.5 h-3.5 stroke-[2]', isConnectingSession ? 'animate-spin' : '']" />
                                                             <span>{{ isConnectingSession ? 'Meminta...' : 'Dapatkan OTP' }}</span>
@@ -1807,7 +1807,7 @@ const submitSettings = () => {
                                             type="button"
                                             @click="runTestMessage"
                                             :disabled="isSendingTestMessage || !testPhone"
-                                            class="w-full bg-accent-500 hover:bg-accent-600 text-navy-950 font-bold rounded-xl min-h-[44px] px-4 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-xs transition-colors"
+                                            class="w-full bg-primary-600 hover:bg-primary-700 text-white font-bold rounded-xl min-h-[44px] px-4 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-xs transition-colors"
                                         >
                                             <Send class="w-4 h-4 stroke-[2]" />
                                             <span>{{ isSendingTestMessage ? 'Mengirim...' : 'Kirim Uji Coba' }}</span>
@@ -1989,7 +1989,7 @@ const submitSettings = () => {
                             <button
                                 type="submit"
                                 :disabled="form.processing"
-                                class="bg-accent-500 hover:bg-accent-600 text-navy-950 font-bold rounded-xl min-h-[46px] px-6 font-bold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                class="bg-primary-600 hover:bg-primary-700 text-white font-bold rounded-xl min-h-[46px] px-6 font-bold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 <Save class="w-4 h-4 stroke-[2.5]" />
                                 <span v-if="form.processing">Menyimpan...</span>
@@ -2227,7 +2227,7 @@ const submitSettings = () => {
                         <button
                             type="submit"
                             :disabled="serviceForm.processing"
-                            class="px-5 py-2 rounded-xl text-xs font-bold bg-accent-500 hover:bg-accent-600 text-navy-950 font-bold shadow-xs cursor-pointer transition-colors disabled:opacity-50"
+                            class="px-5 py-2 rounded-xl text-xs font-bold bg-primary-600 hover:bg-primary-700 text-white font-bold shadow-xs cursor-pointer transition-colors disabled:opacity-50"
                         >
                             {{ serviceForm.processing ? 'Menyimpan...' : (isEditingService ? 'Simpan Perubahan' : 'Tambahkan Layanan') }}
                         </button>

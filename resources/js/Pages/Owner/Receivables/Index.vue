@@ -97,7 +97,7 @@ function openWhatsAppReminder(debtor: DebtorItem) {
 
                 <div class="flex items-center gap-3">
                     <Link href="/pos">
-                        <Button variant="default" class="min-h-[44px] gap-2 font-bold shadow-sm">
+                        <Button variant="default" class="min-h-[44px] gap-2 font-bold shadow-sm bg-primary-600 hover:bg-primary-700 text-white">
                             <span>Buka Kasir POS</span>
                         </Button>
                     </Link>

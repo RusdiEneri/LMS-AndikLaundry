@@ -555,7 +555,7 @@ async function processOrderSubmit() {
                     type="button"
                     :disabled="isSubmitting || (paymentTiming === 'paid' && (isCashUnderpaid || (paymentMethod === 'qris' && !isQrisVerified)))"
                     @click="processOrderSubmit"
-                    class="min-h-[44px] flex-1 px-5 py-2 rounded-pill bg-accent-500 hover:bg-accent-400 text-navy-950 text-sm font-extrabold uppercase tracking-wider shadow-sm active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center space-x-2 cursor-pointer transition-all duration-[120ms] ease-standard focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent-500"
+                    class="min-h-[44px] flex-1 px-5 py-2 rounded-pill bg-primary-600 hover:bg-primary-700 text-white text-sm font-extrabold uppercase tracking-wider shadow-sm active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center space-x-2 cursor-pointer transition-all duration-[120ms] ease-standard focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
                 >
                     <Loader2 v-if="isSubmitting" class="h-4 w-4 animate-spin" />
                     <span v-else>CETAK STRUK</span>

@@ -17,6 +17,7 @@ import {
     AlertTriangle,
 } from 'lucide-vue-next';
 import Button from '@/Components/ui/button/Button.vue';
+import RoleDropdown from '@/Components/Owner/RoleDropdown.vue';
 import type { PageProps, User as UserItem } from '@/types';
 
 interface PaginationLinks {
@@ -238,21 +239,15 @@ const getRoleLabel = (role: string) => {
                     </div>
 
                     <!-- Role Filter -->
-                    <select
-                        v-model="selectedRole"
-                        class="px-3.5 py-2.5 rounded-md border border-border bg-surface text-text focus:outline-none focus:border-primary-600 focus:ring-3 focus:ring-primary-100 text-sm min-h-[44px]"
-                    >
-                        <option value="">Semua Peranan</option>
-                        <option value="owner">Owner</option>
-                        <option value="cashier">Kasir</option>
-                        <option value="operator">Operator Cuci</option>
-                    </select>
+                    <div class="w-full sm:w-52 shrink-0">
+                        <RoleDropdown v-model="selectedRole" :include-all="true" />
+                    </div>
                 </div>
 
                 <button
                     type="button"
                     @click="openCreateModal"
-                    class="w-full sm:w-auto bg-accent-500 hover:bg-accent-600 text-navy-950 rounded-pill min-h-[44px] px-5 font-bold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-xs transition-all duration-[120ms] ease-standard focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
+                    class="w-full sm:w-auto bg-primary-600 hover:bg-primary-700 text-white rounded-pill min-h-[44px] px-5 font-bold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-xs transition-all duration-[120ms] ease-standard focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
                 >
                     <UserPlus class="w-4 h-4 stroke-[2.5]" />
                     <span>Tambah Staf Baru</span>
@@ -404,7 +399,7 @@ const getRoleLabel = (role: string) => {
 
         <!-- Create User Dialog Modal -->
         <div v-if="isCreateOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/60 backdrop-blur-xs p-4">
-            <div class="bg-surface rounded-lg max-w-lg w-full shadow-xl overflow-hidden border border-border">
+            <div class="bg-surface rounded-lg max-w-lg w-full shadow-xl overflow-visible border border-border">
                 <div class="px-6 py-4 border-b border-border flex items-center justify-between">
                     <h3 class="font-bold text-lg text-text flex items-center gap-2 font-heading">
                         <UserPlus class="w-5 h-5 text-primary-600" />
@@ -456,15 +451,7 @@ const getRoleLabel = (role: string) => {
 
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-text mb-1">Peranan Akses *</label>
-                        <select
-                            v-model="createForm.role"
-                            required
-                            class="w-full px-3.5 py-2 rounded-md border border-border bg-surface text-text focus:outline-none focus:border-primary-600 focus:ring-3 focus:ring-primary-100 text-sm min-h-[44px]"
-                        >
-                            <option value="cashier">Kasir POS (Front-Desk)</option>
-                            <option value="operator">Operator Produksi (Cuci / Finishing)</option>
-                            <option value="owner">Owner (Hak Penuh)</option>
-                        </select>
+                        <RoleDropdown v-model="createForm.role" />
                         <div v-if="createForm.errors.role" class="text-xs text-danger mt-1 font-semibold">{{ createForm.errors.role }}</div>
                     </div>
 
@@ -506,7 +493,7 @@ const getRoleLabel = (role: string) => {
 
                         <div class="flex items-center gap-2">
                             <Button type="button" variant="outline" @click="isCreateOpen = false" class="min-h-[44px] cursor-pointer">Batal</Button>
-                            <Button type="submit" :disabled="createForm.processing" class="bg-accent-500 hover:bg-accent-600 text-navy-950 font-bold min-h-[44px] cursor-pointer">
+                            <Button type="submit" :disabled="createForm.processing" class="bg-primary-600 hover:bg-primary-700 text-white font-bold min-h-[44px] cursor-pointer">
                                 {{ createForm.processing ? 'Menyimpan...' : 'Simpan Staf' }}
                             </Button>
                         </div>
@@ -517,7 +504,7 @@ const getRoleLabel = (role: string) => {
 
         <!-- Edit User Dialog Modal -->
         <div v-if="isEditOpen && userToEdit" class="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/60 backdrop-blur-xs p-4">
-            <div class="bg-surface rounded-lg max-w-lg w-full shadow-xl overflow-hidden border border-border">
+            <div class="bg-surface rounded-lg max-w-lg w-full shadow-xl overflow-visible border border-border">
                 <div class="px-6 py-4 border-b border-border flex items-center justify-between">
                     <h3 class="font-bold text-lg text-text flex items-center gap-2 font-heading">
                         <Edit2 class="w-5 h-5 text-primary-600" />
@@ -566,15 +553,10 @@ const getRoleLabel = (role: string) => {
 
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-text mb-1">Peranan Akses *</label>
-                        <select
+                        <RoleDropdown
                             v-model="editForm.role"
                             :disabled="userToEdit.id === currentUser?.id"
-                            class="w-full px-3.5 py-2 rounded-md border border-border bg-surface text-text focus:outline-none focus:border-primary-600 focus:ring-3 focus:ring-primary-100 text-sm min-h-[44px] disabled:opacity-60 disabled:cursor-not-allowed"
-                        >
-                            <option value="cashier">Kasir POS (Front-Desk)</option>
-                            <option value="operator">Operator Produksi (Cuci / Finishing)</option>
-                            <option value="owner">Owner (Hak Penuh)</option>
-                        </select>
+                        />
                         <p v-if="userToEdit.id === currentUser?.id" class="text-xs text-warning mt-1 font-medium">
                             Peranan Owner untuk akun login Anda sendiri tidak dapat diturunkan.
                         </p>
@@ -617,7 +599,7 @@ const getRoleLabel = (role: string) => {
 
                         <div class="flex items-center gap-2">
                             <Button type="button" variant="outline" @click="isEditOpen = false" class="min-h-[44px] cursor-pointer">Batal</Button>
-                            <Button type="submit" :disabled="editForm.processing" class="bg-accent-500 hover:bg-accent-600 text-navy-950 font-bold min-h-[44px] cursor-pointer">
+                            <Button type="submit" :disabled="editForm.processing" class="bg-primary-600 hover:bg-primary-700 text-white font-bold min-h-[44px] cursor-pointer">
                                 {{ editForm.processing ? 'Menyimpan...' : 'Perbarui Staf' }}
                             </Button>
                         </div>
