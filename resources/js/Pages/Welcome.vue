@@ -324,6 +324,7 @@ const animatedOrders = ref(0);
 const animatedLaundryKg = ref(0);
 const statsSection = ref<HTMLElement | null>(null);
 const statsPopped = ref(false);
+const statsFinished = ref(false);
 
 const customersLabel = computed(() =>
     Math.round(animatedCustomers.value).toLocaleString('id-ID'),
@@ -342,6 +343,7 @@ function setFinalCounters() {
     animatedOrders.value = stats.value.orders;
     animatedLaundryKg.value = stats.value.laundry_kg;
     statsPopped.value = true;
+    statsFinished.value = true;
 }
 
 function startCounterAnimation() {
@@ -352,13 +354,13 @@ function startCounterAnimation() {
     statsPopped.value = true;
 
     const targets = stats.value;
-    const duration = 1200;
+    const duration = 1600;
     const startTime = performance.now();
 
     function step(now: number) {
         const elapsed = now - startTime;
         const progress = Math.min(elapsed / duration, 1);
-        const eased = 1 - Math.pow(1 - progress, 3);
+        const eased = 1 - Math.pow(1 - progress, 4);
 
         animatedCustomers.value = Math.round(targets.customers * eased);
         animatedOrders.value = Math.round(targets.orders * eased);
@@ -394,7 +396,7 @@ function setupStatsObserver() {
                 statsObserver?.disconnect();
             }
         },
-        { threshold: 0.2 },
+        { threshold: 0.25 },
     );
     statsObserver.observe(statsSection.value);
 }
@@ -406,7 +408,7 @@ let revealObserver: IntersectionObserver | null = null;
 
 function revealVisibleElements(root: Document | Element = document) {
     root.querySelectorAll<HTMLElement>(
-        '.landing-reveal, .landing-reveal-left, .landing-reveal-right',
+        '.landing-reveal, .landing-reveal-left, .landing-reveal-right, .landing-reveal-scale',
     ).forEach((el) => {
         el.classList.add('is-visible');
     });
@@ -448,7 +450,7 @@ function initSmoothScrollAndAnimations() {
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const revealTargets = document.querySelectorAll<HTMLElement>(
-        '.landing-reveal, .landing-reveal-left, .landing-reveal-right',
+        '.landing-reveal, .landing-reveal-left, .landing-reveal-right, .landing-reveal-scale',
     );
 
     if (!prefersReducedMotion) {
@@ -462,11 +464,11 @@ function initSmoothScrollAndAnimations() {
                         }
                     });
                 },
-                { rootMargin: '0px 0px -4% 0px', threshold: 0.02 },
+                { rootMargin: '0px 0px -10% 0px', threshold: 0.08 },
             );
 
             revealTargets.forEach((el) => {
-                if (el.getBoundingClientRect().top < window.innerHeight * 0.96) {
+                if (el.getBoundingClientRect().top < window.innerHeight * 0.85) {
                     el.classList.add('is-visible');
                 } else {
                     revealObserver?.observe(el);
@@ -2035,7 +2037,7 @@ onBeforeUnmount(() => {
                         ref="statsSection"
                         class="mt-7 grid grid-cols-3 gap-2.5 sm:mt-8 sm:gap-4 md:gap-5"
                     >
-                        <div class="landing-reveal h-full">
+                        <div class="landing-reveal-scale h-full">
                             <article
                                 class="group flex h-full flex-col justify-between rounded-2xl border border-white bg-white/50 p-3 text-navy-950 ring-1 ring-navy-950/[0.06] shadow-[0_8px_28px_rgba(8,16,80,0.06),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-[3px] transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-500/80 hover:bg-white/80 hover:ring-accent-500/40 hover:shadow-[0_14px_34px_rgba(8,16,80,0.11)] active:-translate-y-0.5 active:border-accent-500/80 active:bg-white/80 active:ring-accent-500/40 sm:rounded-[22px] sm:p-5 md:p-6"
                             >
@@ -2049,7 +2051,7 @@ onBeforeUnmount(() => {
                                 </div>
                                 <div
                                     class="mt-3 flex items-baseline gap-0.5 font-heading text-2xl font-extrabold tabular-nums text-navy-950 transition-all duration-500 sm:mt-5 sm:gap-1 sm:text-4xl md:text-[2.75rem]"
-                                    :class="statsPopped ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'"
+                                    :class="[statsPopped ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0', statsFinished ? 'stat-pop' : '']"
                                 >
                                     <span>{{ customersLabel }}</span>
                                     <span class="text-base text-accent-600 sm:text-2xl">+</span>
@@ -2057,7 +2059,7 @@ onBeforeUnmount(() => {
                             </article>
                         </div>
 
-                        <div class="landing-reveal h-full" style="transition-delay: 70ms">
+                        <div class="landing-reveal-scale h-full" style="transition-delay: 110ms">
                             <article
                                 class="group flex h-full flex-col justify-between rounded-2xl border border-white bg-white/50 p-3 text-navy-950 ring-1 ring-navy-950/[0.06] shadow-[0_8px_28px_rgba(8,16,80,0.06),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-[3px] transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-500/80 hover:bg-white/80 hover:ring-accent-500/40 hover:shadow-[0_14px_34px_rgba(8,16,80,0.11)] active:-translate-y-0.5 active:border-accent-500/80 active:bg-white/80 active:ring-accent-500/40 sm:rounded-[22px] sm:p-5 md:p-6"
                             >
@@ -2071,7 +2073,7 @@ onBeforeUnmount(() => {
                                 </div>
                                 <div
                                     class="mt-3 flex items-baseline gap-0.5 font-heading text-2xl font-extrabold tabular-nums text-navy-950 transition-all duration-500 sm:mt-5 sm:gap-1 sm:text-4xl md:text-[2.75rem]"
-                                    :class="statsPopped ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'"
+                                    :class="[statsPopped ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0', statsFinished ? 'stat-pop' : '']"
                                 >
                                     <span>{{ ordersLabel }}</span>
                                     <span class="text-base text-accent-600 sm:text-2xl">+</span>
@@ -2079,7 +2081,7 @@ onBeforeUnmount(() => {
                             </article>
                         </div>
 
-                        <div class="landing-reveal h-full" style="transition-delay: 140ms">
+                        <div class="landing-reveal-scale h-full" style="transition-delay: 220ms">
                             <article
                                 class="group flex h-full flex-col justify-between rounded-2xl border border-white bg-white/50 p-3 text-navy-950 ring-1 ring-navy-950/[0.06] shadow-[0_8px_28px_rgba(8,16,80,0.06),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-[3px] transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-500/80 hover:bg-white/80 hover:ring-accent-500/40 hover:shadow-[0_14px_34px_rgba(8,16,80,0.11)] active:-translate-y-0.5 active:border-accent-500/80 active:bg-white/80 active:ring-accent-500/40 sm:rounded-[22px] sm:p-5 md:p-6"
                             >
@@ -2093,7 +2095,7 @@ onBeforeUnmount(() => {
                                 </div>
                                 <div
                                     class="mt-3 flex items-baseline gap-1 font-heading text-2xl font-extrabold tabular-nums text-navy-950 transition-all duration-500 sm:mt-5 sm:gap-1.5 sm:text-4xl md:text-[2.75rem]"
-                                    :class="statsPopped ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'"
+                                    :class="[statsPopped ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0', statsFinished ? 'stat-pop' : '']"
                                 >
                                     <span>{{ laundryKgLabel }}</span>
                                     <span class="text-xs font-bold text-accent-600 sm:text-xl">kg</span>

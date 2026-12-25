@@ -210,24 +210,37 @@ select:focus-visible {
 /* Smooth clean scroll reveal */
 .landing-reveal,
 .landing-reveal-left,
-.landing-reveal-right {
+.landing-reveal-right,
+.landing-reveal-scale {
   opacity: 0;
   will-change: opacity, transform;
   transition:
-    opacity 0.5s ease-out,
-    transform 0.5s ease-out;
+    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
   transition-delay: var(--reveal-delay, 0ms);
 }
 
-.landing-reveal { transform: translateY(16px); }
-.landing-reveal-left { transform: translateX(-16px); }
-.landing-reveal-right { transform: translateX(16px); }
+.landing-reveal { transform: translateY(32px) scale(0.985); }
+.landing-reveal-left { transform: translateX(-32px); }
+.landing-reveal-right { transform: translateX(32px); }
+.landing-reveal-scale { transform: translateY(22px) scale(0.92); }
 
 .landing-reveal.is-visible,
 .landing-reveal-left.is-visible,
-.landing-reveal-right.is-visible {
+.landing-reveal-right.is-visible,
+.landing-reveal-scale.is-visible {
   opacity: 1;
-  transform: translateY(0) translateX(0);
+  transform: translateY(0) translateX(0) scale(1);
+}
+
+@keyframes stat-pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+.stat-pop {
+  animation: stat-pop 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Skeleton shimmer (DESIGN.md Section 6.8) */
@@ -269,7 +282,9 @@ select:focus-visible {
   .landing-reveal,
   .landing-reveal-left,
   .landing-reveal-right,
-  .landing-enter {
+  .landing-reveal-scale,
+  .landing-enter,
+  .stat-pop {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
