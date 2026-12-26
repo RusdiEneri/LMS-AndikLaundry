@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/Com
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import SelectDropdown from '@/Components/ui/SelectDropdown.vue';
+import DatePicker from '@/Components/ui/DatePicker.vue';
 import {
     Wallet,
     PlusCircle,
@@ -293,20 +294,22 @@ function getCategoryColor(cat: string) {
                     />
                 </div>
 
-                <div class="flex items-center gap-2">
-                    <input
-                        v-model="startDate"
-                        @change="applyFilter"
-                        type="date"
-                        class="border border-border rounded-md px-3 py-2 text-sm font-medium text-text min-h-[44px] bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-600"
-                    />
-                    <span class="text-xs font-semibold text-text-muted">s/d</span>
-                    <input
-                        v-model="endDate"
-                        @change="applyFilter"
-                        type="date"
-                        class="border border-border rounded-md px-3 py-2 text-sm font-medium text-text min-h-[44px] bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-600"
-                    />
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                    <div class="w-full sm:w-52">
+                        <DatePicker
+                            v-model="startDate"
+                            placeholder="Dari tanggal"
+                            @change="applyFilter"
+                        />
+                    </div>
+                    <span class="text-xs font-semibold text-text-muted text-center">s/d</span>
+                    <div class="w-full sm:w-52">
+                        <DatePicker
+                            v-model="endDate"
+                            placeholder="Sampai tanggal"
+                            @change="applyFilter"
+                        />
+                    </div>
                 </div>
 
                 <Button type="button" variant="outline" @click="resetFilter" class="min-h-[44px] text-xs font-bold uppercase tracking-wider">
@@ -498,10 +501,10 @@ function getCategoryColor(cat: string) {
                                 <label class="block text-xs font-bold text-text uppercase mb-1">
                                     Tanggal
                                 </label>
-                                <input
+                                <DatePicker
                                     v-model="form.expense_date"
-                                    type="date"
-                                    class="w-full px-3 py-2.5 rounded-md border border-border text-sm text-text min-h-[44px] bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-600"
+                                    :allow-clear="false"
+                                    align="right"
                                 />
                             </div>
                         </div>

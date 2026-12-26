@@ -5,6 +5,7 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/Components/ui/card';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
+import DatePicker from '@/Components/ui/DatePicker.vue';
 import {
     Wallet,
     Calendar,
@@ -110,13 +111,12 @@ function printDailySlip() {
                 </div>
 
                 <div class="flex flex-wrap items-center gap-3">
-                    <div class="flex items-center space-x-2 bg-bg px-3 py-1.5 rounded-pill border border-border">
-                        <Calendar class="h-4 w-4 text-text-muted" />
-                        <input
+                    <div class="w-full sm:w-64">
+                        <DatePicker
                             v-model="currentDate"
+                            :allow-clear="false"
+                            align="right"
                             @change="onDateChange"
-                            type="date"
-                            class="bg-transparent border-none text-sm font-semibold text-text focus:outline-none min-h-[44px]"
                         />
                     </div>
 

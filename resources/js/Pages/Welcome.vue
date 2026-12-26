@@ -1248,7 +1248,7 @@ onBeforeUnmount(() => {
     <div class="min-h-screen overflow-x-clip bg-bg font-sans text-navy-950 antialiased">
         <a
             href="#main-content"
-            class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-pill focus:bg-primary-600 focus:px-4 focus:py-2 focus:font-bold focus:text-white focus:shadow-lg focus:outline-none"
+            class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-pill focus:bg-accent-500 focus:px-4 focus:py-2 focus:font-bold focus:text-navy-950 focus:shadow-lg focus:outline-none"
             @click.prevent="smoothScrollTo('#main-content')"
         >
             Lewati ke konten utama
@@ -1318,7 +1318,7 @@ onBeforeUnmount(() => {
                         :href="whatsappUrl"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-primary-600 px-4 text-sm font-bold text-white ring-1 ring-inset ring-white/35 shadow-xs transition-all duration-200 ease-out hover:bg-primary-700 hover:shadow-[0_6px_18px_rgba(31,127,196,0.32)] active:scale-[0.97] focus-visible:outline-none"
+                        class="inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-accent-500 px-4 text-sm font-bold text-navy-950 ring-1 ring-inset ring-white/35 shadow-xs transition-all duration-200 ease-out hover:bg-accent-600 hover:shadow-[0_6px_18px_rgba(50,186,157,0.32)] active:scale-[0.97] focus-visible:outline-none"
                         aria-label="Pesan antar jemput laundry via WhatsApp"
                         title="Pesan Sekarang via WhatsApp"
                     >
@@ -1427,7 +1427,7 @@ onBeforeUnmount(() => {
                             :href="whatsappUrl"
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-primary-600 px-4 text-sm font-bold text-white shadow-xs transition-colors hover:bg-primary-700 active:scale-98"
+                            class="flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-accent-500 px-4 text-sm font-bold text-navy-950 shadow-xs transition-colors hover:bg-accent-600 active:scale-98"
                             @click="menuOpen = false"
                         >
                             <WhatsAppIcon class="h-4 w-4" />
@@ -1513,7 +1513,7 @@ onBeforeUnmount(() => {
                                     :href="whatsappUrl"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    class="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-pill bg-primary-600 px-6 text-sm font-bold text-white shadow-xs transition-colors hover:bg-primary-700 focus-visible:outline-none sm:w-auto"
+                                    class="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-pill bg-accent-500 px-6 text-sm font-bold text-navy-950 shadow-xs transition-colors hover:bg-accent-600 focus-visible:outline-none sm:w-auto"
                                 >
                                     <WhatsAppIcon class="h-4 w-4" />
                                     Pesan antar jemput
@@ -1618,7 +1618,7 @@ onBeforeUnmount(() => {
                                     <button
                                         type="submit"
                                         :disabled="isCheckingOrder"
-                                        class="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-pill bg-primary-600 px-6 text-sm font-bold text-white transition-colors hover:bg-primary-700 disabled:opacity-60 sm:w-auto"
+                                        class="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-pill bg-accent-500 px-6 text-sm font-bold text-navy-950 transition-colors hover:bg-accent-600 disabled:opacity-60 sm:w-auto"
                                     >
                                         {{ isCheckingOrder ? 'Memeriksa…' : 'Cek status' }}
                                     </button>
@@ -1917,7 +1917,7 @@ onBeforeUnmount(() => {
                                         :href="getEstimatorWhatsappUrl()"
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-pill bg-primary-600 px-6 text-sm font-bold text-white shadow-xs transition-colors hover:bg-primary-700 focus-visible:outline-none sm:w-auto"
+                                        class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-pill bg-accent-500 px-6 text-sm font-bold text-navy-950 shadow-xs transition-colors hover:bg-accent-600 focus-visible:outline-none sm:w-auto"
                                     >
                                         <WhatsAppIcon class="h-4 w-4" />
                                         Pesan Sesuai Estimasi
@@ -2270,7 +2270,7 @@ onBeforeUnmount(() => {
                                     :href="whatsappUrl"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    class="inline-flex min-h-[42px] items-center justify-center gap-1.5 whitespace-nowrap rounded-pill bg-primary-600 px-3 text-xs font-bold text-white shadow-xs transition-all duration-200 active:scale-95 focus-visible:outline-none"
+                                    class="inline-flex min-h-[42px] items-center justify-center gap-1.5 whitespace-nowrap rounded-pill bg-accent-500 px-3 text-xs font-bold text-navy-950 shadow-xs transition-all duration-200 active:scale-95 focus-visible:outline-none"
                                 >
                                     <WhatsAppIcon class="h-3.5 w-3.5 shrink-0" />
                                     <span>Pesan WhatsApp</span>
@@ -2339,7 +2339,7 @@ onBeforeUnmount(() => {
                                     :href="whatsappUrl"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    class="inline-flex min-h-[42px] items-center justify-center gap-1.5 whitespace-nowrap rounded-pill bg-primary-600 px-3 text-xs font-bold text-white shadow-xs transition-all duration-200 hover:scale-[1.02] hover:bg-primary-700 focus-visible:outline-none sm:min-h-[48px] sm:gap-2 sm:px-7 sm:text-sm"
+                                    class="inline-flex min-h-[42px] items-center justify-center gap-1.5 whitespace-nowrap rounded-pill bg-accent-500 px-3 text-xs font-bold text-navy-950 shadow-xs transition-all duration-200 hover:scale-[1.02] hover:bg-accent-600 focus-visible:outline-none sm:min-h-[48px] sm:gap-2 sm:px-7 sm:text-sm"
                                 >
                                     <WhatsAppIcon class="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
                                     <span>Pesan WhatsApp</span>
@@ -2437,7 +2437,7 @@ onBeforeUnmount(() => {
                                     :href="whatsappUrl"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-pill bg-primary-600 px-4 text-sm font-bold text-white transition-colors hover:bg-primary-700 focus-visible:outline-none sm:w-auto"
+                                    class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-pill bg-accent-500 px-4 text-sm font-bold text-navy-950 transition-colors hover:bg-accent-600 focus-visible:outline-none sm:w-auto"
                                 >
                                     <WhatsAppIcon class="h-4 w-4" />
                                     Hubungi WhatsApp
@@ -2715,7 +2715,7 @@ onBeforeUnmount(() => {
                                     :href="buildCustomWhatsappUrl(msg.whatsappPrefill)"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    class="inline-flex items-center gap-1.5 rounded-full bg-primary-600 px-3 py-1 text-[11px] font-bold text-white shadow-2xs transition-colors hover:bg-primary-700"
+                                    class="inline-flex items-center gap-1.5 rounded-full bg-accent-500 px-3 py-1 text-[11px] font-bold text-navy-950 shadow-2xs transition-colors hover:bg-accent-600"
                                 >
                                     <WhatsAppIcon class="h-3.5 w-3.5" />
                                     Pesan via WhatsApp
@@ -2789,7 +2789,7 @@ onBeforeUnmount(() => {
                         <button
                             type="submit"
                             :disabled="aiSending || !aiInput.trim()"
-                            class="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary-600 text-white transition-all hover:bg-primary-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                            class="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-accent-500 text-navy-950 transition-all hover:bg-accent-600 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
                             aria-label="Kirim pertanyaan"
                         >
                             <Send class="h-4 w-4" aria-hidden="true" />
