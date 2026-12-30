@@ -127,7 +127,7 @@ function localIsoDate(): string {
 
 const form = useForm({
     amount: '',
-    category: 'gas_lpg',
+    category: props.categories[0]?.value ?? 'detergent_chemicals',
     description: '',
     payment_method: 'cash',
     expense_date: localIsoDate(),
@@ -204,7 +204,7 @@ function getCategoryColor(cat: string) {
                         <Badge variant="teal" class="text-xs">Buku Kas</Badge>
                     </div>
                     <p class="text-sm text-text-muted mt-1">
-                        Pencatatan biaya beli gas LPG, sabun, deterjen, plastik, dan kebutuhan operasional harian.
+                        Pencatatan biaya beli sabun, deterjen, plastik, dan kebutuhan operasional harian.
                     </p>
                 </div>
 
@@ -428,17 +428,10 @@ function getCategoryColor(cat: string) {
                             <div class="flex flex-wrap gap-2 mt-2">
                                 <button
                                     type="button"
-                                    @click="setQuickNominal(22000)"
+                                    @click="setQuickNominal(20000)"
                                     class="text-xs px-2.5 py-1 rounded-pill border border-border bg-bg text-text hover:bg-primary-100 font-mono cursor-pointer"
                                 >
-                                    +22.000 (1 Gas)
-                                </button>
-                                <button
-                                    type="button"
-                                    @click="setQuickNominal(44000)"
-                                    class="text-xs px-2.5 py-1 rounded-pill border border-border bg-bg text-text hover:bg-primary-100 font-mono cursor-pointer"
-                                >
-                                    +44.000 (2 Gas)
+                                    +20.000
                                 </button>
                                 <button
                                     type="button"
@@ -476,7 +469,7 @@ function getCategoryColor(cat: string) {
                             <input
                                 v-model="form.description"
                                 type="text"
-                                placeholder="Contoh: Beli 2 tabung gas LPG 3kg di Toko Bu Joko"
+                                placeholder="Contoh: Beli deterjen & pewangi di toko langganan"
                                 required
                                 class="w-full px-4 py-2.5 rounded-md border border-border text-sm text-text min-h-[44px] bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-600"
                             />
