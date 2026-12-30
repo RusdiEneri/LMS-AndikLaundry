@@ -90,6 +90,22 @@ function formatNumber(val: number): string {
     return new Intl.NumberFormat('id-ID').format(val || 0);
 }
 
+function formatDateIndo(isoDate: string): string {
+    if (!isoDate) {
+        return '-';
+    }
+    const [y, m, d] = isoDate.split('-').map(Number);
+    if (!y || !m || !d) {
+        return isoDate;
+    }
+    return new Intl.DateTimeFormat('id-ID', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+    }).format(new Date(y, m - 1, d));
+}
+
 async function printDailySlip() {
     await nextTick();
     document.body.classList.add('printing-daily-recap');
@@ -341,88 +357,87 @@ async function printDailySlip() {
                 </CardContent>
             </Card>
 
-            <!-- Printable Thermal Receipt (Hidden on Screen, Visible on Print) -->
-            <div id="daily-recap-slip" class="hidden print:block font-mono text-black text-xs p-2 max-w-[80mm] mx-auto">
-                <div class="text-center pb-2 border-b border-dashed border-black">
-                    <div class="text-sm font-bold">{{ recap.store_info.name }}</div>
-                    <div>{{ recap.store_info.address }}</div>
-                    <div>Telp: {{ recap.store_info.phone }}</div>
+            <!-- Printable Daily Recap Sheet (Hidden on Screen, Visible on Print) -->
+            <div id="daily-recap-slip" class="hidden print:block text-black">
+                <div class="text-center pb-4 border-b-2 border-black space-y-1">
+                    <div class="text-2xl font-extrabold tracking-tight">{{ recap.store_info.name }}</div>
+                    <div class="text-sm text-neutral-700 leading-snug">{{ recap.store_info.address }}</div>
+                    <div class="text-sm font-medium text-neutral-700">Telp / WA: {{ recap.store_info.phone }}</div>
                 </div>
 
-                <div class="py-2 text-center font-bold">
-                    RINGKASAN KAS HARIAN
+                <div class="py-4 text-center border-b border-dashed border-black">
+                    <div class="text-lg font-extrabold tracking-wide uppercase">Ringkasan Kas Harian</div>
+                    <div class="text-sm font-semibold mt-1">{{ formatDateIndo(recap.date) }} ({{ recap.date }})</div>
                 </div>
 
-                <div class="space-y-1 pb-2 border-b border-dashed border-black text-[11px]">
-                    <div class="flex justify-between">
-                        <span>Tanggal:</span>
-                        <span>{{ recap.date }}</span>
+                <div class="py-4 space-y-2 text-sm border-b border-dashed border-black">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-neutral-700 mb-2">Ringkasan Order</div>
+                    <div class="flex justify-between gap-4">
+                        <span>Total Nota</span>
+                        <span class="font-bold tabular-nums">{{ recap.operational_volume.total_orders }} Nota</span>
                     </div>
-                    <div class="flex justify-between">
-                        <span>Hari:</span>
-                        <span>{{ recap.date_formatted }}</span>
+                    <div class="flex justify-between gap-4">
+                        <span>Total Berat Kiloan</span>
+                        <span class="font-bold tabular-nums">{{ recap.operational_volume.total_weight_kg }} kg</span>
                     </div>
-                </div>
-
-                <div class="py-2 space-y-1 text-[11px] border-b border-dashed border-black">
-                    <div class="font-bold">RINGKASAN ORDER</div>
-                    <div class="flex justify-between">
-                        <span>Total Nota:</span>
-                        <span>{{ recap.operational_volume.total_orders }} Nota</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span>Total Berat:</span>
-                        <span>{{ recap.operational_volume.total_weight_kg }} kg</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span>Total Satuan:</span>
-                        <span>{{ recap.operational_volume.total_pieces }} pcs</span>
+                    <div class="flex justify-between gap-4">
+                        <span>Total Item Satuan</span>
+                        <span class="font-bold tabular-nums">{{ recap.operational_volume.total_pieces }} pcs</span>
                     </div>
                 </div>
 
-                <div class="py-2 space-y-1 text-[11px] border-b border-dashed border-black">
-                    <div class="font-bold">PEMBAYARAN DITERIMA</div>
-                    <div class="flex justify-between">
-                        <span>1. Tunai (Cash):</span>
-                        <span>Rp {{ formatNumber(recap.cash_summary.cash_in) }}</span>
+                <div class="py-4 space-y-2 text-sm border-b border-dashed border-black">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-neutral-700 mb-2">Pembayaran Diterima</div>
+                    <div class="flex justify-between gap-4">
+                        <span>1. Tunai (Cash)</span>
+                        <span class="font-semibold tabular-nums">Rp {{ formatNumber(recap.cash_summary.cash_in) }}</span>
                     </div>
-                    <div class="flex justify-between">
-                        <span>2. QRIS:</span>
-                        <span>Rp {{ formatNumber(recap.digital_summary.qris) }}</span>
+                    <div class="flex justify-between gap-4">
+                        <span>2. QRIS</span>
+                        <span class="font-semibold tabular-nums">Rp {{ formatNumber(recap.digital_summary.qris) }}</span>
                     </div>
-                    <div class="flex justify-between">
-                        <span>3. Transfer Bank:</span>
-                        <span>Rp {{ formatNumber(recap.digital_summary.bank_transfer) }}</span>
+                    <div class="flex justify-between gap-4">
+                        <span>3. Transfer Bank</span>
+                        <span class="font-semibold tabular-nums">Rp {{ formatNumber(recap.digital_summary.bank_transfer) }}</span>
                     </div>
-                    <div class="flex justify-between font-bold pt-1 border-t border-dotted border-black">
-                        <span>TOTAL MASUK:</span>
-                        <span>Rp {{ formatNumber(recap.revenue_summary.total_payments_received) }}</span>
-                    </div>
-                </div>
-
-                <div class="py-2 space-y-1 text-[11px] border-b border-dashed border-black">
-                    <div class="font-bold">PENGELUARAN TOKO</div>
-                    <div v-for="exp in recap.expenses_list" :key="exp.id" class="flex justify-between">
-                        <span>{{ exp.description.substring(0, 18) }}:</span>
-                        <span>Rp {{ formatNumber(exp.amount) }}</span>
-                    </div>
-                    <div class="flex justify-between font-bold pt-1 border-t border-dotted border-black">
-                        <span>TOTAL PENGELUARAN TUNAI:</span>
-                        <span>Rp {{ formatNumber(recap.cash_summary.cash_out) }}</span>
+                    <div class="flex justify-between gap-4 text-base font-extrabold pt-2 mt-2 border-t border-black">
+                        <span>TOTAL UANG MASUK</span>
+                        <span class="tabular-nums">Rp {{ formatNumber(recap.revenue_summary.total_payments_received) }}</span>
                     </div>
                 </div>
 
-                <div class="py-3 text-center border-b border-dashed border-black">
-                    <div class="text-[10px] uppercase font-bold">SISA KAS BERSIH DI LACI</div>
-                    <div class="text-base font-bold mt-1">
+                <div class="py-4 space-y-2 text-sm border-b border-dashed border-black">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-neutral-700 mb-2">Pengeluaran Toko</div>
+                    <div v-if="recap.expenses_list.length === 0" class="text-neutral-600 italic">
+                        Tidak ada pengeluaran pada tanggal ini.
+                    </div>
+                    <div
+                        v-for="exp in recap.expenses_list"
+                        :key="exp.id"
+                        class="flex items-start justify-between gap-4"
+                    >
+                        <div class="min-w-0">
+                            <span class="font-medium">{{ exp.description }}</span>
+                            <span class="text-xs text-neutral-600 ml-1">({{ exp.payment_method === 'cash' ? 'Tunai' : 'Transfer' }})</span>
+                        </div>
+                        <span class="font-semibold tabular-nums shrink-0">Rp {{ formatNumber(exp.amount) }}</span>
+                    </div>
+                    <div class="flex justify-between gap-4 text-base font-extrabold pt-2 mt-2 border-t border-black">
+                        <span>TOTAL PENGELUARAN TUNAI</span>
+                        <span class="tabular-nums">Rp {{ formatNumber(recap.cash_summary.cash_out) }}</span>
+                    </div>
+                </div>
+
+                <div class="py-5 text-center border-b-2 border-black bg-neutral-100 rounded-md my-4">
+                    <div class="text-xs uppercase font-bold tracking-wider text-neutral-700">Sisa Kas Bersih di Laci</div>
+                    <div class="text-3xl font-extrabold mt-1 tabular-nums">
                         Rp {{ formatNumber(recap.cash_summary.net_cash_on_hand) }}
                     </div>
                 </div>
 
-                <div class="pt-3 text-center text-[10px] space-y-1">
-                    <div>LMS Andik Laundry</div>
-                    <div>Usaha Rumahan Dikelola Mandiri</div>
-                    <div>Semangat & Berkah!</div>
+                <div class="pt-3 text-center text-xs text-neutral-600 space-y-1">
+                    <div class="font-bold text-black">LMS Andik Laundry</div>
+                    <div>Usaha Rumahan Dikelola Mandiri &bull; Semangat &amp; Berkah!</div>
                 </div>
             </div>
         </div>
@@ -445,12 +460,16 @@ async function printDailySlip() {
         right: 0 !important;
         top: 0 !important;
         width: 100% !important;
-        max-width: 80mm !important;
+        max-width: 160mm !important;
         margin: 0 auto !important;
-        padding: 4mm !important;
+        padding: 10mm 8mm !important;
         background: white !important;
         color: black !important;
+        font-size: 14px !important;
+        line-height: 1.5 !important;
         box-sizing: border-box !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
     }
 }
 </style>
