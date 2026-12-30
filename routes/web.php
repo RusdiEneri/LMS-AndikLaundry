@@ -167,6 +167,7 @@ Route::middleware(['auth', 'role:owner'])->group(function () {
 
     Route::get('/owner/daily-recap', [DailyRecapController::class, 'index'])->name('owner.daily-recap.index');
     Route::get('/daily-recap', [DailyRecapController::class, 'index'])->name('daily-recap.index');
+    Route::get('/owner/daily-recap/export-csv', [DailyRecapController::class, 'exportCsv'])->name('owner.daily-recap.export-csv');
     Route::get('/api/daily-recap/print', [DailyRecapController::class, 'printData'])->name('api.daily-recap.print');
 
     Route::get('/owner/receivables', [ReceivableController::class, 'index'])->name('owner.receivables.index');
