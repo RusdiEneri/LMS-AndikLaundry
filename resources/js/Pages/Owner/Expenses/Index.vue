@@ -12,7 +12,6 @@ import {
     PlusCircle,
     Search,
     Calendar,
-    Flame,
     Droplets,
     Package,
     Zap,
@@ -160,8 +159,6 @@ function formatNumber(val: number | string): string {
 
 function getCategoryIcon(cat: string) {
     switch (cat) {
-        case 'gas_lpg':
-            return Flame;
         case 'detergent_chemicals':
             return Droplets;
         case 'packaging_plastic':
@@ -177,8 +174,6 @@ function getCategoryIcon(cat: string) {
 
 function getCategoryColor(cat: string) {
     switch (cat) {
-        case 'gas_lpg':
-            return 'bg-warning/15 text-warning border-warning/30';
         case 'detergent_chemicals':
             return 'bg-primary-100 text-primary-700 border-primary-500/30';
         case 'packaging_plastic':
@@ -387,142 +382,153 @@ function getCategoryColor(cat: string) {
             </Card>
 
             <!-- Add Expense Modal Dialog -->
-            <div
-                v-if="isAddModalOpen"
-                class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/60 backdrop-blur-xs"
-                @click.self="isAddModalOpen = false"
-            >
-                <div class="bg-surface rounded-xl max-w-lg w-full p-6 shadow-lg border border-border space-y-5 animate-in fade-in-0 zoom-in-95">
-                    <div class="flex items-center justify-between pb-3 border-b border-border">
-                        <div>
-                            <h2 class="text-lg font-heading font-bold text-text">Catat Pengeluaran Operasional</h2>
-                            <p class="text-xs text-text-muted">Mencatat pembelian bahan / pengeluaran kas toko</p>
-                        </div>
-                        <button
-                            type="button"
-                            @click="isAddModalOpen = false"
-                            class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-text-muted hover:text-text rounded-md cursor-pointer"
-                        >
-                            <X class="h-5 w-5" />
-                        </button>
-                    </div>
-
-                    <form @submit.prevent="submitExpense" class="space-y-4">
-                        <!-- Nominal -->
-                        <div>
-                            <label class="block text-xs font-bold text-text uppercase mb-1">
-                                Nominal Pengeluaran (Rp) *
-                            </label>
-                            <input
-                                v-model="form.amount"
-                                type="number"
-                                placeholder="Contoh: 44000"
-                                required
-                                class="w-full px-4 py-2.5 rounded-md border border-border font-mono text-lg font-bold min-h-[44px] text-text bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-600"
-                            />
-                            <div v-if="form.errors.amount" class="text-danger text-xs mt-1">
-                                {{ form.errors.amount }}
+            <Teleport to="body">
+                <div
+                    v-if="isAddModalOpen"
+                    class="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-navy-950/60 backdrop-blur-[4px] animate-fadeIn"
+                    @click.self="isAddModalOpen = false"
+                >
+                    <div class="bg-surface rounded-2xl max-w-lg w-full shadow-2xl border border-border overflow-visible flex flex-col">
+                        <!-- Navy Accent Modal Header (Consistent with other modals) -->
+                        <div class="px-6 py-4 bg-gradient-to-r from-navy-950 via-navy-900 to-navy-800 text-white rounded-t-2xl flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <span class="overline-label inline-block bg-white/10 text-text-on-dark-muted px-2.5 py-0.5 rounded-pill border border-white/20">
+                                    Buku Kas
+                                </span>
+                                <h2 class="text-lg font-heading font-bold text-white tracking-tight mt-1">
+                                    Catat Pengeluaran Operasional
+                                </h2>
+                                <p class="text-xs text-text-on-dark-muted mt-0.5">
+                                    Mencatat pembelian bahan / pengeluaran kas toko
+                                </p>
                             </div>
-
-                            <!-- Quick Suggestion Buttons -->
-                            <div class="flex flex-wrap gap-2 mt-2">
-                                <button
-                                    type="button"
-                                    @click="setQuickNominal(20000)"
-                                    class="text-xs px-2.5 py-1 rounded-pill border border-border bg-bg text-text hover:bg-primary-100 font-mono cursor-pointer"
-                                >
-                                    +20.000
-                                </button>
-                                <button
-                                    type="button"
-                                    @click="setQuickNominal(50000)"
-                                    class="text-xs px-2.5 py-1 rounded-pill border border-border bg-bg text-text hover:bg-primary-100 font-mono cursor-pointer"
-                                >
-                                    +50.000
-                                </button>
-                                <button
-                                    type="button"
-                                    @click="setQuickNominal(100000)"
-                                    class="text-xs px-2.5 py-1 rounded-pill border border-border bg-bg text-text hover:bg-primary-100 font-mono cursor-pointer"
-                                >
-                                    +100.000
-                                </button>
-                            </div>
+                            <button
+                                type="button"
+                                @click="isAddModalOpen = false"
+                                class="h-8 w-8 shrink-0 rounded-full bg-white/15 border border-white/25 text-white hover:bg-red-500 hover:border-red-500 hover:text-white flex items-center justify-center transition-colors duration-[150ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-red-400"
+                                aria-label="Tutup Dialog"
+                            >
+                                <X class="h-4 w-4" />
+                            </button>
                         </div>
 
-                        <!-- Category -->
-                        <div>
-                            <label class="block text-xs font-bold text-text uppercase mb-1">
-                                Kategori *
-                            </label>
-                            <SelectDropdown
-                                v-model="form.category"
-                                :options="categoryOptions"
-                            />
-                        </div>
-
-                        <!-- Description -->
-                        <div>
-                            <label class="block text-xs font-bold text-text uppercase mb-1">
-                                Keterangan Pembelian *
-                            </label>
-                            <input
-                                v-model="form.description"
-                                type="text"
-                                placeholder="Contoh: Beli deterjen & pewangi di toko langganan"
-                                required
-                                class="w-full px-4 py-2.5 rounded-md border border-border text-sm text-text min-h-[44px] bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-600"
-                            />
-                            <div v-if="form.errors.description" class="text-danger text-xs mt-1">
-                                {{ form.errors.description }}
-                            </div>
-                        </div>
-
-                        <!-- Payment Method & Date -->
-                        <div class="grid grid-cols-2 gap-3">
+                        <form @submit.prevent="submitExpense" class="p-5 sm:p-6 space-y-4">
+                            <!-- Nominal -->
                             <div>
-                                <label class="block text-xs font-bold text-text uppercase mb-1">
-                                    Metode Pembayaran
+                                <label class="block text-xs font-bold text-text uppercase tracking-wide mb-1.5">
+                                    Nominal Pengeluaran (Rp) *
+                                </label>
+                                <input
+                                    v-model="form.amount"
+                                    type="number"
+                                    placeholder="Contoh: 50000"
+                                    required
+                                    class="w-full px-4 py-2.5 rounded-md border border-border font-mono text-lg font-bold min-h-[44px] text-text bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-600"
+                                />
+                                <div v-if="form.errors.amount" class="text-danger text-xs mt-1">
+                                    {{ form.errors.amount }}
+                                </div>
+
+                                <!-- Quick Suggestion Buttons -->
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    <button
+                                        type="button"
+                                        @click="setQuickNominal(20000)"
+                                        class="text-xs px-2.5 py-1 rounded-pill border border-border bg-bg text-text hover:bg-primary-100 font-mono cursor-pointer transition-colors"
+                                    >
+                                        +20.000
+                                    </button>
+                                    <button
+                                        type="button"
+                                        @click="setQuickNominal(50000)"
+                                        class="text-xs px-2.5 py-1 rounded-pill border border-border bg-bg text-text hover:bg-primary-100 font-mono cursor-pointer transition-colors"
+                                    >
+                                        +50.000
+                                    </button>
+                                    <button
+                                        type="button"
+                                        @click="setQuickNominal(100000)"
+                                        class="text-xs px-2.5 py-1 rounded-pill border border-border bg-bg text-text hover:bg-primary-100 font-mono cursor-pointer transition-colors"
+                                    >
+                                        +100.000
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Category -->
+                            <div>
+                                <label class="block text-xs font-bold text-text uppercase tracking-wide mb-1.5">
+                                    Kategori *
                                 </label>
                                 <SelectDropdown
-                                    v-model="form.payment_method"
-                                    :options="paymentMethodOptions"
+                                    v-model="form.category"
+                                    :options="categoryOptions"
                                 />
                             </div>
 
+                            <!-- Description -->
                             <div>
-                                <label class="block text-xs font-bold text-text uppercase mb-1">
-                                    Tanggal
+                                <label class="block text-xs font-bold text-text uppercase tracking-wide mb-1.5">
+                                    Keterangan Pembelian *
                                 </label>
-                                <DatePicker
-                                    v-model="form.expense_date"
-                                    :allow-clear="false"
-                                    align="right"
+                                <input
+                                    v-model="form.description"
+                                    type="text"
+                                    placeholder="Contoh: Beli deterjen & pewangi di toko langganan"
+                                    required
+                                    class="w-full px-4 py-2.5 rounded-md border border-border text-sm text-text min-h-[44px] bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-600"
                                 />
+                                <div v-if="form.errors.description" class="text-danger text-xs mt-1">
+                                    {{ form.errors.description }}
+                                </div>
                             </div>
-                        </div>
 
-                        <div class="pt-3 border-t border-border flex items-center justify-end gap-3">
-                            <Button
-                                type="button"
-                                variant="outline"
-                                @click="isAddModalOpen = false"
-                                class="min-h-[44px]"
-                            >
-                                Batal
-                            </Button>
-                            <Button
-                                type="submit"
-                                variant="default"
-                                :disabled="form.processing"
-                                class="min-h-[44px] font-bold"
-                            >
-                                {{ form.processing ? 'Menyimpan...' : 'Simpan Pengeluaran' }}
-                            </Button>
-                        </div>
-                    </form>
+                            <!-- Payment Method & Date -->
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                                <div class="sm:col-span-5">
+                                    <label class="block text-xs font-bold text-text uppercase tracking-wide mb-1.5">
+                                        Metode Pembayaran
+                                    </label>
+                                    <SelectDropdown
+                                        v-model="form.payment_method"
+                                        :options="paymentMethodOptions"
+                                    />
+                                </div>
+
+                                <div class="sm:col-span-7">
+                                    <label class="block text-xs font-bold text-text uppercase tracking-wide mb-1.5">
+                                        Tanggal
+                                    </label>
+                                    <DatePicker
+                                        v-model="form.expense_date"
+                                        :allow-clear="false"
+                                        align="right"
+                                    />
+                                </div>
+                            </div>
+
+                            <div class="pt-3 border-t border-border flex items-center justify-end gap-3">
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    @click="isAddModalOpen = false"
+                                    class="min-h-[44px]"
+                                >
+                                    Batal
+                                </Button>
+                                <Button
+                                    type="submit"
+                                    variant="default"
+                                    :disabled="form.processing"
+                                    class="min-h-[44px] font-bold"
+                                >
+                                    {{ form.processing ? 'Menyimpan...' : 'Simpan Pengeluaran' }}
+                                </Button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
-            </div>
+            </Teleport>
         </div>
     </AppLayout>
 </template>

@@ -612,7 +612,7 @@ const userInitials = computed(() => {
 }
 
 .section-enter {
-    animation: sectionEnter 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: sectionEnter 300ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 @keyframes sectionEnter {
