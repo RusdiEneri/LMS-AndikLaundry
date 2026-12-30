@@ -518,9 +518,14 @@ onUnmounted(() => {
     >
         <!-- LEFT PANEL: Catalog & Service Selection -->
         <template #catalog>
-            <div class="flex flex-col gap-3.5 lg:h-[calc(100vh-5.75rem)] lg:justify-between">
+            <div
+                :class="[
+                    'flex flex-col gap-3.5',
+                    filteredServices.length <= 4 ? 'lg:min-h-[calc(100vh-5.75rem)]' : '',
+                ]"
+            >
                 <!-- Search Bar & Category Filter Tabs (Consistent with Dashboard Band 1 Filter Card) -->
-                <div class="bg-surface p-4 rounded-lg border border-border shadow-xs space-y-3">
+                <div class="bg-surface p-4 rounded-lg border border-border shadow-xs space-y-3 shrink-0">
                     <div class="relative">
                         <Search class="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" aria-hidden="true" />
                         <label for="pos-service-search" class="sr-only">Cari layanan cucian</label>
@@ -556,8 +561,15 @@ onUnmounted(() => {
                     </div>
                 </div>
 
-                <!-- Catalog Grid (2x2 on mobile & desktop, flush with Checkout height) -->
-                <div class="grid grid-cols-2 gap-3 sm:gap-3.5 lg:flex-1 lg:min-h-0 lg:grid-rows-2">
+                <!-- Catalog Grid (2x2 flush when <= 4 items; auto-sized scrollable rows when > 4 items) -->
+                <div
+                    :class="[
+                        'grid grid-cols-2 gap-3 sm:gap-3.5',
+                        filteredServices.length <= 4
+                            ? 'lg:flex-1 lg:grid-rows-2'
+                            : 'lg:auto-rows-fr',
+                    ]"
+                >
                     <ServiceCard
                         v-for="service in filteredServices"
                         :key="service.id"

@@ -95,7 +95,7 @@ function handleClick(event: MouseEvent) {
         <!-- Soft Translucent Inner Shape (Matches desktop grid height flush with Checkout) -->
         <div
             :class="[
-                'relative flex h-24 sm:h-28 lg:h-auto lg:flex-1 lg:min-h-[78px] w-full items-center justify-center rounded-[10px] overflow-hidden transition-colors',
+                'relative flex h-24 sm:h-28 lg:h-auto lg:flex-1 lg:min-h-[96px] w-full items-center justify-center rounded-[10px] overflow-hidden transition-colors',
                 innerShapeClass,
             ]"
         >
