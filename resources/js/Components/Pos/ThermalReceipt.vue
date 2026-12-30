@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, onBeforeUnmount } from 'vue';
 import {
     Printer,
     Copy,
@@ -118,15 +118,21 @@ const whatsappUrl = computed(() => {
     });
 });
 
+const cleanupThermalPrintClass = () => {
+    document.body.classList.remove('printing-thermal-receipt');
+    window.removeEventListener('afterprint', cleanupThermalPrintClass);
+};
+
 function printReceipt() {
     document.body.classList.add('printing-thermal-receipt');
-    const cleanup = () => {
-        document.body.classList.remove('printing-thermal-receipt');
-        window.removeEventListener('afterprint', cleanup);
-    };
-    window.addEventListener('afterprint', cleanup);
+    window.removeEventListener('afterprint', cleanupThermalPrintClass);
+    window.addEventListener('afterprint', cleanupThermalPrintClass);
     window.print();
 }
+
+onBeforeUnmount(() => {
+    cleanupThermalPrintClass();
+});
 
 async function copyReceiptText() {
     const rawItems = items.value.map((i: any) => {

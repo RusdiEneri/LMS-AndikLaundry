@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/Components/ui/card';
@@ -106,16 +106,32 @@ function formatDateIndo(isoDate: string): string {
     }).format(new Date(y, m - 1, d));
 }
 
+const totalExpenses = computed(() =>
+    props.recap.expenses_list.reduce((sum, exp) => sum + Number(exp.amount || 0), 0)
+);
+
+const transferExpenses = computed(() =>
+    props.recap.expenses_list
+        .filter((exp) => exp.payment_method !== 'cash')
+        .reduce((sum, exp) => sum + Number(exp.amount || 0), 0)
+);
+
+const cleanupPrintClass = () => {
+    document.body.classList.remove('printing-daily-recap');
+    window.removeEventListener('afterprint', cleanupPrintClass);
+};
+
 async function printDailySlip() {
     await nextTick();
     document.body.classList.add('printing-daily-recap');
-    const cleanup = () => {
-        document.body.classList.remove('printing-daily-recap');
-        window.removeEventListener('afterprint', cleanup);
-    };
-    window.addEventListener('afterprint', cleanup);
+    window.removeEventListener('afterprint', cleanupPrintClass);
+    window.addEventListener('afterprint', cleanupPrintClass);
     window.print();
 }
+
+onBeforeUnmount(() => {
+    cleanupPrintClass();
+});
 </script>
 
 <template>
@@ -185,16 +201,21 @@ async function printDailySlip() {
                     </CardContent>
                 </Card>
 
-                <!-- 3. Pengeluaran Toko Tunai -->
+                <!-- 3. Total Pengeluaran Toko -->
                 <Card class="border-border shadow-sm rounded-lg bg-surface">
                     <CardHeader class="pb-2">
-                        <CardTitle class="text-xs uppercase font-bold text-text-muted">Pengeluaran Kas Tunai</CardTitle>
+                        <CardTitle class="text-xs uppercase font-bold text-text-muted">Total Pengeluaran</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold font-mono text-danger tabular-nums">
-                            Rp {{ formatNumber(recap.cash_summary.cash_out) }}
+                            Rp {{ formatNumber(totalExpenses) }}
                         </div>
-                        <p class="text-xs text-text-muted mt-1">Beli gas, sabun, plastik, dll</p>
+                        <p class="text-xs text-text-muted mt-1">
+                            Tunai: Rp {{ formatNumber(recap.cash_summary.cash_out) }}
+                            <template v-if="transferExpenses > 0">
+                                · Transfer: Rp {{ formatNumber(transferExpenses) }}
+                            </template>
+                        </p>
                     </CardContent>
                 </Card>
 
@@ -423,8 +444,17 @@ async function printDailySlip() {
                         <span class="font-semibold tabular-nums shrink-0">Rp {{ formatNumber(exp.amount) }}</span>
                     </div>
                     <div class="flex justify-between gap-4 text-base font-extrabold pt-2 mt-2 border-t border-black">
-                        <span>TOTAL PENGELUARAN TUNAI</span>
-                        <span class="tabular-nums">Rp {{ formatNumber(recap.cash_summary.cash_out) }}</span>
+                        <span>TOTAL PENGELUARAN</span>
+                        <span class="tabular-nums">Rp {{ formatNumber(totalExpenses) }}</span>
+                    </div>
+                    <div class="flex justify-between gap-4 text-xs text-neutral-600">
+                        <span>Rincian metode:</span>
+                        <span class="tabular-nums">
+                            Tunai Rp {{ formatNumber(recap.cash_summary.cash_out) }}
+                            <template v-if="transferExpenses > 0">
+                                · Transfer Rp {{ formatNumber(transferExpenses) }}
+                            </template>
+                        </span>
                     </div>
                 </div>
 
@@ -446,6 +476,27 @@ async function printDailySlip() {
 
 <style>
 @media print {
+    body.printing-daily-recap aside,
+    body.printing-daily-recap header,
+    body.printing-daily-recap .no-print {
+        display: none !important;
+    }
+    body.printing-daily-recap,
+    body.printing-daily-recap #app,
+    body.printing-daily-recap #app > div,
+    body.printing-daily-recap main,
+    body.printing-daily-recap .overflow-y-auto,
+    body.printing-daily-recap .overflow-hidden {
+        position: static !important;
+        overflow: visible !important;
+        height: auto !important;
+        min-height: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: white !important;
+    }
     body.printing-daily-recap * {
         visibility: hidden !important;
     }
@@ -455,17 +506,14 @@ async function printDailySlip() {
     }
     body.printing-daily-recap #daily-recap-slip {
         display: block !important;
-        position: fixed !important;
-        left: 0 !important;
-        right: 0 !important;
-        top: 0 !important;
+        position: static !important;
         width: 100% !important;
-        max-width: 160mm !important;
-        margin: 0 auto !important;
-        padding: 10mm 8mm !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 6mm 4mm !important;
         background: white !important;
         color: black !important;
-        font-size: 14px !important;
+        font-size: 13px !important;
         line-height: 1.5 !important;
         box-sizing: border-box !important;
         -webkit-print-color-adjust: exact !important;
