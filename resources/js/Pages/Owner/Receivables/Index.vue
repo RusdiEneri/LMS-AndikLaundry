@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/Components/ui/card';
 import { Badge } from '@/Components/ui/badge';
@@ -16,7 +16,6 @@ import {
     Calendar,
     ArrowUpRight,
     Users,
-    Loader2,
 } from 'lucide-vue-next';
 
 interface DebtorItem {
@@ -52,8 +51,6 @@ interface Props {
 const props = defineProps<Props>();
 
 const search = ref('');
-const approvingId = ref<number | null>(null);
-const actionFeedback = ref<{ type: 'success' | 'error'; message: string } | null>(null);
 
 const filteredDebtors = computed(() => {
     if (!search.value) return props.summary.debtors;
@@ -67,55 +64,6 @@ const filteredDebtors = computed(() => {
 
 function formatNumber(val: number): string {
     return new Intl.NumberFormat('id-ID').format(val || 0);
-}
-
-async function approveQrisProof(debtor: DebtorItem) {
-    if (approvingId.value !== null) {
-        return;
-    }
-
-    if (!confirm(`ACC bukti pembayaran QRIS untuk nota ${debtor.invoice_number} sebesar Rp ${formatNumber(debtor.outstanding_balance)}?`)) {
-        return;
-    }
-
-    approvingId.value = debtor.transaction_id;
-    actionFeedback.value = null;
-
-    try {
-        const csrfToken = (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)?.content ?? '';
-        const res = await fetch(`/pos/orders/${debtor.transaction_id}/payment-proof/approve`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                Accept: 'application/json',
-                'X-CSRF-TOKEN': csrfToken,
-            },
-        });
-
-        const payload = await res.json().catch(() => ({}));
-
-        if (!res.ok) {
-            actionFeedback.value = {
-                type: 'error',
-                message: payload.message ?? `Gagal ACC QRIS untuk nota ${debtor.invoice_number}.`,
-            };
-            return;
-        }
-
-        actionFeedback.value = {
-            type: 'success',
-            message: payload.message ?? `Bukti QRIS nota ${debtor.invoice_number} berhasil di-ACC dan LUNAS.`,
-        };
-
-        router.reload({ only: ['summary'] });
-    } catch {
-        actionFeedback.value = {
-            type: 'error',
-            message: 'Terjadi gangguan jaringan saat memproses ACC QRIS.',
-        };
-    } finally {
-        approvingId.value = null;
-    }
 }
 
 function openWhatsAppReminder(debtor: DebtorItem) {
@@ -225,21 +173,6 @@ function openWhatsAppReminder(debtor: DebtorItem) {
             </div>
 
             <!-- Table of Debtors -->
-            <div
-                v-if="actionFeedback"
-                role="alert"
-                :class="[
-                    'flex items-center gap-2.5 rounded-lg border px-4 py-3 text-sm font-semibold shadow-xs',
-                    actionFeedback.type === 'success'
-                        ? 'border-success/30 bg-success/10 text-success'
-                        : 'border-danger/30 bg-red-50 text-danger',
-                ]"
-            >
-                <CheckCircle2 v-if="actionFeedback.type === 'success'" class="h-4 w-4 shrink-0" />
-                <AlertCircle v-else class="h-4 w-4 shrink-0" />
-                <span>{{ actionFeedback.message }}</span>
-            </div>
-
             <Card class="border border-border shadow-sm rounded-lg overflow-hidden bg-surface">
                 <CardHeader>
                     <CardTitle class="text-base font-heading font-bold text-text">Rincian Nota Belum Lunas</CardTitle>
@@ -305,20 +238,6 @@ function openWhatsAppReminder(debtor: DebtorItem) {
                                     <td class="px-4 py-3.5 text-right whitespace-nowrap">
                                         <div class="inline-flex items-center justify-end gap-1.5">
                                             <Button
-                                                v-if="debtor.payment_proof_status === 'pending'"
-                                                type="button"
-                                                size="sm"
-                                                :disabled="approvingId === debtor.transaction_id"
-                                                @click="approveQrisProof(debtor)"
-                                                class="h-9 px-3 rounded-lg gap-1.5 text-xs bg-accent-500 hover:bg-accent-600 text-navy-950 font-bold"
-                                                title="ACC Bukti Pembayaran QRIS & Tandai Lunas"
-                                            >
-                                                <Loader2 v-if="approvingId === debtor.transaction_id" class="h-3.5 w-3.5 animate-spin shrink-0" />
-                                                <CheckCircle2 v-else class="h-3.5 w-3.5 shrink-0" />
-                                                <span>ACC QRIS</span>
-                                            </Button>
-
-                                            <Button
                                                 type="button"
                                                 variant="outline"
                                                 size="sm"
@@ -332,12 +251,15 @@ function openWhatsAppReminder(debtor: DebtorItem) {
 
                                             <Link :href="`/receipts/${debtor.invoice_number}`">
                                                 <Button
-                                                    variant="secondary"
+                                                    :variant="debtor.payment_proof_status === 'pending' ? 'default' : 'secondary'"
                                                     size="sm"
-                                                    class="h-9 px-3 rounded-lg text-xs"
-                                                    title="Buka Nota Digital"
+                                                    :class="[
+                                                        'h-9 px-3 rounded-lg text-xs',
+                                                        debtor.payment_proof_status === 'pending' ? 'bg-accent-500 hover:bg-accent-600 text-navy-950 font-bold' : '',
+                                                    ]"
+                                                    :title="debtor.payment_proof_status === 'pending' ? 'Lihat Bukti QRIS & ACC di Nota' : 'Buka Nota Digital'"
                                                 >
-                                                    Nota
+                                                    {{ debtor.payment_proof_status === 'pending' ? 'Lihat & ACC' : 'Nota' }}
                                                 </Button>
                                             </Link>
                                         </div>
