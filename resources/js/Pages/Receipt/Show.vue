@@ -679,7 +679,7 @@ const receiptFooterTerms = computed(() => {
                             </p>
                         </div>
 
-                        <!-- Cashier Settlement & Proof Review Card (Visible ONLY on /nota/* for Logged-in Staff) -->
+                        <!-- Cashier Settlement & Proof Review Card (Visible ONLY for Logged-in Owner) -->
                         <div v-if="canShowAdminPanel" class="p-4 bg-accent-100/45 rounded-lg border border-accent-500/40 space-y-3 text-left no-print">
                             <div class="flex items-center justify-between gap-2">
                                 <div class="flex items-center space-x-2">

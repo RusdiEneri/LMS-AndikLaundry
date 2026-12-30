@@ -218,7 +218,7 @@ class ReceiptController extends Controller
         return Inertia::render('Receipt/Show', [
             'order' => $orderData,
             'store_info' => $storeInfo,
-            'is_admin_view' => $isStaffViewer && $request->routeIs('nota.show'),
+            'is_admin_view' => $isStaffViewer,
         ]);
     }
 
