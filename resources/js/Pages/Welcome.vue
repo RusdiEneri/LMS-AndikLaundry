@@ -1670,7 +1670,7 @@ onBeforeUnmount(() => {
                             >
                                 <div class="flex flex-col items-start gap-2.5 md:flex-row md:gap-4">
                                     <div
-                                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-100/70 text-accent-600 transition-colors group-hover:bg-primary-600 group-hover:text-white group-active:bg-primary-600 group-active:text-white md:h-10 md:w-10"
+                                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-100/70 text-accent-600 transition-colors group-hover:bg-accent-500 group-hover:text-navy-950 group-active:bg-accent-500 group-active:text-navy-950 md:h-10 md:w-10"
                                     >
                                         <component :is="adv.icon" class="h-4.5 w-4.5 md:h-5 md:w-5" aria-hidden="true" />
                                     </div>
@@ -1720,7 +1720,7 @@ onBeforeUnmount(() => {
                             >
                                 <div>
                                     <div class="flex items-center justify-between gap-2">
-                                        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-100/80 text-accent-600 transition-colors group-hover:bg-primary-600 group-hover:text-white group-active:bg-primary-600 group-active:text-white md:h-10 md:w-10">
+                                        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-100/80 text-accent-600 transition-colors group-hover:bg-accent-500 group-hover:text-navy-950 group-active:bg-accent-500 group-active:text-navy-950 md:h-10 md:w-10">
                                             <component :is="featuredService.icon" class="h-4.5 w-4.5 md:h-5 md:w-5" aria-hidden="true" />
                                         </div>
                                         <span
@@ -1792,7 +1792,7 @@ onBeforeUnmount(() => {
                                     >
                                         <div class="flex flex-col justify-between gap-2.5 md:flex-row md:items-center md:gap-4">
                                             <div class="flex min-w-0 flex-col gap-2.5 md:flex-row md:items-center md:gap-3">
-                                                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-100/80 text-accent-600 transition-colors group-hover:bg-primary-600 group-hover:text-white group-active:bg-primary-600 group-active:text-white">
+                                                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-100/80 text-accent-600 transition-colors group-hover:bg-accent-500 group-hover:text-navy-950 group-active:bg-accent-500 group-active:text-navy-950">
                                                     <component :is="service.icon" class="h-4.5 w-4.5" aria-hidden="true" />
                                                 </div>
                                                 <div class="min-w-0">
@@ -2045,7 +2045,7 @@ onBeforeUnmount(() => {
                                     <span class="text-[10px] font-bold uppercase leading-tight tracking-[0.06em] text-slate-600 sm:text-xs sm:tracking-[0.12em]">
                                         Pelanggan Terdaftar
                                     </span>
-                                    <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-100/80 text-accent-600 transition-colors group-hover:bg-primary-600 group-hover:text-white group-active:bg-primary-600 group-active:text-white sm:h-10 sm:w-10 sm:rounded-xl">
+                                    <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-100/80 text-accent-600 transition-colors group-hover:bg-accent-500 group-hover:text-navy-950 group-active:bg-accent-500 group-active:text-navy-950 sm:h-10 sm:w-10 sm:rounded-xl">
                                         <Users class="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
                                     </div>
                                 </div>
@@ -2067,7 +2067,7 @@ onBeforeUnmount(() => {
                                     <span class="text-[10px] font-bold uppercase leading-tight tracking-[0.06em] text-slate-600 sm:text-xs sm:tracking-[0.12em]">
                                         Nota Diselesaikan
                                     </span>
-                                    <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-100/80 text-accent-600 transition-colors group-hover:bg-primary-600 group-hover:text-white group-active:bg-primary-600 group-active:text-white sm:h-10 sm:w-10 sm:rounded-xl">
+                                    <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-100/80 text-accent-600 transition-colors group-hover:bg-accent-500 group-hover:text-navy-950 group-active:bg-accent-500 group-active:text-navy-950 sm:h-10 sm:w-10 sm:rounded-xl">
                                         <ReceiptText class="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
                                     </div>
                                 </div>
@@ -2089,7 +2089,7 @@ onBeforeUnmount(() => {
                                     <span class="text-[10px] font-bold uppercase leading-tight tracking-[0.06em] text-slate-600 sm:text-xs sm:tracking-[0.12em]">
                                         Cucian Diproses
                                     </span>
-                                    <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-100/80 text-accent-600 transition-colors group-hover:bg-primary-600 group-hover:text-white group-active:bg-primary-600 group-active:text-white sm:h-10 sm:w-10 sm:rounded-xl">
+                                    <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-100/80 text-accent-600 transition-colors group-hover:bg-accent-500 group-hover:text-navy-950 group-active:bg-accent-500 group-active:text-navy-950 sm:h-10 sm:w-10 sm:rounded-xl">
                                         <Scale class="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
                                     </div>
                                 </div>
@@ -2152,7 +2152,7 @@ onBeforeUnmount(() => {
                                     ></div>
 
                                     <div
-                                        class="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-4 border-bg bg-navy-950 font-mono text-xs font-extrabold text-white shadow-sm transition-colors duration-200 group-hover:bg-primary-600 group-hover:text-white group-active:bg-primary-600 group-active:text-white"
+                                        class="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-4 border-bg bg-navy-950 font-mono text-xs font-extrabold text-white shadow-sm transition-colors duration-200 group-hover:bg-accent-500 group-hover:text-navy-950 group-active:bg-accent-500 group-active:text-navy-950"
                                     >
                                         0{{ step.step }}
                                     </div>

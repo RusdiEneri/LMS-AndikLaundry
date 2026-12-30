@@ -247,7 +247,7 @@ const getRoleLabel = (role: string) => {
                 <button
                     type="button"
                     @click="openCreateModal"
-                    class="w-full sm:w-auto bg-primary-600 hover:bg-primary-700 text-white rounded-pill min-h-[44px] px-5 font-bold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-xs transition-all duration-[120ms] ease-standard focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
+                    class="w-full sm:w-auto bg-accent-500 hover:bg-accent-600 text-navy-950 rounded-pill min-h-[44px] px-5 font-bold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-xs transition-all duration-[120ms] ease-standard focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
                 >
                     <UserPlus class="w-4 h-4 stroke-[2.5]" />
                     <span>Tambah Staf Baru</span>
@@ -493,7 +493,7 @@ const getRoleLabel = (role: string) => {
 
                         <div class="flex items-center gap-2">
                             <Button type="button" variant="outline" @click="isCreateOpen = false" class="min-h-[44px] cursor-pointer">Batal</Button>
-                            <Button type="submit" :disabled="createForm.processing" class="bg-primary-600 hover:bg-primary-700 text-white font-bold min-h-[44px] cursor-pointer">
+                            <Button type="submit" :disabled="createForm.processing" class="bg-accent-500 hover:bg-accent-600 text-navy-950 font-bold min-h-[44px] cursor-pointer">
                                 {{ createForm.processing ? 'Menyimpan...' : 'Simpan Staf' }}
                             </Button>
                         </div>
@@ -599,7 +599,7 @@ const getRoleLabel = (role: string) => {
 
                         <div class="flex items-center gap-2">
                             <Button type="button" variant="outline" @click="isEditOpen = false" class="min-h-[44px] cursor-pointer">Batal</Button>
-                            <Button type="submit" :disabled="editForm.processing" class="bg-primary-600 hover:bg-primary-700 text-white font-bold min-h-[44px] cursor-pointer">
+                            <Button type="submit" :disabled="editForm.processing" class="bg-accent-500 hover:bg-accent-600 text-navy-950 font-bold min-h-[44px] cursor-pointer">
                                 {{ editForm.processing ? 'Menyimpan...' : 'Perbarui Staf' }}
                             </Button>
                         </div>

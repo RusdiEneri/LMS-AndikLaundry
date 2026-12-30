@@ -173,7 +173,7 @@ function deleteSelectedItems() {
                 <span
                     :class="[
                         'h-4 w-4 rounded flex items-center justify-center border transition-colors',
-                        allSelected ? 'bg-primary-600 border-primary-600 text-white' : 'bg-white border-slate-300',
+                        allSelected ? 'bg-accent-500 border-accent-500 text-navy-950' : 'bg-white border-slate-300',
                     ]"
                 >
                     <Check v-if="allSelected" class="h-3 w-3 stroke-[3]" />

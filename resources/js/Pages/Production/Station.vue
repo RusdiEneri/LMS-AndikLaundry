@@ -170,7 +170,7 @@ function stageCardClass(stage: StationOrder['stage']): string {
 
 function filterTabClass(isActive: boolean): string {
     return isActive
-        ? 'bg-primary-600 text-white font-extrabold shadow-xs hover:bg-primary-700'
+        ? 'bg-accent-500 text-navy-950 font-extrabold shadow-xs hover:bg-accent-400'
         : 'border border-slate-200 bg-slate-50 text-slate-700 font-semibold hover:bg-accent-100/45 hover:text-navy-950 hover:border-accent-500';
 }
 </script>
@@ -410,7 +410,7 @@ function filterTabClass(isActive: boolean): string {
                             type="button"
                             :disabled="updatingOrderId === order.id"
                             @click="transitionOrder(order, 'sudah_diambil')"
-                            class="group relative overflow-hidden flex-1 inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-primary-600 hover:bg-primary-700 px-4 text-xs font-sans font-extrabold text-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.985] cursor-pointer disabled:opacity-60 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
+                            class="group relative overflow-hidden flex-1 inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-accent-500 hover:bg-accent-400 px-4 text-xs font-sans font-extrabold text-navy-950 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.985] cursor-pointer disabled:opacity-60 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent-500"
                         >
                             <span
                                 class="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-white/35 opacity-0 transition-all duration-500 group-hover:left-[120%] group-hover:opacity-100"

@@ -394,7 +394,7 @@ function handleNewTransaction() {
                 <button
                     type="button"
                     @click="handleNewTransaction"
-                    class="min-h-[46px] w-full flex items-center justify-center space-x-2 rounded-pill bg-primary-600 hover:bg-primary-700 text-white font-bold text-xs uppercase tracking-wider shadow-sm transition-all duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
+                    class="min-h-[46px] w-full flex items-center justify-center space-x-2 rounded-pill bg-accent-500 hover:bg-accent-600 text-navy-950 font-bold text-xs uppercase tracking-wider shadow-sm transition-all duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
                 >
                     <RotateCcw class="h-4 w-4" />
                     <span>Mulai Transaksi Baru</span>

@@ -41,7 +41,7 @@ withDefaults(
 
             <div class="pt-4 flex flex-col sm:flex-row justify-center gap-3">
                 <Link href="/" class="w-full sm:w-auto">
-                    <button type="button" class="w-full min-h-[44px] font-bold rounded-pill bg-primary-600 hover:bg-primary-700 text-white shadow-xs transition-all duration-[120ms] ease-standard px-5 cursor-pointer">
+                    <button type="button" class="w-full min-h-[44px] font-bold rounded-pill bg-accent-500 hover:bg-accent-600 text-navy-950 shadow-xs transition-all duration-[120ms] ease-standard px-5 cursor-pointer">
                         Kembali ke Beranda
                     </button>
                 </Link>

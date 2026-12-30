@@ -213,7 +213,7 @@ function getCategoryColor(cat: string) {
                         type="button"
                         variant="default"
                         @click="isAddModalOpen = true"
-                        class="min-h-[44px] gap-2 font-bold shadow-sm bg-primary-600 hover:bg-primary-700 text-white"
+                        class="min-h-[44px] gap-2 font-bold shadow-sm"
                     >
                         <PlusCircle class="h-4 w-4" />
                         <span>Catat Pengeluaran Baru</span>
@@ -522,7 +522,7 @@ function getCategoryColor(cat: string) {
                                 type="submit"
                                 variant="default"
                                 :disabled="form.processing"
-                                class="min-h-[44px] font-bold bg-primary-600 hover:bg-primary-700 text-white"
+                                class="min-h-[44px] font-bold"
                             >
                                 {{ form.processing ? 'Menyimpan...' : 'Simpan Pengeluaran' }}
                             </Button>

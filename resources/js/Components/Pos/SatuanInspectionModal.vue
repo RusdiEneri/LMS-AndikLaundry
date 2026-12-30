@@ -135,7 +135,7 @@ function closeModal() {
                             <button
                                 type="button"
                                 @click="incrementQty"
-                                class="h-9 w-9 rounded-lg bg-primary-600 hover:bg-primary-700 text-white font-bold flex items-center justify-center cursor-pointer transition-colors duration-[120ms] ease-standard focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
+                                class="h-9 w-9 rounded-lg bg-accent-500 hover:bg-accent-400 text-navy-950 font-bold flex items-center justify-center cursor-pointer transition-colors duration-[120ms] ease-standard focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500"
                             >
                                 <Plus class="h-4 w-4" />
                             </button>
@@ -193,7 +193,7 @@ function closeModal() {
                     <button
                         type="button"
                         @click="handleConfirm"
-                        class="min-h-[44px] flex-1 px-5 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-sans text-xs font-extrabold uppercase tracking-wider shadow-sm flex items-center justify-center space-x-2 transition-all duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-500"
+                        class="min-h-[44px] flex-1 px-5 py-2 rounded-xl bg-accent-500 hover:bg-accent-400 text-navy-950 font-sans text-xs font-extrabold uppercase tracking-wider shadow-sm flex items-center justify-center space-x-2 transition-all duration-[120ms] ease-standard cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500"
                     >
                         <Check class="h-4 w-4" />
                         <span>Tambahkan ke Keranjang</span>

@@ -501,7 +501,7 @@ const receiptFooterTerms = computed(() => {
                     <div class="flex flex-wrap items-center gap-2 pt-1">
                         <Link
                             href="/"
-                            class="inline-flex min-h-[40px] items-center justify-center rounded-pill bg-primary-600 hover:bg-primary-700 px-4 text-xs font-bold text-white shadow-xs transition-colors"
+                            class="inline-flex min-h-[40px] items-center justify-center rounded-pill bg-accent-500 hover:bg-accent-600 px-4 text-xs font-bold text-navy-950 shadow-xs transition-colors"
                         >
                             Kembali ke Beranda
                         </Link>
@@ -747,7 +747,7 @@ const receiptFooterTerms = computed(() => {
                                             type="button"
                                             :disabled="isReviewingProof"
                                             @click="approvePaymentProof"
-                                            class="min-h-[40px] px-3 py-2 rounded-md bg-primary-600 hover:bg-primary-700 text-white font-extrabold text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50 transition-all"
+                                            class="min-h-[40px] px-3 py-2 rounded-md bg-accent-500 hover:bg-accent-400 text-navy-950 font-extrabold text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50 transition-all"
                                         >
                                             {{ isReviewingProof ? 'Memproses...' : 'ACC Pelunasan QRIS' }}
                                         </button>
@@ -787,7 +787,7 @@ const receiptFooterTerms = computed(() => {
                                 <button
                                     type="button"
                                     @click="openSettleModal('cash')"
-                                    class="min-h-[44px] px-3 py-2 bg-primary-600 text-white font-extrabold text-xs uppercase tracking-wider rounded-md hover:bg-primary-700 cursor-pointer flex items-center justify-center space-x-1.5 transition-all shadow-xs"
+                                    class="min-h-[44px] px-3 py-2 bg-accent-500 text-navy-950 font-extrabold text-xs uppercase tracking-wider rounded-md hover:bg-accent-400 cursor-pointer flex items-center justify-center space-x-1.5 transition-all shadow-xs"
                                 >
                                     <Banknote class="h-4 w-4" />
                                     <span>Lunas Tunai</span>
@@ -950,7 +950,7 @@ const receiptFooterTerms = computed(() => {
                                     type="button"
                                     :disabled="isUploadingProof || !selectedProofFile"
                                     @click="submitPaymentProof"
-                                    class="min-h-[42px] w-full rounded-pill bg-primary-600 hover:bg-primary-700 text-white text-xs font-extrabold uppercase tracking-wider shadow-xs disabled:opacity-45 cursor-pointer flex items-center justify-center gap-2 transition-all"
+                                    class="min-h-[42px] w-full rounded-pill bg-accent-500 hover:bg-accent-400 text-navy-950 text-xs font-extrabold uppercase tracking-wider shadow-xs disabled:opacity-45 cursor-pointer flex items-center justify-center gap-2 transition-all"
                                 >
                                     <Loader2 v-if="isUploadingProof" class="h-4 w-4 animate-spin" />
                                     <Upload v-else class="h-4 w-4" />
@@ -1071,7 +1071,7 @@ const receiptFooterTerms = computed(() => {
                             :href="whatsAppLink"
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="inline-flex items-center justify-center gap-2 min-h-[42px] px-5 py-2 rounded-pill bg-primary-600 hover:bg-primary-700 text-white font-extrabold text-xs shadow-xs transition-all cursor-pointer"
+                            class="inline-flex items-center justify-center gap-2 min-h-[42px] px-5 py-2 rounded-pill bg-accent-500 hover:bg-accent-400 text-navy-950 font-extrabold text-xs shadow-xs transition-all cursor-pointer"
                         >
                             <WhatsAppIcon class="h-4 w-4" />
                             <span>Hubungi Admin via WhatsApp</span>
@@ -1138,7 +1138,7 @@ const receiptFooterTerms = computed(() => {
                                 @click="settleMethod = 'cash'"
                                 :class="[
                                     'p-2.5 rounded-md border text-xs font-bold flex items-center justify-center space-x-2 transition-all cursor-pointer',
-                                    settleMethod === 'cash' ? 'bg-primary-600 text-white border-primary-600 shadow-xs font-extrabold' : 'bg-surface border-border text-text hover:bg-bg'
+                                    settleMethod === 'cash' ? 'bg-accent-500 text-navy-950 border-accent-500 shadow-xs font-extrabold' : 'bg-surface border-border text-text hover:bg-bg'
                                 ]"
                             >
                                 <Banknote class="h-4 w-4" />
@@ -1184,7 +1184,7 @@ const receiptFooterTerms = computed(() => {
                         type="button"
                         :disabled="isSettling"
                         @click="confirmSettlement"
-                        class="min-h-[44px] flex-1 px-4 rounded-md bg-primary-600 hover:bg-primary-700 text-white text-xs font-extrabold uppercase tracking-wider shadow-xs disabled:opacity-50 cursor-pointer flex items-center justify-center space-x-1.5 transition-all"
+                        class="min-h-[44px] flex-1 px-4 rounded-md bg-accent-500 hover:bg-accent-400 text-navy-950 text-xs font-extrabold uppercase tracking-wider shadow-xs disabled:opacity-50 cursor-pointer flex items-center justify-center space-x-1.5 transition-all"
                     >
                         <Loader2 v-if="isSettling" class="h-4 w-4 animate-spin" />
                         <span v-else>Konfirmasi Lunas & Simpan</span>
