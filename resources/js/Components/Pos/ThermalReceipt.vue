@@ -119,6 +119,12 @@ const whatsappUrl = computed(() => {
 });
 
 function printReceipt() {
+    document.body.classList.add('printing-thermal-receipt');
+    const cleanup = () => {
+        document.body.classList.remove('printing-thermal-receipt');
+        window.removeEventListener('afterprint', cleanup);
+    };
+    window.addEventListener('afterprint', cleanup);
     window.print();
 }
 
@@ -437,14 +443,14 @@ function handleNewTransaction() {
 
 <style>
 @media print {
-    body * {
+    body.printing-thermal-receipt * {
         visibility: hidden !important;
     }
-    #thermal-receipt-printable,
-    #thermal-receipt-printable * {
+    body.printing-thermal-receipt #thermal-receipt-printable,
+    body.printing-thermal-receipt #thermal-receipt-printable * {
         visibility: visible !important;
     }
-    #thermal-receipt-printable {
+    body.printing-thermal-receipt #thermal-receipt-printable {
         position: fixed !important;
         left: 0 !important;
         top: 0 !important;
@@ -454,8 +460,10 @@ function handleNewTransaction() {
         border: none !important;
         width: 100% !important;
         max-width: 100% !important;
+        background: white !important;
+        color: black !important;
     }
-    .no-print {
+    body.printing-thermal-receipt .no-print {
         display: none !important;
     }
 }

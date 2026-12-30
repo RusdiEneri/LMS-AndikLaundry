@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { nextTick, ref, watch } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/Components/ui/card';
@@ -90,7 +90,14 @@ function formatNumber(val: number): string {
     return new Intl.NumberFormat('id-ID').format(val || 0);
 }
 
-function printDailySlip() {
+async function printDailySlip() {
+    await nextTick();
+    document.body.classList.add('printing-daily-recap');
+    const cleanup = () => {
+        document.body.classList.remove('printing-daily-recap');
+        window.removeEventListener('afterprint', cleanup);
+    };
+    window.addEventListener('afterprint', cleanup);
     window.print();
 }
 </script>
@@ -335,7 +342,7 @@ function printDailySlip() {
             </Card>
 
             <!-- Printable Thermal Receipt (Hidden on Screen, Visible on Print) -->
-            <div class="hidden print:block font-mono text-black text-xs p-2 max-w-[80mm] mx-auto">
+            <div id="daily-recap-slip" class="hidden print:block font-mono text-black text-xs p-2 max-w-[80mm] mx-auto">
                 <div class="text-center pb-2 border-b border-dashed border-black">
                     <div class="text-sm font-bold">{{ recap.store_info.name }}</div>
                     <div>{{ recap.store_info.address }}</div>
@@ -421,4 +428,30 @@ function printDailySlip() {
         </div>
     </AppLayout>
 </template>
+
+<style>
+@media print {
+    body.printing-daily-recap * {
+        visibility: hidden !important;
+    }
+    body.printing-daily-recap #daily-recap-slip,
+    body.printing-daily-recap #daily-recap-slip * {
+        visibility: visible !important;
+    }
+    body.printing-daily-recap #daily-recap-slip {
+        display: block !important;
+        position: fixed !important;
+        left: 0 !important;
+        right: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        max-width: 80mm !important;
+        margin: 0 auto !important;
+        padding: 4mm !important;
+        background: white !important;
+        color: black !important;
+        box-sizing: border-box !important;
+    }
+}
+</style>
 
