@@ -38,10 +38,14 @@ class ExpenseController extends Controller
 
         $todaySummary = $this->expenseService->getExpenseSummaryForDate(now()->toDateString());
 
-        $categories = collect(ExpenseCategory::cases())->map(fn ($cat) => [
-            'value' => $cat->value,
-            'label' => $cat->label(),
-        ])->values()->all();
+        $categories = collect(ExpenseCategory::cases())
+            ->reject(fn (ExpenseCategory $cat): bool => $cat === ExpenseCategory::GAS_LPG)
+            ->map(fn (ExpenseCategory $cat): array => [
+                'value' => $cat->value,
+                'label' => $cat->label(),
+            ])
+            ->values()
+            ->all();
 
         return Inertia::render('Owner/Expenses/Index', [
             'expenses' => $expenses,
