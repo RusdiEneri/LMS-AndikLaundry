@@ -252,14 +252,14 @@ function openWhatsAppReminder(debtor: DebtorItem) {
                         <table class="w-full text-left text-sm text-text">
                             <thead class="bg-bg border-y border-border text-xs uppercase tracking-wider text-text-muted font-semibold">
                                 <tr>
-                                    <th class="px-5 py-3">No. Nota</th>
-                                    <th class="px-5 py-3">Pelanggan</th>
-                                    <th class="px-5 py-3">Tanggal Nota</th>
-                                    <th class="px-5 py-3 text-center">Umur Piutang</th>
-                                    <th class="px-5 py-3 text-right">Total Nota</th>
-                                    <th class="px-5 py-3 text-right">Sudah Bayar</th>
-                                    <th class="px-5 py-3 text-right">Sisa Piutang</th>
-                                    <th class="px-5 py-3 text-center">Aksi</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">No. Nota</th>
+                                    <th class="px-4 py-3">Pelanggan</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Tanggal Nota</th>
+                                    <th class="px-4 py-3 text-center whitespace-nowrap">Umur Piutang</th>
+                                    <th class="px-4 py-3 text-right whitespace-nowrap">Total Nota</th>
+                                    <th class="px-4 py-3 text-right whitespace-nowrap">Sudah Bayar</th>
+                                    <th class="px-4 py-3 text-right whitespace-nowrap">Sisa Piutang</th>
+                                    <th class="px-4 py-3 text-right whitespace-nowrap">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-border">
@@ -269,52 +269,52 @@ function openWhatsAppReminder(debtor: DebtorItem) {
                                     </td>
                                 </tr>
                                 <tr v-for="debtor in filteredDebtors" :key="debtor.transaction_id" class="hover:bg-bg transition-colors">
-                                    <td class="px-5 py-4 font-mono font-bold text-xs text-text">
+                                    <td class="px-4 py-3.5 font-mono font-bold text-xs text-text whitespace-nowrap">
                                         <div>{{ debtor.invoice_number }}</div>
                                         <span
                                             v-if="debtor.payment_proof_status === 'pending'"
-                                            class="mt-1 inline-flex items-center rounded-pill border border-amber-300 bg-amber-100 px-2 py-0.5 font-sans text-[10px] font-bold text-amber-900"
+                                            class="mt-1 inline-flex items-center rounded-md border border-amber-300 bg-amber-100 px-2 py-0.5 font-sans text-[10px] font-bold text-amber-900"
                                         >
                                             Perlu ACC QRIS
                                         </span>
                                     </td>
-                                    <td class="px-5 py-4">
-                                        <div class="font-bold text-text text-sm">{{ debtor.customer_name }}</div>
-                                        <div class="text-xs text-text-muted font-mono flex items-center space-x-1">
-                                            <Phone class="h-3 w-3 text-text-muted" />
+                                    <td class="px-4 py-3.5">
+                                        <div class="font-bold text-text text-sm whitespace-nowrap">{{ debtor.customer_name }}</div>
+                                        <div class="text-xs text-text-muted font-mono flex items-center space-x-1 whitespace-nowrap">
+                                            <Phone class="h-3 w-3 text-text-muted shrink-0" />
                                             <span>{{ debtor.customer_phone || '-' }}</span>
                                         </div>
                                     </td>
-                                    <td class="px-5 py-4 text-xs text-text-muted">
+                                    <td class="px-4 py-3.5 text-xs text-text-muted whitespace-nowrap tabular-nums">
                                         {{ debtor.intake_date }}
                                     </td>
-                                    <td class="px-5 py-4 text-center">
+                                    <td class="px-4 py-3.5 text-center whitespace-nowrap">
                                         <Badge :variant="debtor.aging_badge" class="text-xs font-semibold">
                                             {{ debtor.aging_label }}
                                         </Badge>
                                     </td>
-                                    <td class="px-5 py-4 font-mono text-xs text-right text-text tabular-nums">
+                                    <td class="px-4 py-3.5 font-mono text-xs text-right text-text tabular-nums whitespace-nowrap">
                                         Rp {{ formatNumber(debtor.total_amount) }}
                                     </td>
-                                    <td class="px-5 py-4 font-mono text-xs text-right text-success tabular-nums">
+                                    <td class="px-4 py-3.5 font-mono text-xs text-right text-success tabular-nums whitespace-nowrap">
                                         Rp {{ formatNumber(debtor.paid_amount) }}
                                     </td>
-                                    <td class="px-5 py-4 font-mono font-bold text-sm text-right text-warning tabular-nums">
+                                    <td class="px-4 py-3.5 font-mono font-bold text-sm text-right text-warning tabular-nums whitespace-nowrap">
                                         Rp {{ formatNumber(debtor.outstanding_balance) }}
                                     </td>
-                                    <td class="px-5 py-4 text-center">
-                                        <div class="flex flex-wrap items-center justify-center gap-2">
+                                    <td class="px-4 py-3.5 text-right whitespace-nowrap">
+                                        <div class="inline-flex items-center justify-end gap-1.5">
                                             <Button
                                                 v-if="debtor.payment_proof_status === 'pending'"
                                                 type="button"
                                                 size="sm"
                                                 :disabled="approvingId === debtor.transaction_id"
                                                 @click="approveQrisProof(debtor)"
-                                                class="min-h-[44px] gap-1.5 text-xs bg-accent-500 hover:bg-accent-600 text-navy-950 font-bold"
+                                                class="h-9 px-3 rounded-lg gap-1.5 text-xs bg-accent-500 hover:bg-accent-600 text-navy-950 font-bold"
                                                 title="ACC Bukti Pembayaran QRIS & Tandai Lunas"
                                             >
-                                                <Loader2 v-if="approvingId === debtor.transaction_id" class="h-4 w-4 animate-spin" />
-                                                <CheckCircle2 v-else class="h-4 w-4" />
+                                                <Loader2 v-if="approvingId === debtor.transaction_id" class="h-3.5 w-3.5 animate-spin shrink-0" />
+                                                <CheckCircle2 v-else class="h-3.5 w-3.5 shrink-0" />
                                                 <span>ACC QRIS</span>
                                             </Button>
 
@@ -323,10 +323,10 @@ function openWhatsAppReminder(debtor: DebtorItem) {
                                                 variant="outline"
                                                 size="sm"
                                                 @click="openWhatsAppReminder(debtor)"
-                                                class="min-h-[44px] gap-1.5 text-xs text-accent-700 border-accent-500/40 hover:bg-accent-100"
+                                                class="h-9 px-3 rounded-lg gap-1.5 text-xs text-accent-700 border-accent-500/40 hover:bg-accent-100"
                                                 title="Kirim Pengingat Tagihan via WhatsApp"
                                             >
-                                                <WhatsAppIcon class="h-4 w-4 text-accent-700" />
+                                                <WhatsAppIcon class="h-3.5 w-3.5 text-accent-700 shrink-0" />
                                                 <span>Ingatkan WA</span>
                                             </Button>
 
@@ -334,7 +334,7 @@ function openWhatsAppReminder(debtor: DebtorItem) {
                                                 <Button
                                                     variant="secondary"
                                                     size="sm"
-                                                    class="min-h-[44px] text-xs"
+                                                    class="h-9 px-3 rounded-lg text-xs"
                                                     title="Buka Nota Digital"
                                                 >
                                                     Nota
